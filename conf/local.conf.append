@@ -1,0 +1,11 @@
+
+# ---- meta-camaro additions ----
+# Video codecs (ffmpeg/libav) are under a "commercial" license flag in Yocto.
+# Fine for personal use; read the licenses before distributing images.
+LICENSE_FLAGS_ACCEPTED += "commercial"
+
+IMAGE_INSTALL:append = " packagegroup-camaro"
+
+# Shared caches speed up rebuilds a lot; keep them outside the build dir.
+DL_DIR = "${TOPDIR}/../../downloads"
+SSTATE_DIR = "${TOPDIR}/../../sstate-cache"

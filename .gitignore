@@ -1,0 +1,5 @@
+# Yocto/AGL workspace (created by scripts/setup-build.sh)
+/agl/
+/downloads/
+/sstate-cache/
+*.swp
