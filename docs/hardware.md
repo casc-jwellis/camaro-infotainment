@@ -14,7 +14,7 @@
 
 | Part | Choice | Key specs | Notes |
 |---|---|---|---|
-| Display | Waveshare **7-DSI-TOUCH-C** | 7" IPS, 1024x600, 400 cd/m², 5-point capacitive (I2C), DSI | Pi 5 / CM5 only. Powered from Pi 5V/GND pins. Short DSI ribbon, so the Pi mounts directly behind the screen. Needs a device-tree overlay (see below) |
+| Display (ordered) | 7" Touchscreen Monitor for Raspberry Pi with USB-C Port (Amazon B0HHHJ25K1; brand/model TBD) | 7" IPS, 1024x600, 300 cd/m², 800:1, 178°, 5-point capacitive (USB), HDMI + 2x USB-C (video/touch/power) | HDMI video from the Pi; touch + power over USB-C. No driver or overlay needed. Pi 5's USB-C is power-in only, so video must use the Pi's micro-HDMI (see below) |
 | Control knob | LILYGO **T-Encoder-Pro** | ESP32-S3, 1.2" round AMOLED 390x390 touch, rotary + push, buzzer, vibration, USB-C | Custom firmware: shows up on the Pi as a USB keyboard/media-key device (volume, track, select) plus a serial link so the Pi can send now-playing info to its screen |
 | Sound card | Creative **Sound Blaster Play! 3** | USB, 24-bit/96 kHz out, 24-bit/48 kHz mono mic in, 3.5 mm out + 3.5 mm mic + TRRS headset jack | USB Audio Class device, no driver needed. Line out to the amplifier; mic in for hands-free calls |
 
@@ -33,19 +33,27 @@
 | Load | Approx. |
 |---|---|
 | Pi 5 under load | 2.5–3.0 A |
-| 7-DSI-TOUCH-C (from GPIO 5V) | ~0.5 A |
+| 7" HDMI display (5V over USB-C) | ~0.5–1.0 A (measure) |
 | T-Encoder-Pro | ≤0.5 A |
 | Play! 3 | ~0.1 A |
 | NVMe SSD | 0.5–1.0 A |
-| **Total** | **~4.5 A peak** → 5V 5A supply, `usb_max_current_enable=1` |
+| **Total** | **~4.5–5 A peak** → 5V 5A supply (consider 6A+), `usb_max_current_enable=1` |
 
 ### Display bring-up notes
 
-- Use the Pi 5's DSI1 connector (Waveshare's default) with the reversed 22-pin FFC that ships with the screen.
-- Enable it with the Waveshare DSI panel overlay in `config.txt`; take the exact
-  `dtoverlay=` line for the 7-DSI-TOUCH-C from Waveshare's wiki, and check the AGL kernel
-  version includes that overlay.
-- 1024x600 is landscape native, so no rotation is needed.
+- **Video:** Pi 5 micro-HDMI (HDMI0, the port next to the USB-C power jack) → display's HDMI port.
+  Use a short micro-HDMI-to-HDMI cable; a right-angle micro-HDMI end puts less strain on the
+  Pi's connector, and the cable should be clamped so road vibration can't work it loose.
+- **Touch:** a Pi USB-A port → the display's USB-C port that carries touch (check the manual for
+  which one). It appears as a standard USB multitouch device; no driver needed.
+- **Power:** feed the display's 5V straight from the 5V converter rather than through the Pi's
+  USB ports, so the screen doesn't eat into the Pi's 1.6 A USB budget. On the bench, powering
+  it from the Pi is fine.
+- The Pi's own USB-C port does **not** output video, so the display's single-cable USB-C mode
+  won't work with the Pi.
+- 1024x600 is landscape native, so no rotation is needed. If the Pi picks the wrong mode, force
+  it with `video=HDMI-A-1:1024x600@60` on the kernel command line.
+- HDMI audio from the display is not used; audio goes through the Play! 3.
 
 ## Power design
 
@@ -57,6 +65,7 @@ Ignition/ACC 12V ─────► Power controller sense input
 ```
 
 - Fuse at the battery tap. Single, solid chassis ground shared by Pi, amp and screen.
+- The HDMI and USB cables also connect the Pi and the display grounds; power both from the same 5V converter to avoid a ground loop.
 - Add a ground-loop isolator on the line-out if you hear alternator whine.
 - The display usually wants its own 12V (or 5V) feed, switched by the same controller.
 
