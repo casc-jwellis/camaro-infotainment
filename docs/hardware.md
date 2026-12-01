@@ -23,6 +23,9 @@
 | Part | Suggested | Notes |
 |---|---|---|
 | Final display | TBD | For the car: sunlight readable (800–1000+ cd/m²), optically bonded, capacitive multitouch, wide temperature range, sized to the custom fascia. Prefer standard USB touch (HID) so no driver is needed |
+| Roof antenna | Combo shark fin, e.g. Taoglas Raptor III **MA1290** (7-in-1: active GNSS, 2x 5G/4G MIMO, 2x dual-band Wi-Fi, active AM/FM) | Replaces the fender mast. Roof-mounted on the coupe (steel roof = good ground plane). Check connector types (likely FAKRA) and cable lengths on the datasheet before buying. Active AM/FM element needs 12V; GNSS needs bias power from the modem/receiver |
+| AM/FM tuner (later) | RTL-SDR USB dongle to start; dedicated Si47xx-based tuner for better AM | Pi has no tuner. AGL has a radio app |
+| LTE modem (later) | Quectel EG25-G (or similar) in an M.2/mini-PCIe-to-USB adapter, own 5V feed | Also provides GPS from the fin's GNSS element. Optional: phone hotspot covers internet for now |
 | Microphone | Wired electret car hands-free mic, 3.5 mm mono plug | Plugs into the Play! 3 mic jack; mount near the headliner/A-pillar, away from vents |
 | Amplifier | 4-channel compact Class-D, 12V, with RCA/line inputs | 3.5 mm → RCA cable from the Play! 3 |
 | Ground-loop isolator | 3.5 mm or RCA type | Fixes alternator whine if the amp and the Pi share a noisy ground |
