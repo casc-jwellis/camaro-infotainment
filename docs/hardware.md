@@ -2,11 +2,18 @@
 
 ## Bill of materials
 
-### Chosen
+### Already owned
+
+| Part | Item | Notes |
+|---|---|---|
+| Computer | Raspberry Pi 5 (believed 4 GB; confirm with `free -h`) | 4 GB is enough for AGL + media playback |
+| Cooling | Raspberry Pi 5 Active Cooler | Required; behind a dash gets hot |
+| Storage | NVMe HAT + 1 TB NVMe SSD | Room for OS + large music/video library. Check the HAT leaves the DSI connector reachable and fits with the display ribbon |
+
+### Chosen (to buy)
 
 | Part | Choice | Key specs | Notes |
 |---|---|---|---|
-| Computer | Raspberry Pi 5 (8 GB) | | Active cooler required; behind a dash gets hot |
 | Display | Waveshare **7-DSI-TOUCH-C** | 7" IPS, 1024x600, 400 cd/m², 5-point capacitive (I2C), DSI | Pi 5 / CM5 only. Powered from Pi 5V/GND pins. Short DSI ribbon, so the Pi mounts directly behind the screen. Needs a device-tree overlay (see below) |
 | Control knob | LILYGO **T-Encoder-Pro** | ESP32-S3, 1.2" round AMOLED 390x390 touch, rotary + push, buzzer, vibration, USB-C | Custom firmware: shows up on the Pi as a USB keyboard/media-key device (volume, track, select) plus a serial link so the Pi can send now-playing info to its screen |
 | Sound card | Creative **Sound Blaster Play! 3** | USB, 24-bit/96 kHz out, 24-bit/48 kHz mono mic in, 3.5 mm out + 3.5 mm mic + TRRS headset jack | USB Audio Class device, no driver needed. Line out to the amplifier; mic in for hands-free calls |
@@ -15,7 +22,6 @@
 
 | Part | Suggested | Notes |
 |---|---|---|
-| Storage | NVMe SSD via M.2 HAT (256 GB+) | More robust than SD; holds the music/video library. Check the HAT doesn't block the DSI connector |
 | Microphone | Wired electret car hands-free mic, 3.5 mm mono plug | Plugs into the Play! 3 mic jack; mount near the headliner/A-pillar, away from vents |
 | Amplifier | 4-channel compact Class-D, 12V, with RCA/line inputs | 3.5 mm → RCA cable from the Play! 3 |
 | Ground-loop isolator | 3.5 mm or RCA type | Fixes alternator whine if the amp and the Pi share a noisy ground |
