@@ -14,7 +14,7 @@
 
 | Part | Choice | Key specs | Notes |
 |---|---|---|---|
-| Display (ordered) | 7" Touchscreen Monitor for Raspberry Pi with USB-C Port (Amazon B0HHHJ25K1; brand/model TBD) | 7" IPS, 1024x600, 300 cd/m², 800:1, 178°, 5-point capacitive (USB), HDMI + 2x USB-C (video/touch/power) | HDMI video from the Pi; touch + power over USB-C. No driver or overlay needed. Pi 5's USB-C is power-in only, so video must use the Pi's micro-HDMI (see below) |
+| Display — **dev/bench only** (ordered) | 7" Touchscreen Monitor for Raspberry Pi with USB-C Port (Amazon B0HHHJ25K1; brand/model TBD) | 7" IPS, 1024x600, 300 cd/m², 800:1, 178°, 5-point capacitive (USB), HDMI + 2x USB-C (video/touch/power) | HDMI video from the Pi; touch + power over USB-C. No driver or overlay needed. Pi 5's USB-C is power-in only, so video must use the Pi's micro-HDMI (see below) |
 | Control knob | LILYGO **T-Encoder-Pro** | ESP32-S3, 1.2" round AMOLED 390x390 touch, rotary + push, buzzer, vibration, USB-C | Custom firmware: shows up on the Pi as a USB keyboard/media-key device (volume, track, select) plus a serial link so the Pi can send now-playing info to its screen |
 | Sound card | Creative **Sound Blaster Play! 3** | USB, 24-bit/96 kHz out, 24-bit/48 kHz mono mic in, 3.5 mm out + 3.5 mm mic + TRRS headset jack | USB Audio Class device, no driver needed. Line out to the amplifier; mic in for hands-free calls |
 
@@ -22,6 +22,7 @@
 
 | Part | Suggested | Notes |
 |---|---|---|
+| Final display | TBD | For the car: sunlight readable (800–1000+ cd/m²), optically bonded, capacitive multitouch, wide temperature range, sized to the custom fascia. Prefer standard USB touch (HID) so no driver is needed |
 | Microphone | Wired electret car hands-free mic, 3.5 mm mono plug | Plugs into the Play! 3 mic jack; mount near the headliner/A-pillar, away from vents |
 | Amplifier | 4-channel compact Class-D, 12V, with RCA/line inputs | 3.5 mm → RCA cable from the Play! 3 |
 | Ground-loop isolator | 3.5 mm or RCA type | Fixes alternator whine if the amp and the Pi share a noisy ground |
