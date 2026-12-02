@@ -1,7 +1,7 @@
 # Roadmap
 
-1. **Bench test** – prebuilt AGL image on Pi 5 + screen; confirm touch and Bluetooth pairing.
-2. **Audio** – DAC overlay, output to amp, PipeWire routing.
+1. **Bench test** – Raspberry Pi OS, then a prebuilt AGL image on Pi 5 + screen; confirm touch and Bluetooth pairing.
+2. **Audio** – Sound Blaster Play! 3 output to amp, PipeWire routing.
 3. **Calls** – mic + echo cancellation, HFP via oFono; test with your phone.
 4. **Own build** – AGL + meta-camaro; add video playback app (GStreamer based).
 5. **Media library** – NVMe mount for music/video, indexing for the media player.
