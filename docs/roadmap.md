@@ -6,5 +6,6 @@
 4. **Own build** – AGL + meta-camaro; add video playback app (GStreamer based).
 5. **Media library** – NVMe mount for music/video, indexing for the media player.
 6. **Car power** – ignition sense, clean shutdown, boot time tuning.
-7. **Install** – fascia, wiring, noise fixes.
-8. **Look and feel** – Camaro-themed UI.
+7. **Backup camera** – UVC camera view (GStreamer), mirrored, with parking guide lines; auto-switch on the reverse-light signal via GPIO.
+8. **Install** – fascia, wiring, noise fixes.
+9. **Look and feel** – Camaro-themed UI.
