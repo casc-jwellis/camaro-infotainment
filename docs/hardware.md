@@ -8,7 +8,7 @@
 |---|---|---|
 | Computer | Raspberry Pi 5 (believed 4 GB; confirm with `free -h`) | 4 GB is enough for AGL + media playback |
 | Cooling | Raspberry Pi 5 Active Cooler | Required; behind a dash gets hot |
-| Storage | NVMe HAT + 1 TB NVMe SSD | Room for OS + large music/video library. Check the HAT leaves the DSI connector reachable and fits with the display ribbon |
+| Storage | Pimoroni NVMe Base (mounts under the Pi, PCIe ribbon) + 1 TB NVMe SSD | Room for OS + large music/video library. Leaves the GPIO header free for the CAN HAT |
 
 ### Chosen (to buy)
 
@@ -29,7 +29,7 @@
 | Backup camera | Weatherproof UVC USB camera, wide angle (~150–170°), good low light. Candidates: ELP waterproof dome **ELP-USBFHD05MT-DL170**; ELP 0.01 lux low-light fisheye in a sealed housing | Must say UVC / works on Linux (many "USB backup cams" are analog + adapter). Confirm the IP rating with the seller. No IR needed: the reverse lights light the scene |
 | USB extension for camera | Active (repeater) USB 2.0 extension, or USB-over-Cat5/6 extender | Trunk-to-dash run is about the 5 m passive USB limit |
 | Reverse signal input | Optocoupler module (12V in → 3.3V GPIO), inline fuse | Taps the reverse-light wire so the Pi switches to the camera view in reverse |
-| CAN interface | 2-channel CAN add-on board for the Pi (e.g. Waveshare 2-CH CAN FD HAT, MCP2518FD; prefer the isolated version) | Channel 1: GM high-speed GMLAN (500 kbps, OBD pins 6/14), **listen-only**. Channel 2: spare. Kernel driver `mcp251xfd`. Check it stacks with the NVMe HAT (GPIO pass-through) |
+| CAN interface | 2-channel CAN add-on board for the Pi (e.g. Waveshare 2-CH CAN FD HAT, MCP2518FD; prefer the isolated version) | Channel 1: GM high-speed GMLAN (500 kbps, OBD pins 6/14), **listen-only**. Channel 2: spare. Kernel driver `mcp251xfd`. Sits on top of the Pi over the Active Cooler: check standoff height/clearance and leave room for airflow |
 | Microphone | Wired electret car hands-free mic, 3.5 mm mono plug | Plugs into the Play! 3 mic jack; mount near the headliner/A-pillar, away from vents |
 | Amplifier | 4-channel compact Class-D, 12V, with RCA/line inputs | 3.5 mm → RCA cable from the Play! 3 |
 | Ground-loop isolator | 3.5 mm or RCA type | Fixes alternator whine if the amp and the Pi share a noisy ground |
