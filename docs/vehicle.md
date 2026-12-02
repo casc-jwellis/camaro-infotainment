@@ -8,22 +8,19 @@
 | Transmission | 6L80 6-speed automatic (controller built into the transmission, on GMLAN) |
 | Engine controller | 2012 ECM, **VATS disabled** in the tune |
 | Wiring | Full 2012 harness available |
-| Body control module | 2012 BCM available; keep or drop **undecided** |
+| Body control module | 2012 BCM **not used**; custom ESP32 body controller planned (see body-controller.md) |
 | Gauges | Considering Dakota Digital cluster for the '67 (reads GM CAN); fully digital is an option |
 | Antenna | Fender mast deleted; roof shark fin planned |
 
 ## Network
 
 - High-speed GMLAN (500 kbps): ECM, transmission controller. The infotainment listens here.
-- Single-wire GMLAN (33.3 kbps): body modules (BCM etc.). Needs a special transceiver;
-  only relevant if the BCM is kept.
+- Body CAN (private): Pi CAN HAT channel 2 ↔ ESP32 body controller.
 - The infotainment never transmits on the powertrain bus.
 
 ## Open decisions
 
-- **BCM.** Wanted features: power windows/locks, keyless entry and start, proximity unlock.
-  The 2012 Camaro BCM supports remote keyless entry but not proximity entry or push-button start
-  (those came with the 2016 Camaro), and it expects the rest of the 2012 body system.
-  Leaning: drop it; use classic-car aftermarket kits for windows/locks and keyless/push start.
+- **Body controller.** Custom ESP32-S3 controller for windows, locks, keyless entry and
+  (later) keyless start. See `body-controller.md`.
 - **Gauges.** Dakota Digital cluster (instant on, sunlight readable, independent of the Pi)
   vs fully digital on a second screen.

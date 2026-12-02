@@ -21,5 +21,6 @@ running on a **Raspberry Pi 5**.
 | `docs/hardware.md` | Parts list, power and wiring notes |
 | `docs/roadmap.md` | Plan and progress |
 | `docs/vehicle.md` | The car: drivetrain, modules, CAN network, open decisions |
+| `docs/body-controller.md` | Custom ESP32 body controller: windows, locks, keyless entry/start |
 
 See `docs/build.md` to get started.
