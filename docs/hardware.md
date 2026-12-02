@@ -29,6 +29,7 @@
 | Backup camera | Weatherproof UVC USB camera, wide angle (~150–170°), good low light. Candidates: ELP waterproof dome **ELP-USBFHD05MT-DL170**; ELP 0.01 lux low-light fisheye in a sealed housing | Must say UVC / works on Linux (many "USB backup cams" are analog + adapter). Confirm the IP rating with the seller. No IR needed: the reverse lights light the scene |
 | USB extension for camera | Active (repeater) USB 2.0 extension, or USB-over-Cat5/6 extender | Trunk-to-dash run is about the 5 m passive USB limit |
 | Reverse signal input | Optocoupler module (12V in → 3.3V GPIO), inline fuse | Taps the reverse-light wire so the Pi switches to the camera view in reverse |
+| CAN interface | 2-channel CAN add-on board for the Pi (e.g. Waveshare 2-CH CAN FD HAT, MCP2518FD; prefer the isolated version) | Channel 1: GM high-speed GMLAN (500 kbps, OBD pins 6/14), **listen-only**. Channel 2: spare. Kernel driver `mcp251xfd`. Check it stacks with the NVMe HAT (GPIO pass-through) |
 | Microphone | Wired electret car hands-free mic, 3.5 mm mono plug | Plugs into the Play! 3 mic jack; mount near the headliner/A-pillar, away from vents |
 | Amplifier | 4-channel compact Class-D, 12V, with RCA/line inputs | 3.5 mm → RCA cable from the Play! 3 |
 | Ground-loop isolator | 3.5 mm or RCA type | Fixes alternator whine if the amp and the Pi share a noisy ground |

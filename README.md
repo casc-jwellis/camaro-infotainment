@@ -20,5 +20,6 @@ running on a **Raspberry Pi 5**.
 | `docs/build.md` | How to build and flash |
 | `docs/hardware.md` | Parts list, power and wiring notes |
 | `docs/roadmap.md` | Plan and progress |
+| `docs/vehicle.md` | The car: drivetrain, modules, CAN network, open decisions |
 
 See `docs/build.md` to get started.
