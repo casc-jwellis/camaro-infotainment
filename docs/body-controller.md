@@ -63,9 +63,13 @@ rating, fuse sizes and the stall/anti-pinch thresholds.
 
 - Car side: Qorvo DW3000-class UWB module on the body controller (SPI), antenna placed
   centrally (e.g. under the package tray or headliner) so distance is measured from the cabin.
-- Phones: UWB phones (recent iPhones and some Android flagships) range to the car through a
-  companion app; iPhone uses Apple's Nearby Interaction accessory protocol, Android the UWB API.
-  BLE sets up the secure session, UWB measures distance.
+- Phones: UWB phones range to the car through a companion app. BLE sets up the secure session,
+  UWB measures distance.
+  - **Primary phone: Google Pixel 9 Pro (has UWB).** Companion Android app (Kotlin) using the
+    Jetpack UWB library (`androidx.core.uwb`); session parameters exchanged over BLE.
+    Google's built-in Digital Car Key (CCC standard) is only for carmakers, so we use our own app.
+  - iPhone (later, optional): Apple's Nearby Interaction accessory protocol.
+  - Non-UWB phones: BLE key + door-handle button or NFC tap instead of walk-up unlock.
 - Fob: custom ESP32 + DW3000 fob is the most likely route (off-the-shelf UWB fobs that can be
   paired to a custom controller are rare). Battery life is the main design challenge.
 - Unlock only when the cryptographic check passes **and** UWB distance is within range
@@ -106,4 +110,4 @@ rating, fuse sizes and the stall/anti-pinch thresholds.
 
 - Lock kit (actuators) — choose, then size drivers to its current.
 - Fob: custom ESP32 + UWB fob (leaning) or another option?
-- Which phone(s) must work as a key (UWB support differs by model)?
+- Other phones besides the Pixel 9 Pro (family members)?
