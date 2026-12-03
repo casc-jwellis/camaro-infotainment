@@ -6,8 +6,8 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
 
 | Phase | Features |
 |---|---|
-| 1. Body | Power windows (front + rear quarters, optional), power locks, trunk release, interior/courtesy lights with fade, accessory power, status to the head unit |
-| 2. Keyless entry | Phone and key fob unlock/lock over BLE with cryptographic challenge-response; walk-away lock; optional UWB ranging against relay attacks |
+| 1. Body | Power windows (front + rear quarters), power locks, trunk release, interior/courtesy lights with fade, accessory power, status to the head unit |
+| 2. Keyless entry | Phone and key fob unlock/lock: BLE for secure challenge-response + **UWB ranging** (in the initial build) to block relay attacks; walk-away lock |
 | 3. Keyless start | Push-button start with hardware interlocks (see Safety). May instead signal an aftermarket start system |
 
 ## Architecture
@@ -19,7 +19,8 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
   door/window screen)                              ├─ lock actuators (H-bridges)
                                                    ├─ trunk release, courtesy lights (high-side switches)
  GMLAN powertrain bus (ECM, 6L80) ── not connected  ├─ switch inputs (door, window, lock, ajar, trunk)
-                                                   └─ BLE (phone/fob), optional UWB module
+                                                   ├─ BLE (phone/fob)
+                                                   └─ UWB module (DW3000-class) for distance
 ```
 
 - **One central controller** under the dash; motors and switches wired through the door boots.
@@ -35,17 +36,40 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
 
 | Function | Qty | Driver / input | Notes |
 |---|---|---|---|
-| Window motors | 2 (4 with rear quarters) | Full H-bridge, current sense (e.g. VNH7070-class) | Stall detection for auto-up/down; **anti-pinch** on auto-up |
+| Window motors | 4 (2 front doors, 2 rear quarters) | Full H-bridge per motor, current sense (VNH7070-class or better; size to measured stall current) | Electric-Life 2-wire reversible DC motors, no position sensor: stall detection for end of travel, ripple counting for position; **anti-pinch** on auto-up |
 | Lock actuators | 2 (+ trunk if motorized) | H-bridge or half-bridges | Short pulses; actuator current ~5–10 A peak |
 | Trunk release | 1 | Smart high-side switch | Pulse |
 | Courtesy / puddle lights | 2–4 | Smart high-side switch, PWM | Fade in/out |
 | Accessory power out | 1 | High-side switch or relay | Retained accessory power after key-off |
-| Window switches | 4–6 | Digital in, debounced, protected | Driver master + passenger |
+| Window switches | 6 | Digital in, debounced, protected | Driver master (4 windows) + passenger door (2). Switches only signal the controller; no motor current through them |
 | Lock switches | 2 | Digital in | |
 | Door ajar / lock status | 2–4 | Digital in | |
 | Trunk ajar | 1 | Digital in | |
 | Ignition / run sense | 1 | Protected input | |
 | Reverse / Park-Neutral sense | 1–2 | Protected input | Needed for phase 3 interlock |
+
+## Window kits
+
+| Position | Kit | Contents | Notes |
+|---|---|---|---|
+| Front doors | Electric-Life **GM86-0067-K** (JEGS 366-GM86-0067-K), 1967 Camaro/Firebird | 2 regulators with motors | Switches, relays and harness **not included** (not needed: the controller drives the motors). One retailer lists it as discontinued; check stock |
+| Rear quarters | Electric-Life **GM104-6769-K** (JEGS 366-GM104-6769-K), 1967–69 Camaro/Firebird coupe/convertible | 2 scissor regulators with motors | Switches/harness not included. Needs ≥1 in. glass-to-door gap, 1 7/8 in. door thickness, ≥5 in. below glass when down |
+
+To do when the kits arrive: measure each motor's running and **stall current** at 12–14 V
+(bench supply + clamp meter) and the full up/down travel time. These set the H-bridge
+rating, fuse sizes and the stall/anti-pinch thresholds.
+
+## UWB keyless entry
+
+- Car side: Qorvo DW3000-class UWB module on the body controller (SPI), antenna placed
+  centrally (e.g. under the package tray or headliner) so distance is measured from the cabin.
+- Phones: UWB phones (recent iPhones and some Android flagships) range to the car through a
+  companion app; iPhone uses Apple's Nearby Interaction accessory protocol, Android the UWB API.
+  BLE sets up the secure session, UWB measures distance.
+- Fob: custom ESP32 + DW3000 fob is the most likely route (off-the-shelf UWB fobs that can be
+  paired to a custom controller are rare). Battery life is the main design challenge.
+- Unlock only when the cryptographic check passes **and** UWB distance is within range
+  (e.g. < 2 m) — a relayed signal can't fake the time-of-flight.
 
 ## Electrical
 
@@ -80,7 +104,6 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
 
 ## Open questions
 
-- Rear quarter windows powered or not?
-- Window and lock kits (motors/actuators) — choose kits, then size drivers to their currents.
-- Fob: off-the-shelf BLE fob with secure pairing, or custom ESP32-based fob?
-- UWB in phase 2, or later?
+- Lock kit (actuators) — choose, then size drivers to its current.
+- Fob: custom ESP32 + UWB fob (leaning) or another option?
+- Which phone(s) must work as a key (UWB support differs by model)?
