@@ -22,5 +22,6 @@ running on a **Raspberry Pi 5**.
 | `docs/roadmap.md` | Plan and progress |
 | `docs/vehicle.md` | The car: drivetrain, modules, CAN network, open decisions |
 | `docs/body-controller.md` | Custom ESP32 body controller: windows, locks, keyless entry/start |
+| `docs/decisions.md` | Decisions and notes from planning (compute, display, volume, fascia printing, etc.) |
 
 See `docs/build.md` to get started.
