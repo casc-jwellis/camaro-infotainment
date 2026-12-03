@@ -7,7 +7,7 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
 | Phase | Features |
 |---|---|
 | 1. Body | Power windows (front + rear quarters), power locks, trunk release, interior/courtesy lights with fade, accessory power, status to the head unit |
-| 2. Keyless entry | Phone and key fob unlock/lock: BLE for secure challenge-response + **UWB ranging** (in the initial build) to block relay attacks; walk-away lock |
+| 2. Keyless entry | Phone unlock/lock (NFC card as backup): BLE for secure challenge-response + **UWB ranging** (in the initial build) to block relay attacks; walk-away lock |
 | 3. Keyless start | Push-button start with hardware interlocks (see Safety). May instead signal an aftermarket start system |
 
 ## Architecture
@@ -20,7 +20,8 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
                                                    ├─ trunk release, courtesy lights (high-side switches)
  GMLAN powertrain bus (ECM, 6L80) ── not connected  ├─ switch inputs (door, window, lock, ajar, trunk)
                                                    ├─ BLE (phone/fob)
-                                                   └─ UWB module (DW3000-class) for distance
+                                                   ├─ UWB module (DW3000-class) for distance
+                                                   └─ NFC readers (outside windshield corner, console)
 ```
 
 - **One central controller** under the dash; motors and switches wired through the door boots.
@@ -70,13 +71,13 @@ rating, fuse sizes and the stall/anti-pinch thresholds.
     Google's built-in Digital Car Key (CCC standard) is only for carmakers, so we use our own app.
   - iPhone (later, optional): Apple's Nearby Interaction accessory protocol.
   - Non-UWB phones: BLE key + door-handle button or NFC tap instead of walk-up unlock.
-- Fob: **custom ESP32 + DW3000 fob** (decided) as the backup key; see below.
+- Backup key: **NFC card** (see below). A custom UWB fob is a possible later addition.
 - Unlock only when the cryptographic check passes **and** UWB distance is within range
   (e.g. < 2 m) — a relayed signal can't fake the time-of-flight.
 
 ## Keys and pairing
 
-- The controller holds a **key list** (target: up to 16 keys). Each key = a phone or fob with its
+- The controller holds a **key list** (target: up to 16 keys). Each key = a phone or NFC card with its
   own key pair; the controller stores only public keys. Every key has a name, role and status.
 - **Roles**
   - *Owner*: unlock, lock, start, add/remove keys.
@@ -85,22 +86,28 @@ rating, fuse sizes and the stall/anti-pinch thresholds.
     can log drives made with this key.
 - **Adding a key** requires: an existing owner key present **and** physical presence in the car
   (ignition on, confirm on the head-unit screen or a hidden button). New phones get their key
-  through the companion app; fobs pair over BLE in the same mode.
+  through the companion app; new NFC cards are enrolled by tapping them on the inside reader.
 - **Removing a key**: from the head unit screen or the owner's app. "Lost key" removes it at once.
 - **First key**: created during installation with a one-time setup code / jumper on the controller.
 - Key list lives in the controller's encrypted flash; the head unit only shows and edits it via
   the body bus. Losing the Pi never loses keys.
 
-## Custom fob (backup key)
+## NFC card (backup key)
 
-- ESP32 low-power variant (e.g. ESP32-C6/H2/C3) + DW3000 UWB module + secure element or the
-  ESP32's encrypted storage for the private key.
-- Buttons: lock, unlock, trunk. Walk-up unlock works like the phone (BLE + UWB).
-- Power: ESP32 + UWB is too hungry for a coin cell over months; plan a small rechargeable LiPo with
-  USB-C (or a large coin cell with aggressive sleep). Motion sensor wakes UWB only when the fob moves.
-- Physical override: the car keeps a non-electronic way in (hidden mechanical lock or override)
-  in case the fob and phone are both dead.
-- Small 3D-printed or machined case; could be styled after a '67 GM key head.
+Tap-to-unlock card, like a hotel key or Tesla key card. No battery, wallet-sized, a few dollars each.
+
+- **Cards:** NXP **MIFARE DESFire EV3** (or NTAG 424 DNA) with AES mutual authentication; each card
+  gets its own key, stored in the controller's key list like a phone. **Never** MIFARE Classic or
+  card-UID-only checks: those clone in seconds.
+- **Outside reader:** behind the glass at a lower corner of the windshield / A-pillar (the '67 coupe
+  has no B-pillar, and steel door skins block NFC). Tap the card on the glass to unlock.
+- **Inside reader:** in the console; tap to allow start (phase 3) and for key admin.
+- **Reader chip:** NXP PN5180 or CLRC663 class (better range through glass and full DESFire
+  support than PN532). Connected to the body controller (SPI/UART, short cable runs).
+- Pixel phones can also act as an NFC card (Android host card emulation) — a fallback if UWB
+  or BLE misbehaves.
+- Trade-offs vs a fob: no hands-free unlock and no remote lock/trunk buttons; must tap.
+- Physical override still kept (hidden mechanical lock or override) in case everything fails.
 
 ## Electrical
 
@@ -136,4 +143,3 @@ rating, fuse sizes and the stall/anti-pinch thresholds.
 ## Open questions
 
 - Lock kit (actuators): undecided; choose, then size drivers to its current.
-- Fob battery: rechargeable LiPo vs coin cell.
