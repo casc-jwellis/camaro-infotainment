@@ -19,7 +19,7 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
   door/window screen)                              ├─ lock actuators (H-bridges)
                                                    ├─ trunk release, courtesy lights (high-side switches)
  GMLAN powertrain bus (ECM, 6L80) ── not connected  ├─ switch inputs (door, window, lock, ajar, trunk)
-                                                   ├─ BLE (phone/fob)
+                                                   ├─ BLE (phones)
                                                    ├─ UWB module (DW3000-class) for distance
                                                    └─ NFC readers (outside windshield corner, console)
 ```
@@ -122,8 +122,8 @@ Tap-to-unlock card, like a hotel key or Tesla key card. No battery, wallet-sized
 
 ## Security (phases 2–3)
 
-- Each phone/fob is paired once and holds a private key; the controller stores the public keys.
-- Unlock = controller sends a random challenge, phone/fob signs it, controller verifies.
+- Each phone or NFC card is enrolled once and holds its own secret key; the controller stores the matching public/verification keys.
+- Unlock = controller sends a random challenge, phone or card answers with its key, controller verifies.
   Never unlock on "known device nearby" (MAC address or signal strength) alone; that is trivially spoofed.
 - Relay attacks: require an explicit action (touch handle button / phone app) or add UWB ranging.
 - Secure boot + flash encryption enabled; debug/JTAG disabled in the car build.
