@@ -62,7 +62,7 @@ rating, fuse sizes and the stall/anti-pinch thresholds.
 
 ## UWB keyless entry
 
-- Car side: Qorvo DW3000-class UWB module on the body controller (SPI), antenna placed
+- Car side: Qorvo UWB module (likely DWM3001C as a co-processor over UART), antenna placed
   centrally (e.g. under the package tray or headliner) so distance is measured from the cabin.
 - Phones: UWB phones range to the car through a companion app. BLE sets up the secure session,
   UWB measures distance.
@@ -139,6 +139,28 @@ Tap-to-unlock card, like a hotel key or Tesla key card. No battery, wallet-sized
 - Hardware watchdog; defined safe states for every output on reset.
 - Hidden mechanical override so a dead controller can't strand the car.
 - Anti-pinch on any auto-up window.
+
+## Bench development kit
+
+Stage 1 – controller, body bus, one window:
+
+| Item | Why |
+|---|---|
+| Espressif **ESP32-S3-DevKitC-1** (N16R8), x2 | Main controller prototype; second board as a spare / test node |
+| SN65HVD230 3.3 V CAN transceiver breakout, x2 | ESP32 ↔ Pi CAN HAT channel 2 (body bus) |
+| High-current H-bridge module (BTS7960 43 A class, or Pololu VNH5019) | Drive one Electric-Life window motor on the bench, with current sense |
+| PC817 optocoupler input board (12 V → 3.3 V) | Switch and ignition/reverse inputs at car voltage |
+| Bench power supply 0–15 V, ≥10 A, or a car battery + charger | Window motors near stall draw well over 5 A |
+| DC clamp meter, inline blade fuse holders, 16–18 AWG wire, Wago/terminal blocks | Measure motor currents; protect the bench setup |
+| Momentary rocker switches (window up/down) | Stand-in for door switches |
+
+Stage 2 – keys:
+
+| Item | Why |
+|---|---|
+| PN5180 NFC reader module | Card reader prototype (better range than PN532) |
+| MIFARE DESFire EV3 cards (pack) | Backup keys with AES authentication |
+| Qorvo **DWM3001CDK** (x2 recommended) | UWB experiments. Phone ranging with the Pixel needs Qorvo's FiRa UCI firmware and our own Android app; Qorvo's ready-made demo app is iPhone-only. Likely final design: ESP32 main controller + DWM3001C module as a UWB co-processor (UART) |
 
 ## Open questions
 
