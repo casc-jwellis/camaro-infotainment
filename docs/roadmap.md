@@ -8,7 +8,9 @@
    - [x] Prebuilt AGL Vimba 22.0.1 Flutter image boots from microSD (Pi OS kept on NVMe)
    - [x] Rotation fixed (`weston.ini.flutter` transform=normal); demo UI is cramped in landscape (expected)
    - [x] Touch works under AGL (screen power on the manual's marked port, see hardware.md)
-   - [ ] Bluetooth pairing + streaming under AGL
+   - [x] Bluetooth pairing + A2DP streaming under AGL. The Pixel only shows in AGL's scan while its
+     "Pair new device" screen is open; pairing from the phone side via `bluetoothctl`
+     (agent on, pairable on, discoverable on, then `trust <addr>`) worked reliably.
    - [x] Power clean under AGL with the screen on its own supply (no undervoltage in dmesg, `rpi_volt` alarm 0)
    - [ ] Official 27W supply (not urgent; for when more USB devices are added)
 2. **Audio** – Sound Blaster Play! 3 output to amp, PipeWire routing.
