@@ -4,8 +4,8 @@
    - [x] Raspberry Pi OS on NVMe boots; power stable (`get_throttled` 0x0, display on its own supply)
    - [x] Touch works (USB, no driver)
    - [x] Bluetooth A2DP streaming from the Pixel, audio out the display's HDMI speakers
-   - [ ] Hands-free call test (waits on the Play! 3 + mic; step 3)
-   - [ ] Prebuilt AGL image (on a separate microSD so Pi OS on the NVMe is kept)
+   - [x] Hands-free call test with a USB webcam mic (no echo cancellation yet; proper test in step 3)
+   - [ ] Prebuilt AGL image (on a separate microSD so Pi OS on the NVMe is kept; see build.md)
 2. **Audio** – Sound Blaster Play! 3 output to amp, PipeWire routing.
 3. **Calls** – mic + echo cancellation, HFP via oFono; test with your phone.
 4. **Own build** – AGL + meta-camaro; add video playback app (GStreamer based).

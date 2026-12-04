@@ -29,3 +29,27 @@ Flash the `.wic.xz` with Raspberry Pi Imager or `bmaptool`.
 
 AGL publishes snapshot/release images for Raspberry Pi 5 on download.automotivelinux.org.
 Flash one first to check the screen, touch and phone pairing on your bench.
+
+## Prebuilt AGL image (try this first)
+
+AGL **Vimba 22.0.1** (stable), Flutter demo for the Pi 5 (~1.3 GB compressed):
+
+- Folder: https://download.automotivelinux.org/AGL/release/vimba/22.0.1/raspberrypi5/deploy/images/raspberrypi5/
+- Image: `agl-ivi-demo-flutter-raspberrypi5.wic.zst` (+ `.sha256sum`, `.bmap`)
+- A Qt demo (`agl-ivi-demo-qt-...`) is in the same folder. `walleye/` holds development
+  snapshots of the next release; stick with the stable one for now.
+
+Writing it to a microSD from Pi OS running on the NVMe (keeps Pi OS intact):
+
+```bash
+cd ~/Downloads
+wget https://download.automotivelinux.org/AGL/release/vimba/22.0.1/raspberrypi5/deploy/images/raspberrypi5/agl-ivi-demo-flutter-raspberrypi5.wic.zst
+wget https://download.automotivelinux.org/AGL/release/vimba/22.0.1/raspberrypi5/deploy/images/raspberrypi5/agl-ivi-demo-flutter-raspberrypi5.wic.zst.sha256sum
+sha256sum agl-ivi-demo-flutter-raspberrypi5.wic.zst   # compare with the .sha256sum file
+lsblk                                                 # the SD card is mmcblk0; make sure
+zstd -dc agl-ivi-demo-flutter-raspberrypi5.wic.zst | sudo dd of=/dev/mmcblk0 bs=4M status=progress conv=fsync
+```
+
+The Pi 5 tries the SD card first by default (`BOOT_ORDER=0xf461`). Check with
+`rpi-eeprom-config`; if NVMe is listed first, the Pi will keep booting Pi OS. Remove the SD
+card to get back to Pi OS.
