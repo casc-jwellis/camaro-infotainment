@@ -55,13 +55,23 @@
 - **Touch:** a Pi USB-A port → the display's USB-C port that carries touch (check the manual for
   which one). It appears as a standard USB multitouch device; no driver needed.
 - **Power:** feed the display's 5V straight from the 5V converter rather than through the Pi's
-  USB ports, so the screen doesn't eat into the Pi's 1.6 A USB budget. On the bench, powering
-  it from the Pi is fine.
+  USB ports, so the screen doesn't eat into the Pi's 1.6 A USB budget. Do the same on the
+  bench (see Bench power below).
 - The Pi's own USB-C port does **not** output video, so the display's single-cable USB-C mode
   won't work with the Pi.
 - 1024x600 is landscape native, so no rotation is needed. If the Pi picks the wrong mode, force
   it with `video=HDMI-A-1:1024x600@60` on the kernel command line.
 - HDMI audio from the display is not used; audio goes through the Play! 3.
+
+### Bench power
+
+- **Use the official Raspberry Pi 27W USB-C supply (5.1V / 5A).** Generic USB-C PD chargers,
+  even 140W ones, give at most 5V/3A and regulate to 5.0V. First bench boot on a 140W charger
+  read 4.84V (`vcgencmd pmic_read_adc EXT5V_V`) and `get_throttled` = `0x50000`
+  (undervoltage + throttling occurred since boot) with the display and NVMe powered through the Pi.
+- Power the display from its own USB-C supply; only HDMI and the touch USB go to the Pi.
+- Check with `vcgencmd get_throttled` after a boot and some load: `0x0` is good.
+- Don't use `PSU_MAX_CURRENT=5000` to hide the warning on a supply that can't really do 5A.
 
 ## Power design
 
