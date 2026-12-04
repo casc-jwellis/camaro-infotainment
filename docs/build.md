@@ -79,8 +79,11 @@ an alternatives symlink to `weston.ini.default`, which has `transform=rotate-90`
 (from `weston-ini-conf.bb` in meta-agl-core, `WESTON_DISPLAYS ?= "hdmi-a-1-90"`). On a
 landscape screen the picture comes up 90° off.
 
-- On a running image: `ln -sf /etc/xdg/weston/weston.ini.landscape /etc/xdg/weston/weston.ini`
-  and reboot (or change `transform=rotate-90` to `transform=normal`).
+- On the Vimba **Flutter** image, `weston.ini` links to `weston.ini.flutter` (no landscape
+  variant is installed). Fix: edit `/etc/xdg/weston/weston.ini.flutter` (the file, not the
+  link) and change `transform=rotate-90` to `transform=normal`, then reboot.
+- On images that ship `weston.ini.landscape`:
+  `ln -sf /etc/xdg/weston/weston.ini.landscape /etc/xdg/weston/weston.ini` and reboot.
 - In our own build: install the `weston-ini-conf-landscape` package (higher alternatives
   priority) or set `WESTON_DISPLAYS = "hdmi-a-1-0"`. To be done in meta-camaro at roadmap step 4.
 - The demo UI is laid out for 1080x1920 portrait and will look cramped at 1024x600 landscape;
