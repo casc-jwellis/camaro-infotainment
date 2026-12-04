@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../platform/platform.dart' as platform;
 import '../services/hmi.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -121,9 +122,20 @@ class SettingsPage extends StatelessWidget {
                       label: const Text('Simulate incoming call'),
                     ),
                   ),
+                  if (platform.canExit) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: platform.exitApp,
+                        icon: const Icon(Icons.logout_rounded),
+                        label: const Text('Exit to desktop'),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   const Text(
-                    'Camaro HMI 0.1 · mock data',
+                    'Camaro HMI 0.2 · Bluetooth music live, other data simulated',
                     style: TextStyle(fontSize: 13, color: HmiColors.textDim),
                   ),
                 ],

@@ -27,5 +27,6 @@
      accent; mock data behind service interfaces; knob = Tab/Enter/Escape
    - [x] Runs on the Pi under Raspberry Pi OS (see ui/camaro_hmi/README.md)
    - [x] Real Bluetooth music: BlueZ/AVRCP over D-Bus (track info, play/pause/skip, phone volume); confirmed on the Pi with the Pixel 9 Pro, no console errors
+   - [x] Auto-start at boot on Raspberry Pi OS: full screen, hidden pointer, restart on crash (`pi/install-autostart.sh`)
    - [ ] Real services: KUKSA.val (vehicle), MPD/GStreamer (library, video), oFono (phone)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4

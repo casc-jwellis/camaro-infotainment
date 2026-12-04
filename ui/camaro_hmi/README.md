@@ -59,6 +59,26 @@ flutter build linux --release
 CAMARO_FULLSCREEN=1 build/linux/arm64/release/bundle/camaro_hmi
 ```
 
+### Start at boot (car mode)
+
+Once, on the Pi (after building):
+
+```bash
+pi/install-autostart.sh
+sudo reboot
+```
+
+This adds a desktop autostart entry (and a "Camaro" menu entry), sets the Pi to boot to the desktop
+with auto-login, and turns screen blanking off. At boot `pi/camaro-hmi.sh` starts the app full
+screen with the mouse pointer hidden and restarts it if it crashes (it gives up after 5 crashes in a
+row at start-up). **Settings > Exit to desktop** (or Alt+F4) closes it on purpose and it stays closed;
+start it again from the menu. Log: `~/.cache/camaro-hmi.log`. Undo with
+`pi/install-autostart.sh --remove`.
+
+After `git pull` + `flutter build linux --release`, the next start uses the new build.
+
+Environment switches: `CAMARO_FULLSCREEN=1`, `CAMARO_HIDE_CURSOR=1`, `CAMARO_MOCK=1` (fake data).
+
 Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed: assertion
 'plug_id != NULL' failed` (GTK accessibility bridge; silence with `NO_AT_BRIDGE=1`) and
 `Gdk-Message: Unable to load from the cursor theme` (desktop cursor theme lookup).
