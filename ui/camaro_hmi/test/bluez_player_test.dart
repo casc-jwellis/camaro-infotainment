@@ -29,7 +29,9 @@ void main() {
     await bluezSide.registerObject(_FakeDevice());
     fakePlayer = _FakePlayer();
     await bluezSide.registerObject(fakePlayer);
-    fakeTransport = _FakeTransport();
+    // An idle call-audio transport next to the active music one.
+    await bluezSide.registerObject(_FakeTransport('fd0', 'idle'));
+    fakeTransport = _FakeTransport('fd1', 'active');
     await bluezSide.registerObject(fakeTransport);
     await bluezSide.requestName('org.bluez');
   });
@@ -71,6 +73,14 @@ void main() {
 
       await player.setVolume(100);
       await until(() => fakeTransport.volume == 100);
+
+      // A slider drag: many quick changes are coalesced and end on the last value.
+      fakeTransport.sets = 0;
+      for (var v = 0; v <= 60; v += 3) {
+        unawaited(player.setVolume(v));
+      }
+      await until(() => fakeTransport.volume == 60);
+      expect(fakeTransport.sets, lessThan(5));
 
       // Phone stops its player (e.g. music app closed): device still connected.
       await root.emitInterfacesRemoved(fakePlayer.path, ['org.bluez.MediaPlayer1']);
@@ -152,15 +162,17 @@ class _FakePlayer extends DBusObject {
 }
 
 class _FakeTransport extends DBusObject {
-  _FakeTransport() : super(DBusObjectPath('$_dev/fd0'));
+  _FakeTransport(String name, this.state) : super(DBusObjectPath('$_dev/$name'));
 
+  final String state;
   int volume = 64;
+  int sets = 0;
 
   @override
   Map<String, Map<String, DBusValue>> get interfacesAndProperties => {
     'org.bluez.MediaTransport1': {
       'Device': DBusObjectPath(_dev),
-      'State': const DBusString('active'),
+      'State': DBusString(state),
       'Volume': DBusUint16(volume),
     },
   };
@@ -168,6 +180,8 @@ class _FakeTransport extends DBusObject {
   @override
   Future<DBusMethodResponse> setProperty(String interface, String name, DBusValue value) async {
     if (interface == 'org.bluez.MediaTransport1' && name == 'Volume') {
+      if (state != 'active') return DBusMethodErrorResponse.failed('Internal error');
+      sets++;
       volume = value.asUint16();
       unawaited(emitPropertiesChanged(interface, changedProperties: {'Volume': DBusUint16(volume)}));
       return DBusMethodSuccessResponse();

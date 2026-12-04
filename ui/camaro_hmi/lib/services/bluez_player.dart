@@ -138,19 +138,25 @@ class BluezPlayer extends ChangeNotifier {
     _positionMs = _int(p['Position']);
     if (_positionMs != prevPos || status != prevStatus) _positionAt = DateTime.now();
 
-    // The A2DP transport for the same phone carries the volume.
+    // The A2DP transport for the same phone carries the volume. A phone can have several
+    // transports (music, calls); prefer the one that's streaming and has a volume.
     final devPath = p['Device']?.asObjectPath();
     transportPath = null;
-    volume = null;
+    var bestT = -1;
     for (final e in _objects.entries) {
       final t = e.value[_transportIf];
-      if (t == null) continue;
-      if (devPath == null || t['Device']?.asObjectPath() == devPath) {
+      if (t == null || t['Volume'] == null) continue;
+      if (devPath != null && t['Device']?.asObjectPath() != devPath) continue;
+      final state = t['State']?.asString();
+      final score = state == 'active' ? 2 : (state == 'pending' ? 1 : 0);
+      if (score > bestT) {
+        bestT = score;
         transportPath = e.key;
-        final v = t['Volume'];
-        volume = v == null ? null : _int(v);
-        break;
       }
+    }
+    // While a slider drag is being sent, keep showing the dragged value.
+    if (_pendingVolume == null) {
+      volume = transportPath == null ? null : _int(_objects[transportPath]![_transportIf]!['Volume']);
     }
     notifyListeners();
   }
@@ -209,21 +215,44 @@ class BluezPlayer extends ChangeNotifier {
   Future<void> next() => _call('Next');
   Future<void> previous() => _call('Previous');
 
-  /// AVRCP absolute volume on the phone, 0..127.
+  int? _pendingVolume;
+  bool _volumeBusy = false;
+  bool _volumeErrorLogged = false;
+
+  /// AVRCP absolute volume on the phone, 0..127. Slider drags are coalesced: one request in flight
+  /// at a time, at most every 150 ms, always ending on the latest value.
   Future<void> setVolume(int v) async {
-    final path = transportPath;
-    if (path == null) return;
+    if (transportPath == null) return;
     volume = v.clamp(0, 127);
+    _pendingVolume = volume;
     notifyListeners();
-    try {
-      await DBusRemoteObject(
-        _bus,
-        name: _bluez,
-        path: path,
-      ).setProperty(_transportIf, 'Volume', DBusUint16(volume!));
-    } catch (e) {
-      debugPrint('BlueZ volume failed: $e');
+    if (!_volumeBusy) await _sendVolume();
+  }
+
+  Future<void> _sendVolume() async {
+    _volumeBusy = true;
+    while (_pendingVolume != null) {
+      final v = _pendingVolume!;
+      final path = transportPath;
+      if (path == null) break;
+      try {
+        await DBusRemoteObject(
+          _bus,
+          name: _bluez,
+          path: path,
+        ).setProperty(_transportIf, 'Volume', DBusUint16(v));
+      } catch (e) {
+        // Some phones/BlueZ versions report an error even though the volume changed; log once.
+        if (!_volumeErrorLogged) {
+          _volumeErrorLogged = true;
+          debugPrint('BlueZ volume: $e (further volume errors not shown)');
+        }
+      }
+      if (_pendingVolume == v) _pendingVolume = null;
+      await Future<void>.delayed(const Duration(milliseconds: 150));
     }
+    _pendingVolume = null;
+    _volumeBusy = false;
   }
 
   @override
