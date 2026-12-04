@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+
+import '../services/hmi.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final hmi = Hmi.of(context);
+    final app = hmi.app;
+    return ListenableBuilder(
+      listenable: Listenable.merge([app, hmi.vehicle, hmi.phone]),
+      builder: (context, _) => Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Panel(
+              padding: const EdgeInsets.all(20),
+              child: ListView(
+                children: [
+                  const SectionTitle('Accent color · 1967 paint'),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      for (final p in paintColors)
+                        _Swatch(
+                          paint: p,
+                          selected: app.accent == p,
+                          onTap: () => app.update((s) => s.accent = p),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(app.accent.name, style: const TextStyle(fontSize: 16, color: HmiColors.textDim)),
+                  const SizedBox(height: 20),
+                  const SectionTitle('Display'),
+                  _SliderRow(
+                    icon: Icons.brightness_6_rounded,
+                    label: 'Brightness',
+                    value: app.brightness,
+                    onChanged: (v) => app.update((s) => s.brightness = v),
+                  ),
+                  _SwitchRow(
+                    label: '24-hour clock',
+                    value: app.use24h,
+                    onChanged: (v) => app.update((s) => s.use24h = v),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Panel(
+              padding: const EdgeInsets.all(20),
+              child: ListView(
+                children: [
+                  const SectionTitle('Audio'),
+                  _SliderRow(
+                    icon: Icons.swap_horiz_rounded,
+                    label: 'Balance',
+                    value: app.balance,
+                    min: -1,
+                    max: 1,
+                    display: _lr(app.balance, 'L', 'R'),
+                    onChanged: (v) => app.update((s) => s.balance = v),
+                  ),
+                  _SliderRow(
+                    icon: Icons.swap_vert_rounded,
+                    label: 'Fade',
+                    value: app.fade,
+                    min: -1,
+                    max: 1,
+                    display: _lr(app.fade, 'Rear', 'Front'),
+                    onChanged: (v) => app.update((s) => s.fade = v),
+                  ),
+                  _SliderRow(
+                    icon: Icons.graphic_eq_rounded,
+                    label: 'Bass',
+                    value: app.bass,
+                    min: -6,
+                    max: 6,
+                    display: '${app.bass.round()} dB',
+                    onChanged: (v) => app.update((s) => s.bass = v.roundToDouble()),
+                  ),
+                  _SliderRow(
+                    icon: Icons.graphic_eq_rounded,
+                    label: 'Treble',
+                    value: app.treble,
+                    min: -6,
+                    max: 6,
+                    display: '${app.treble.round()} dB',
+                    onChanged: (v) => app.update((s) => s.treble = v.roundToDouble()),
+                  ),
+                  const SizedBox(height: 16),
+                  const SectionTitle('Bluetooth'),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.smartphone_rounded),
+                    title: Text(hmi.phone.deviceName, style: const TextStyle(fontSize: 18)),
+                    subtitle: Text(hmi.phone.connected ? 'Connected · calls, music' : 'Not connected'),
+                    trailing: OutlinedButton(onPressed: () {}, child: const Text('Pair new')),
+                  ),
+                  const SizedBox(height: 16),
+                  const SectionTitle('Bench testing'),
+                  _SwitchRow(
+                    label: 'Simulate reverse gear',
+                    value: hmi.vehicle.reverse,
+                    onChanged: hmi.vehicle.simulateReverse,
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: hmi.phone.simulateIncoming,
+                      icon: const Icon(Icons.ring_volume_rounded),
+                      label: const Text('Simulate incoming call'),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Camaro HMI 0.1 · mock data',
+                    style: TextStyle(fontSize: 13, color: HmiColors.textDim),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _lr(double v, String neg, String pos) {
+    if (v.abs() < 0.05) return 'Center';
+    return '${(v.abs() * 100).round()}% ${v < 0 ? neg : pos}';
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.paint, required this.selected, required this.onTap});
+  final PaintColor paint;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: paint.name,
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          color: paint.color,
+          shape: BoxShape.circle,
+          border: Border.all(color: selected ? HmiColors.text : Colors.transparent, width: 3),
+        ),
+        child: selected
+            ? Icon(
+                Icons.check_rounded,
+                color: paint.color.computeLuminance() > 0.45 ? Colors.black : Colors.white,
+              )
+            : null,
+      ),
+    ),
+  );
+}
+
+class _SliderRow extends StatelessWidget {
+  const _SliderRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.min = 0,
+    this.max = 1,
+    this.display,
+  });
+
+  final IconData icon;
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final String? display;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 60,
+    child: Row(
+      children: [
+        Icon(icon, color: HmiColors.textDim, size: 26),
+        const SizedBox(width: 12),
+        SizedBox(width: 92, child: Text(label, style: const TextStyle(fontSize: 17))),
+        Expanded(
+          child: SliderTheme(
+            // Centered controls (balance, fade, EQ) shouldn't look "filled" from the left.
+            data: min < 0
+                ? SliderTheme.of(context).copyWith(activeTrackColor: HmiColors.outline)
+                : SliderTheme.of(context),
+            child: Slider(value: value, min: min, max: max, onChanged: onChanged),
+          ),
+        ),
+        SizedBox(
+          width: 82,
+          child: Text(
+            display ?? '${(value * 100).round()}%',
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 15, color: HmiColors.textDim),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({required this.label, required this.value, required this.onChanged});
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 60,
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 17))),
+        Switch(value: value, onChanged: onChanged),
+      ],
+    ),
+  );
+}

@@ -1,0 +1,58 @@
+import 'package:camaro_hmi/app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Opens every page and runs through a call and reverse gear at the 1024x600 design size.
+/// Any layout overflow or exception fails the test.
+void main() {
+  testWidgets('all pages render at 1024x600', (tester) async {
+    tester.view.physicalSize = const Size(1024, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const CamaroHmi());
+    await tester.pump(const Duration(seconds: 1));
+
+    for (final label in ['Media', 'Phone', 'Vehicle', 'Camera', 'Settings', 'Home']) {
+      await tester.tap(find.text(label).first);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull, reason: 'page $label');
+    }
+
+    // Media sources
+    await tester.tap(find.text('Media').first);
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final s in ['Library', 'Video', 'Phone']) {
+      await tester.tap(find.text(s).last);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    // Outgoing call from the Home quick-dial, then hang up from the call screen.
+    await tester.tap(find.text('Home').first);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Call Home'));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byTooltip('Hang up'), findsOneWidget);
+    await tester.tap(find.byTooltip('Minimise'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.textContaining('Home  0:0'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip('Hang up'));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Simulated reverse
+    await tester.tap(find.text('Settings').first);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.ensureVisible(find.byType(Switch).last);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byType(Switch).last);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('R'), findsOneWidget);
+    await tester.tap(find.text('Exit simulated reverse'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('R'), findsNothing);
+
+    // Dispose app so the mock timers stop.
+    await tester.pumpWidget(const SizedBox());
+  });
+}

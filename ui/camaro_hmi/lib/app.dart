@@ -1,0 +1,99 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'services/app_state.dart';
+import 'services/hmi.dart';
+import 'services/media.dart';
+import 'services/phone.dart';
+import 'services/vehicle.dart';
+import 'shell.dart';
+import 'theme.dart';
+
+class GoHomeIntent extends Intent {
+  const GoHomeIntent();
+}
+
+class CamaroHmi extends StatefulWidget {
+  const CamaroHmi({super.key});
+
+  @override
+  State<CamaroHmi> createState() => _CamaroHmiState();
+}
+
+class _CamaroHmiState extends State<CamaroHmi> {
+  // Mock services for now; AGL-backed versions (KUKSA.val, MPD, BlueZ/oFono) replace these later.
+  final app = AppState();
+  final MediaService media = MockMediaService();
+  final PhoneService phone = MockPhoneService();
+  final VehicleService vehicle = MockVehicleService();
+
+  @override
+  void dispose() {
+    app.dispose();
+    media.dispose();
+    phone.dispose();
+    vehicle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Hmi(
+      app: app,
+      media: media,
+      phone: phone,
+      vehicle: vehicle,
+      child: ListenableBuilder(
+        listenable: app,
+        builder: (context, _) => MaterialApp(
+          title: 'Camaro',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(app.accent.color),
+          // Rotary knob (LILYGO T-Encoder-Pro as a USB keyboard): turn = Tab / Shift+Tab,
+          // press = Enter, long press = Escape (home). Tab/Enter already work in Flutter.
+          shortcuts: {
+            ...WidgetsApp.defaultShortcuts,
+            const SingleActivator(LogicalKeyboardKey.escape): const GoHomeIntent(),
+          },
+          actions: {
+            ...WidgetsApp.defaultActions,
+            GoHomeIntent: CallbackAction<GoHomeIntent>(
+              onInvoke: (_) {
+                app.go(HmiPage.home);
+                return null;
+              },
+            ),
+          },
+          home: const ScaledCanvas(child: Shell()),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lays the UI out at the 1024x600 design size and scales it to the real screen. A screen with a
+/// different aspect ratio gets extra room in one direction instead of black bars.
+class ScaledCanvas extends StatelessWidget {
+  const ScaledCanvas({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: HmiColors.bg,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final scale = min(box.maxWidth / designSize.width, box.maxHeight / designSize.height);
+          final logical = Size(box.maxWidth / scale, box.maxHeight / scale);
+          return FittedBox(
+            fit: BoxFit.contain,
+            alignment: Alignment.topLeft,
+            child: SizedBox.fromSize(size: logical, child: child),
+          );
+        },
+      ),
+    );
+  }
+}

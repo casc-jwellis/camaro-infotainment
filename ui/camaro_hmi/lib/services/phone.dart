@@ -1,0 +1,159 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+enum CallState { idle, incoming, dialing, active }
+
+enum CallDirection { incoming, outgoing, missed }
+
+class Contact {
+  const Contact(this.name, this.number);
+  final String name;
+  final String number;
+}
+
+class RecentCall {
+  const RecentCall(this.contact, this.when, this.direction);
+  final Contact contact;
+  final DateTime when;
+  final CallDirection direction;
+}
+
+/// Hands-free calling. In the AGL build: BlueZ HFP + oFono, PBAP for contacts/recents.
+abstract class PhoneService extends ChangeNotifier {
+  bool get connected;
+  String get deviceName;
+  double get battery; // 0..1
+  int get signal; // 0..4
+  CallState get state;
+  Contact? get other;
+  DateTime? get callStarted;
+  bool get muted;
+  bool get showCallScreen;
+  List<RecentCall> get recents;
+  List<Contact> get favorites;
+
+  void dial(Contact c);
+  void answer();
+  void hangUp();
+  void toggleMute();
+  void setShowCallScreen(bool show);
+  void sendDtmf(String digit);
+
+  /// Bench/dev only.
+  void simulateIncoming();
+}
+
+class MockPhoneService extends PhoneService {
+  static const _contacts = [
+    Contact('Home', '(555) 010-1967'),
+    Contact('Garage', '(555) 010-0350'),
+    Contact('Paint Shop', '(555) 010-2244'),
+    Contact('Parts Store', '(555) 010-6260'),
+    Contact('Mom', '(555) 010-4411'),
+  ];
+
+  @override
+  final bool connected = true;
+  @override
+  final String deviceName = 'Pixel 9 Pro';
+  @override
+  double battery = 0.78;
+  @override
+  int signal = 3;
+  @override
+  CallState state = CallState.idle;
+  @override
+  Contact? other;
+  @override
+  DateTime? callStarted;
+  @override
+  bool muted = false;
+  @override
+  bool showCallScreen = false;
+  @override
+  late final List<RecentCall> recents = [
+    RecentCall(_contacts[1], DateTime.now().subtract(const Duration(minutes: 25)), CallDirection.outgoing),
+    RecentCall(_contacts[3], DateTime.now().subtract(const Duration(hours: 3)), CallDirection.incoming),
+    RecentCall(_contacts[2], DateTime.now().subtract(const Duration(hours: 5)), CallDirection.missed),
+    RecentCall(_contacts[0], DateTime.now().subtract(const Duration(days: 1)), CallDirection.incoming),
+    RecentCall(_contacts[4], DateTime.now().subtract(const Duration(days: 2)), CallDirection.outgoing),
+  ];
+  @override
+  List<Contact> get favorites => _contacts;
+
+  Timer? _connectTimer;
+  bool _incoming = false;
+
+  @override
+  void dial(Contact c) {
+    if (state != CallState.idle) return;
+    other = c;
+    _incoming = false;
+    state = CallState.dialing;
+    showCallScreen = true;
+    muted = false;
+    notifyListeners();
+    _connectTimer = Timer(const Duration(seconds: 3), () {
+      if (state != CallState.dialing) return;
+      state = CallState.active;
+      callStarted = DateTime.now();
+      notifyListeners();
+    });
+  }
+
+  @override
+  void answer() {
+    if (state != CallState.incoming) return;
+    state = CallState.active;
+    callStarted = DateTime.now();
+    notifyListeners();
+  }
+
+  @override
+  void hangUp() {
+    if (state == CallState.idle) return;
+    final dir = state == CallState.incoming
+        ? CallDirection.missed
+        : (_incoming ? CallDirection.incoming : CallDirection.outgoing);
+    if (other != null) recents.insert(0, RecentCall(other!, DateTime.now(), dir));
+    _connectTimer?.cancel();
+    state = CallState.idle;
+    other = null;
+    callStarted = null;
+    showCallScreen = false;
+    notifyListeners();
+  }
+
+  @override
+  void toggleMute() {
+    muted = !muted;
+    notifyListeners();
+  }
+
+  @override
+  void setShowCallScreen(bool show) {
+    showCallScreen = show;
+    notifyListeners();
+  }
+
+  @override
+  void sendDtmf(String digit) {}
+
+  @override
+  void simulateIncoming() {
+    if (state != CallState.idle) return;
+    other = _contacts[1];
+    _incoming = true;
+    muted = false;
+    state = CallState.incoming;
+    showCallScreen = true;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _connectTimer?.cancel();
+    super.dispose();
+  }
+}

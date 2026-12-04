@@ -1,0 +1,33 @@
+import 'package:flutter/widgets.dart';
+
+import 'app_state.dart';
+import 'media.dart';
+import 'phone.dart';
+import 'vehicle.dart';
+
+/// Gives every widget access to app state and the services.
+class Hmi extends InheritedWidget {
+  const Hmi({
+    super.key,
+    required this.app,
+    required this.media,
+    required this.phone,
+    required this.vehicle,
+    required super.child,
+  });
+
+  final AppState app;
+  final MediaService media;
+  final PhoneService phone;
+  final VehicleService vehicle;
+
+  static Hmi of(BuildContext context) {
+    final hmi = context.dependOnInheritedWidgetOfExactType<Hmi>();
+    assert(hmi != null, 'No Hmi above this widget');
+    return hmi!;
+  }
+
+  @override
+  bool updateShouldNotify(Hmi old) =>
+      app != old.app || media != old.media || phone != old.phone || vehicle != old.vehicle;
+}
