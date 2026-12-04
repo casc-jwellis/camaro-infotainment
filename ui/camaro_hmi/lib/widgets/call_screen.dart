@@ -45,19 +45,14 @@ class CallScreen extends StatelessWidget {
                 const SizedBox(height: 20),
                 Text(name, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                Text(
-                  phone.other?.number ?? '',
-                  style: const TextStyle(fontSize: 20, color: HmiColors.textDim),
-                ),
+                Text(phone.other?.number ?? '', style: const TextStyle(fontSize: 20, color: HmiColors.textDim)),
                 const SizedBox(height: 10),
                 ClockBuilder(
                   builder: (context, now) => Text(switch (phone.state) {
                     CallState.incoming => 'Incoming call',
                     CallState.dialing => 'Calling…',
                     CallState.active =>
-                      phone.callStarted == null
-                          ? 'Connected'
-                          : fmtDuration(now.difference(phone.callStarted!)),
+                      phone.callStarted == null ? 'Connected' : fmtDuration(now.difference(phone.callStarted!)),
                     CallState.idle => '',
                   }, style: TextStyle(fontSize: 22, color: accent, fontWeight: FontWeight.w600)),
                 ),

@@ -67,9 +67,7 @@ ThemeData buildTheme(Color accent) {
       thumbColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? onAccent : HmiColors.textDim,
       ),
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? accent : HmiColors.outline,
-      ),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accent : HmiColors.outline),
     ),
   );
 }

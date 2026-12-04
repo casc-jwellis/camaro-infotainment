@@ -20,9 +20,13 @@ class RecentCall {
 }
 
 /// Hands-free calling over Bluetooth HFP: PipeWire telephony on Raspberry Pi OS, oFono on AGL
-/// (same D-Bus API). Contacts over PBAP come later.
+/// (both over D-Bus). Contacts over PBAP come later.
 abstract class PhoneService extends ChangeNotifier {
+  /// Calling is available.
   bool get connected;
+
+  /// A phone is connected over Bluetooth (for music at least).
+  bool get linked => connected;
   String get deviceName;
   double? get battery; // 0..1, null if the phone doesn't report it
   int? get signal; // 0..4, null if unknown

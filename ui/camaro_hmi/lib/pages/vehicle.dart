@@ -40,14 +40,7 @@ class VehiclePage extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             ArcGauge(value: v.speedMph, min: 0, max: 120, label: 'Speed', unit: 'mph'),
-                            ArcGauge(
-                              value: v.rpm,
-                              min: 0,
-                              max: 6600,
-                              label: 'Engine',
-                              unit: 'rpm',
-                              warnAbove: 6000,
-                            ),
+                            ArcGauge(value: v.rpm, min: 0, max: 6600, label: 'Engine', unit: 'rpm', warnAbove: 6000),
                             ArcGauge(
                               value: v.coolantF,
                               min: 100,
@@ -56,27 +49,13 @@ class VehiclePage extends StatelessWidget {
                               unit: '°F',
                               warnAbove: 230,
                             ),
-                            ArcGauge(
-                              value: v.oilPsi,
-                              min: 0,
-                              max: 80,
-                              label: 'Oil',
-                              unit: 'psi',
-                              warnBelow: 10,
-                            ),
+                            ArcGauge(value: v.oilPsi, min: 0, max: 80, label: 'Oil', unit: 'psi', warnBelow: 10),
                           ],
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            ArcGauge(
-                              value: v.transF,
-                              min: 80,
-                              max: 280,
-                              label: 'Trans',
-                              unit: '°F',
-                              warnAbove: 230,
-                            ),
+                            ArcGauge(value: v.transF, min: 80, max: 280, label: 'Trans', unit: '°F', warnAbove: 230),
                             ArcGauge(
                               value: v.batteryV,
                               min: 10,
@@ -87,14 +66,7 @@ class VehiclePage extends StatelessWidget {
                               warnBelow: 12.2,
                               warnAbove: 15.2,
                             ),
-                            ArcGauge(
-                              value: v.intakeF,
-                              min: 0,
-                              max: 200,
-                              label: 'Intake',
-                              unit: '°F',
-                              warnAbove: 150,
-                            ),
+                            ArcGauge(value: v.intakeF, min: 0, max: 200, label: 'Intake', unit: '°F', warnAbove: 150),
                             _GearDisplay(gear: v.gear),
                           ],
                         ),
@@ -155,12 +127,7 @@ class _GearDisplay extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'GEAR',
-            style: TextStyle(
-              fontSize: 12,
-              color: HmiColors.textDim,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-            ),
+            style: TextStyle(fontSize: 12, color: HmiColors.textDim, fontWeight: FontWeight.w700, letterSpacing: 1.1),
           ),
         ],
       ),

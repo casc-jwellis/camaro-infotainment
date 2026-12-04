@@ -138,11 +138,7 @@ class _GuideLinesPainter extends CustomPainter {
     }
 
     double yAt(double t) => h * (1 - 0.62 * t);
-    const bands = [
-      (0.0, 0.25, Color(0xFFE5484D)),
-      (0.25, 0.55, Color(0xFFE9C46A)),
-      (0.55, 1.0, Color(0xFF4CB77D)),
-    ];
+    const bands = [(0.0, 0.25, Color(0xFFE5484D)), (0.25, 0.55, Color(0xFFE9C46A)), (0.55, 1.0, Color(0xFF4CB77D))];
     for (final (a, b, color) in bands) {
       final p = Paint()
         ..color = color

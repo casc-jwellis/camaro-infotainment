@@ -28,7 +28,7 @@
    - [x] Runs on the Pi under Raspberry Pi OS (see ui/camaro_hmi/README.md)
    - [x] Real Bluetooth music: BlueZ/AVRCP over D-Bus (track info, play/pause/skip, phone volume); confirmed on the Pi with the Pixel 9 Pro, no console errors
    - [x] Auto-start at boot on Raspberry Pi OS: full screen, hidden pointer, restart on crash (`pi/install-autostart.sh`)
-   - [x] Real hands-free calls: oFono D-Bus API (PipeWire telephony on Pi OS, oFono on AGL). App re-requests the HFP link when the phone is connected without it. **Not yet tested on the Pi with the app**
+   - [x] Real hands-free calls: PipeWire telephony API on Pi OS, oFono on AGL. App re-requests the HFP link when the phone is connected without it. **Not yet tested on the Pi with the app**
    - [ ] Phone contacts and call history (PBAP via obexd)
    - [ ] Real services: KUKSA.val (vehicle), MPD/GStreamer (library, video)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4

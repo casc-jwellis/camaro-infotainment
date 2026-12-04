@@ -8,10 +8,7 @@ import 'phone.dart';
 /// CAMARO_MOCK=1 uses fake data.
 PhoneService createPhoneService() {
   if (Platform.isLinux && Platform.environment['CAMARO_MOCK'] != '1') {
-    return OfonoPhoneService(
-      endpoints: [TelephonyEndpoint.pipewire, TelephonyEndpoint.ofono],
-      devices: BluezDevices(),
-    );
+    return OfonoPhoneService(endpoints: [TelephonyEndpoint.pipewire, TelephonyEndpoint.ofono], devices: BluezDevices());
   }
   return MockPhoneService();
 }

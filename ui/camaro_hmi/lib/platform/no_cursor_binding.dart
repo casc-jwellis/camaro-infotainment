@@ -30,15 +30,10 @@ class NoCursorMessenger implements BinaryMessenger {
   }
 
   @override
-  Future<void> handlePlatformMessage(
-    String channel,
-    ByteData? data,
-    PlatformMessageResponseCallback? callback,
-  ) =>
+  Future<void> handlePlatformMessage(String channel, ByteData? data, PlatformMessageResponseCallback? callback) =>
       // ignore: deprecated_member_use
       _inner.handlePlatformMessage(channel, data, callback);
 
   @override
-  void setMessageHandler(String channel, MessageHandler? handler) =>
-      _inner.setMessageHandler(channel, handler);
+  void setMessageHandler(String channel, MessageHandler? handler) => _inner.setMessageHandler(channel, handler);
 }

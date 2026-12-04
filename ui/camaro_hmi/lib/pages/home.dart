@@ -81,14 +81,7 @@ class HomePage extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                ArcGauge(
-                                  value: v.speedMph,
-                                  min: 0,
-                                  max: 120,
-                                  label: 'Speed',
-                                  unit: 'mph',
-                                  size: 160,
-                                ),
+                                ArcGauge(value: v.speedMph, min: 0, max: 120, label: 'Speed', unit: 'mph', size: 160),
                                 ArcGauge(
                                   value: v.rpm,
                                   min: 0,
@@ -106,11 +99,7 @@ class HomePage extends StatelessWidget {
                             children: [
                               _MiniStat('Coolant', '${v.coolantF.round()}°F', warn: v.coolantF > 230),
                               _MiniStat('Oil', '${v.oilPsi.round()} psi', warn: v.oilPsi < 10),
-                              _MiniStat(
-                                'Battery',
-                                '${v.batteryV.toStringAsFixed(1)} V',
-                                warn: v.batteryV < 12.2,
-                              ),
+                              _MiniStat('Battery', '${v.batteryV.toStringAsFixed(1)} V', warn: v.batteryV < 12.2),
                             ],
                           ),
                         ],

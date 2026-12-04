@@ -123,12 +123,7 @@ class SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 10),
     child: Text(
       text.toUpperCase(),
-      style: const TextStyle(
-        color: HmiColors.textDim,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.4,
-      ),
+      style: const TextStyle(color: HmiColors.textDim, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.4),
     ),
   );
 }

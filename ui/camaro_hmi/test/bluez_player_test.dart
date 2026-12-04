@@ -48,52 +48,48 @@ void main() {
     expect(cond(), isTrue);
   }
 
-  test(
-    'reads track, controls playback and volume, follows changes',
-    () async {
-      final player = BluezPlayer(client: DBusClient(DBusAddress(address)));
-      await player.start();
+  test('reads track, controls playback and volume, follows changes', () async {
+    final player = BluezPlayer(client: DBusClient(DBusAddress(address)));
+    await player.start();
 
-      expect(player.error, isNull);
-      expect(player.available, isTrue);
-      expect(player.deviceName, 'Pixel 9 Pro');
-      expect(player.title, 'Open Road');
-      expect(player.artist, 'The Small Blocks');
-      expect(player.durationMs, 221000);
-      expect(player.playing, isTrue);
-      expect(player.volume, 64);
+    expect(player.error, isNull);
+    expect(player.available, isTrue);
+    expect(player.deviceName, 'Pixel 9 Pro');
+    expect(player.title, 'Open Road');
+    expect(player.artist, 'The Small Blocks');
+    expect(player.durationMs, 221000);
+    expect(player.playing, isTrue);
+    expect(player.volume, 64);
 
-      await player.pause();
-      await until(() => player.status == 'paused');
-      expect(fakePlayer.calls, ['Pause']);
+    await player.pause();
+    await until(() => player.status == 'paused');
+    expect(fakePlayer.calls, ['Pause']);
 
-      await player.next();
-      await until(() => player.title == 'Midnight Cruise');
-      expect(player.positionMs, 0);
+    await player.next();
+    await until(() => player.title == 'Midnight Cruise');
+    expect(player.positionMs, 0);
 
-      await player.setVolume(100);
-      await until(() => fakeTransport.volume == 100);
+    await player.setVolume(100);
+    await until(() => fakeTransport.volume == 100);
 
-      // A slider drag: many quick changes are coalesced and end on the last value.
-      fakeTransport.sets = 0;
-      for (var v = 0; v <= 60; v += 3) {
-        unawaited(player.setVolume(v));
-      }
-      await until(() => fakeTransport.volume == 60);
-      expect(fakeTransport.sets, lessThan(5));
+    // A slider drag: many quick changes are coalesced and end on the last value.
+    fakeTransport.sets = 0;
+    for (var v = 0; v <= 60; v += 3) {
+      unawaited(player.setVolume(v));
+    }
+    await until(() => fakeTransport.volume == 60);
+    expect(fakeTransport.sets, lessThan(5));
 
-      // Phone stops its player (e.g. music app closed): device still connected.
-      await root.emitInterfacesRemoved(fakePlayer.path, ['org.bluez.MediaPlayer1']);
-      await until(() => !player.available);
-      expect(player.deviceName, 'Pixel 9 Pro');
+    // Phone stops its player (e.g. music app closed): device still connected.
+    await root.emitInterfacesRemoved(fakePlayer.path, ['org.bluez.MediaPlayer1']);
+    await until(() => !player.available);
+    expect(player.deviceName, 'Pixel 9 Pro');
 
-      final media = BluetoothMediaService(player, MockMediaService());
-      expect(media.current, isNull);
-      expect(media.statusMessage, contains('Pixel 9 Pro is connected'));
-      media.dispose();
-    },
-    skip: hasDaemon ? false : 'dbus-daemon not installed',
-  );
+    final media = BluetoothMediaService(player, MockMediaService());
+    expect(media.current, isNull);
+    expect(media.statusMessage, contains('Pixel 9 Pro is connected'));
+    media.dispose();
+  }, skip: hasDaemon ? false : 'dbus-daemon not installed');
 }
 
 const _dev = '/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF';

@@ -236,11 +236,7 @@ class BluezPlayer extends ChangeNotifier {
       final path = transportPath;
       if (path == null) break;
       try {
-        await DBusRemoteObject(
-          _bus,
-          name: _bluez,
-          path: path,
-        ).setProperty(_transportIf, 'Volume', DBusUint16(v));
+        await DBusRemoteObject(_bus, name: _bluez, path: path).setProperty(_transportIf, 'Volume', DBusUint16(v));
       } catch (e) {
         // Some phones/BlueZ versions report an error even though the volume changed; log once.
         if (!_volumeErrorLogged) {

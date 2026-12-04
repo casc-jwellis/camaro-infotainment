@@ -170,8 +170,7 @@ class _PhonePageState extends State<PhonePage> {
                                 : IconButton(
                                     iconSize: 30,
                                     icon: const Icon(Icons.backspace_outlined),
-                                    onPressed: () =>
-                                        setState(() => _number = _number.substring(0, _number.length - 1)),
+                                    onPressed: () => setState(() => _number = _number.substring(0, _number.length - 1)),
                                   ),
                           ),
                         ],
@@ -207,10 +206,7 @@ class _PhonePageState extends State<PhonePage> {
                               style: FilledButton.styleFrom(backgroundColor: HmiColors.danger),
                               onPressed: phone.hangUp,
                               icon: const Icon(Icons.call_end_rounded, size: 30, color: Colors.white),
-                              label: const Text(
-                                'Hang up',
-                                style: TextStyle(fontSize: 20, color: Colors.white),
-                              ),
+                              label: const Text('Hang up', style: TextStyle(fontSize: 20, color: Colors.white)),
                             )
                           : FilledButton.icon(
                               style: FilledButton.styleFrom(backgroundColor: HmiColors.ok),
@@ -257,11 +253,7 @@ class _Tab extends StatelessWidget {
         child: Center(
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: selected ? accent : HmiColors.text,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: selected ? accent : HmiColors.text),
           ),
         ),
       ),

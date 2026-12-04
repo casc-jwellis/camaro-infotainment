@@ -29,11 +29,7 @@ class SettingsPage extends StatelessWidget {
                     runSpacing: 12,
                     children: [
                       for (final p in paintColors)
-                        _Swatch(
-                          paint: p,
-                          selected: app.accent == p,
-                          onTap: () => app.update((s) => s.accent = p),
-                        ),
+                        _Swatch(paint: p, selected: app.accent == p, onTap: () => app.update((s) => s.accent = p)),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -104,7 +100,11 @@ class SettingsPage extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.smartphone_rounded),
                     title: Text(hmi.phone.deviceName, style: const TextStyle(fontSize: 18)),
-                    subtitle: Text(hmi.phone.connected ? 'Connected · calls, music' : 'Not connected'),
+                    subtitle: Text(
+                      hmi.phone.connected
+                          ? 'Connected · calls, music'
+                          : (hmi.phone.linked ? 'Connected · music (calls unavailable)' : 'Not connected'),
+                    ),
                     trailing: OutlinedButton(onPressed: () {}, child: const Text('Pair new')),
                   ),
                   const SizedBox(height: 16),
@@ -176,10 +176,7 @@ class _Swatch extends StatelessWidget {
           border: Border.all(color: selected ? HmiColors.text : Colors.transparent, width: 3),
         ),
         child: selected
-            ? Icon(
-                Icons.check_rounded,
-                color: paint.color.computeLuminance() > 0.45 ? Colors.black : Colors.white,
-              )
+            ? Icon(Icons.check_rounded, color: paint.color.computeLuminance() > 0.45 ? Colors.black : Colors.white)
             : null,
       ),
     ),

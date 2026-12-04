@@ -9,12 +9,16 @@ import 'phone.dart';
 
 /// Where to find the oFono-style telephony API.
 class TelephonyEndpoint {
-  const TelephonyEndpoint(this.label, this.connect, this.service, this.managerPath);
+  const TelephonyEndpoint(this.label, this.connect, this.service, this.managerPath, {this.native = false});
 
   final String label;
   final DBusClient Function() connect;
   final String service;
   final String managerPath;
+
+  /// PipeWire's own API (ObjectManager + org.pipewire.Telephony.AudioGateway1 / Call1), which
+  /// every PipeWire version with telephony has. Otherwise the oFono API.
+  final bool native;
 
   /// Raspberry Pi OS: PipeWire (1.4+) publishes calls on the session bus.
   static final pipewire = TelephonyEndpoint(
@@ -22,14 +26,14 @@ class TelephonyEndpoint {
     DBusClient.session,
     'org.pipewire.Telephony',
     '/org/pipewire/Telephony',
+    native: true,
   );
 
   /// AGL (and PipeWire with bluez5.telephony.provide-ofono): oFono on the system bus.
   static final ofono = TelephonyEndpoint('oFono', DBusClient.system, 'org.ofono', '/');
 }
 
-/// Hands-free calls through the oFono D-Bus API (Manager / VoiceCallManager / VoiceCall), which
-/// both PipeWire's telephony service and oFono itself implement.
+/// Hands-free calls over D-Bus: PipeWire's telephony API (Raspberry Pi OS) or oFono (AGL).
 class OfonoPhoneService extends PhoneService {
   OfonoPhoneService({
     required List<TelephonyEndpoint> endpoints,
@@ -59,6 +63,14 @@ class OfonoPhoneService extends PhoneService {
   static const _modemIf = 'org.ofono.Modem';
   static const _vcmIf = 'org.ofono.VoiceCallManager';
   static const _callIf = 'org.ofono.VoiceCall';
+  static const _omIf = 'org.freedesktop.DBus.ObjectManager';
+  static const _propsIf = 'org.freedesktop.DBus.Properties';
+  static const _pwAgIf = 'org.pipewire.Telephony.AudioGateway1';
+  static const _pwCallIf = 'org.pipewire.Telephony.Call1';
+
+  bool get _native => _endpoint?.native ?? false;
+  String get _agIface => _native ? _pwAgIf : _vcmIf;
+  String get _callIface => _native ? _pwCallIf : _callIf;
 
   final List<TelephonyEndpoint> _endpoints;
   final BluezDevices? _devices;
@@ -82,6 +94,9 @@ class OfonoPhoneService extends PhoneService {
 
   @override
   bool get connected => _modem != null;
+
+  @override
+  bool get linked => _modem != null || _devices?.phoneName != null;
 
   @override
   String get deviceName => _devices?.phoneName ?? 'Phone';
@@ -152,9 +167,11 @@ class OfonoPhoneService extends PhoneService {
     final modem = _modem;
     if (modem == null || number.trim().isEmpty) return;
     try {
-      await _call(modem, _vcmIf, 'Dial', [DBusString(number), const DBusString('default')]);
-    } on DBusInvalidArgsException {
-      await _call(modem, _vcmIf, 'Dial', [DBusString(number)]); // older PipeWire: Dial(s)
+      if (_native) {
+        await _call(modem, _pwAgIf, 'Dial', [DBusString(number)]);
+      } else {
+        await _call(modem, _vcmIf, 'Dial', [DBusString(number), const DBusString('default')]);
+      }
     } catch (e) {
       debugPrint('Dial failed: $e');
     }
@@ -166,9 +183,9 @@ class OfonoPhoneService extends PhoneService {
     if (c == null) return;
     if (c.state == 'waiting' && _modem != null) {
       // A second call while one is active: hold the first and answer this one.
-      unawaited(_safe(() => _call(_modem!, _vcmIf, 'HoldAndAnswer')));
+      unawaited(_safe(() => _call(_modem!, _agIface, 'HoldAndAnswer')));
     } else if (c.state == 'incoming') {
-      unawaited(_safe(() => _call(c.path, _callIf, 'Answer')));
+      unawaited(_safe(() => _call(c.path, _callIface, 'Answer')));
     }
   }
 
@@ -176,7 +193,7 @@ class OfonoPhoneService extends PhoneService {
   void hangUp() {
     final c = _primary;
     if (c == null) return;
-    unawaited(_safe(() => _call(c.path, _callIf, 'Hangup')));
+    unawaited(_safe(() => _call(c.path, _callIface, 'Hangup')));
   }
 
   @override
@@ -196,7 +213,7 @@ class OfonoPhoneService extends PhoneService {
   void sendDtmf(String digit) {
     final modem = _modem;
     if (modem == null || state != CallState.active) return;
-    unawaited(_safe(() => _call(modem, _vcmIf, 'SendTones', [DBusString(digit)])));
+    unawaited(_safe(() => _call(modem, _agIface, 'SendTones', [DBusString(digit)])));
   }
 
   @override
@@ -233,20 +250,48 @@ class OfonoPhoneService extends PhoneService {
   }
 
   Future<Map<DBusObjectPath, Map<String, DBusValue>>> _getModems(DBusClient bus, TelephonyEndpoint ep) async {
-    final r = await bus.callMethod(
-      destination: ep.service,
-      path: DBusObjectPath(ep.managerPath),
-      interface: _mgrIf,
-      name: 'GetModems',
-      replySignature: DBusSignature('a(oa{sv})'),
-    );
+    final mgr = DBusObjectPath(ep.managerPath);
+    if (ep.native) {
+      // Phones (audio gateways) are the manager's ObjectManager children.
+      final objs = await _managedObjects(bus, ep.service, mgr);
+      return {
+        for (final e in objs.entries)
+          if (e.value.containsKey(_pwAgIf)) e.key: e.value[_pwAgIf]!,
+      };
+    }
+    final r = await bus.callMethod(destination: ep.service, path: mgr, interface: _mgrIf, name: 'GetModems');
     return _pathDict(r.returnValues[0]);
   }
 
-  static Map<DBusObjectPath, Map<String, DBusValue>> _pathDict(DBusValue v) => {
-    for (final e in v.asArray())
-      e.asStruct()[0].asObjectPath(): Map.of(e.asStruct()[1].asStringVariantDict()),
+  static Future<Map<DBusObjectPath, Map<String, Map<String, DBusValue>>>> _managedObjects(
+    DBusClient bus,
+    String service,
+    DBusObjectPath path,
+  ) async {
+    final r = await bus.callMethod(
+      destination: service,
+      path: path,
+      interface: _omIf,
+      name: 'GetManagedObjects',
+      replySignature: DBusSignature('a{oa{sa{sv}}}'),
+    );
+    return {for (final e in r.returnValues[0].asDict().entries) e.key.asObjectPath(): _ifaceDict(e.value)};
+  }
+
+  static Map<String, Map<String, DBusValue>> _ifaceDict(DBusValue v) => {
+    for (final e in v.asDict().entries) e.key.asString(): Map.of(e.value.asStringVariantDict()),
   };
+
+  /// oFono's (path, properties) list. Some PipeWire versions send it as a dict instead.
+  static Map<DBusObjectPath, Map<String, DBusValue>> _pathDict(DBusValue v) {
+    if (v is DBusDict) {
+      return {for (final e in v.children.entries) e.key.asObjectPath(): _props(e.value)};
+    }
+    return {for (final e in v.asArray()) e.asStruct()[0].asObjectPath(): _props(e.asStruct()[1])};
+  }
+
+  static Map<String, DBusValue> _props(DBusValue v) =>
+      v.signature.value == 'a{sv}' ? Map.of(v.asStringVariantDict()) : <String, DBusValue>{};
 
   void _listen(DBusClient bus, TelephonyEndpoint ep) {
     _subs.add(DBusSignalStream(bus, sender: ep.service).listen(_onSignal));
@@ -280,7 +325,7 @@ class OfonoPhoneService extends PhoneService {
   Future<void> _chooseModem() async {
     DBusObjectPath? pick;
     for (final e in _modems.entries) {
-      if (_interfaces(e.value).contains(_vcmIf)) {
+      if (_native || _interfaces(e.value).contains(_vcmIf)) {
         pick = e.key;
         break;
       }
@@ -298,14 +343,21 @@ class OfonoPhoneService extends PhoneService {
     _calls.clear();
     if (pick != null) {
       try {
-        final r = await _bus!.callMethod(
-          destination: _endpoint!.service,
-          path: pick,
-          interface: _vcmIf,
-          name: 'GetCalls',
-          replySignature: DBusSignature('a(oa{sv})'),
-        );
-        _pathDict(r.returnValues[0]).forEach(_addCall);
+        if (_native) {
+          final objs = await _managedObjects(_bus!, _endpoint!.service, pick);
+          for (final e in objs.entries) {
+            final props = e.value[_pwCallIf];
+            if (props != null) _addCall(e.key, props);
+          }
+        } else {
+          final r = await _bus!.callMethod(
+            destination: _endpoint!.service,
+            path: pick,
+            interface: _vcmIf,
+            name: 'GetCalls',
+          );
+          _pathDict(r.returnValues[0]).forEach(_addCall);
+        }
       } catch (e) {
         debugPrint('GetCalls failed: $e');
       }
@@ -317,43 +369,70 @@ class OfonoPhoneService extends PhoneService {
     if (props['Type']?.asString() != 'hfp') return;
     for (final p in ['Powered', 'Online']) {
       if (props[p]?.asBoolean() == true) continue;
-      await _safe(
-        () => _call(path, _modemIf, 'SetProperty', [DBusString(p), const DBusVariant(DBusBoolean(true))]),
-      );
+      await _safe(() => _call(path, _modemIf, 'SetProperty', [DBusString(p), const DBusVariant(DBusBoolean(true))]));
     }
   }
 
   static List<String> _interfaces(Map<String, DBusValue> props) =>
       props['Interfaces'] == null ? const [] : props['Interfaces']!.asStringArray().toList();
 
+  bool _isCallOf(DBusObjectPath call) => _modem != null && call.value.startsWith('${_modem!.value}/');
+
   void _onSignal(DBusSignal s) {
+    try {
+      _handleSignal(s);
+    } catch (e) {
+      debugPrint('Telephony signal ${s.interface}.${s.name}: $e');
+    }
+  }
+
+  void _handleSignal(DBusSignal s) {
     final iface = s.interface;
     final name = s.name;
-    if (iface == _mgrIf && name == 'ModemAdded') {
-      _modems[s.values[0].asObjectPath()] = Map.of(s.values[1].asStringVariantDict());
+    if (iface == _omIf && name == 'InterfacesAdded') {
+      final path = s.values[0].asObjectPath();
+      final ifaces = _ifaceDict(s.values[1]);
+      if (_native && ifaces.containsKey(_pwAgIf)) {
+        _modems[path] = ifaces[_pwAgIf]!;
+        unawaited(_chooseModem());
+      }
+      if (_native && ifaces.containsKey(_pwCallIf) && _isCallOf(path)) {
+        _addCall(path, ifaces[_pwCallIf]!);
+        notifyListeners();
+      }
+    } else if (iface == _omIf && name == 'InterfacesRemoved') {
+      final path = s.values[0].asObjectPath();
+      final ifaces = s.values[1].asStringArray();
+      if (_native && ifaces.contains(_pwAgIf)) _modemGone(path);
+      if (_native && ifaces.contains(_pwCallIf)) {
+        _removeCall(path);
+        notifyListeners();
+      }
+    } else if (iface == _propsIf && name == 'PropertiesChanged') {
+      if (s.values[0].asString() != _pwCallIf) return;
+      final c = _calls[s.path];
+      if (c == null) return;
+      s.values[1].asStringVariantDict().forEach(c.update);
+      notifyListeners();
+    } else if (iface == _mgrIf && name == 'ModemAdded') {
+      final path = s.values[0].asObjectPath();
+      if (_native) return; // PipeWire also announces phones as InterfacesAdded
+      _modems[path] = _props(s.values[1]);
       unawaited(_chooseModem());
     } else if (iface == _mgrIf && name == 'ModemRemoved') {
-      final path = s.values[0].asObjectPath();
-      _modems.remove(path);
-      if (path == _modem) {
-        final hadCalls = _calls.isNotEmpty;
-        _calls.clear();
-        _modem = null;
-        if (hadCalls) _callsEnded();
-      }
-      unawaited(_chooseModem());
+      if (!_native) _modemGone(s.values[0].asObjectPath());
     } else if (iface == _modemIf && name == 'PropertyChanged') {
       final props = _modems[s.path];
       if (props == null) return;
       props[s.values[0].asString()] = s.values[1].asVariant();
       unawaited(_chooseModem());
-    } else if (iface == _vcmIf && name == 'CallAdded' && s.path == _modem) {
-      _addCall(s.values[0].asObjectPath(), Map.of(s.values[1].asStringVariantDict()));
+    } else if (iface == _vcmIf && name == 'CallAdded' && s.path == _modem && !_native) {
+      _addCall(s.values[0].asObjectPath(), _props(s.values[1]));
       notifyListeners();
-    } else if (iface == _vcmIf && name == 'CallRemoved' && s.path == _modem) {
+    } else if (iface == _vcmIf && name == 'CallRemoved' && s.path == _modem && !_native) {
       _removeCall(s.values[0].asObjectPath());
       notifyListeners();
-    } else if (iface == _callIf && name == 'PropertyChanged') {
+    } else if (iface == _callIf && name == 'PropertyChanged' && !_native) {
       final c = _calls[s.path];
       if (c == null) return;
       c.update(s.values[0].asString(), s.values[1].asVariant());
@@ -361,9 +440,24 @@ class OfonoPhoneService extends PhoneService {
     }
   }
 
+  void _modemGone(DBusObjectPath path) {
+    _modems.remove(path);
+    if (path == _modem) {
+      final hadCalls = _calls.isNotEmpty;
+      _calls.clear();
+      _modem = null;
+      if (hadCalls) _callsEnded();
+    }
+    unawaited(_chooseModem());
+  }
+
   void _addCall(DBusObjectPath path, Map<String, DBusValue> props) {
-    final c = _Call(path, props);
-    _calls[path] = c;
+    final known = _calls[path];
+    if (known != null) {
+      props.forEach(known.update);
+      return;
+    }
+    _calls[path] = _Call(path, props);
     showCallScreen = true; // every new call brings the call screen up
   }
 
@@ -394,13 +488,7 @@ class OfonoPhoneService extends PhoneService {
   ]) {
     final bus = _bus;
     if (bus == null || _endpoint == null) throw StateError('No telephony service');
-    return bus.callMethod(
-      destination: _endpoint!.service,
-      path: path,
-      interface: iface,
-      name: method,
-      values: args,
-    );
+    return bus.callMethod(destination: _endpoint!.service, path: path, interface: iface, name: method, values: args);
   }
 
   static Future<void> _safe(Future<void> Function() f) async {

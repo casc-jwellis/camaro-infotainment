@@ -100,8 +100,9 @@ Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed
 
 Checks: `flutter analyze` and `flutter test`:
 - `smoke_test.dart` opens every page at 1024x600, runs a call and reverse; fails on any layout overflow.
-- `ofono_phone_test.dart` runs calls against fake PipeWire and oFono telephony services (incoming,
-  answer, mute, tones, missed, dial out, service restart, oFono modem power-up).
+- `ofono_phone_test.dart` runs calls against fake PipeWire and oFono telephony services (PipeWire's
+  own API: incoming, answer, mute, tones, missed, dial out, call waiting, call in progress at
+  start-up, service restart; oFono: modem power-up).
 - `bluez_player_test.dart` runs the Bluetooth player against a fake BlueZ "phone" on a private
   D-Bus daemon (needs `dbus-daemon`; skipped otherwise).
 
@@ -110,11 +111,11 @@ Checks: `flutter analyze` and `flutter test`:
 Check that PipeWire's call service has the phone, while it's connected:
 
 ```bash
-busctl --user call org.pipewire.Telephony /org/pipewire/Telephony org.ofono.Manager GetModems
+busctl --user call org.pipewire.Telephony /org/pipewire/Telephony org.freedesktop.DBus.ObjectManager GetManagedObjects
 ```
 
-`a(oa{sv}) 1 "/org/pipewire/Telephony/ag0" ...` means the phone is there for calls. `a(oa{sv}) 0`
-means it's connected for music only. The app then asks the phone for the hands-free link by itself
+A `/org/pipewire/Telephony/agN` entry (`a{oa{sa{sv}}} 1 ...`) means the phone is there for calls; the
+app uses this PipeWire API. `a{oa{sa{sv}}} 0` means it's connected for music only. The app then asks the phone for the hands-free link by itself
 every 10 s; by hand it's `bluetoothctl connect <phone address> 0000111f-0000-1000-8000-00805f9b34fb`.
 If that's refused, allow **Phone calls** for the Pi in the phone's Bluetooth settings. Also make sure
 the phone is trusted (`bluetoothctl trust <phone address>`) so it reconnects fully on its own.

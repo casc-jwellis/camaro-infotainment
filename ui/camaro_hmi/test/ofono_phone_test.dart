@@ -30,10 +30,15 @@ void main() {
     expect(cond(), isTrue, reason: what);
   }
 
-  TelephonyEndpoint endpoint(String service, String path) =>
-      TelephonyEndpoint('test', () => DBusClient(DBusAddress(address)), service, path);
+  TelephonyEndpoint endpoint(String service, String path) => TelephonyEndpoint(
+    'test',
+    () => DBusClient(DBusAddress(address)),
+    service,
+    path,
+    native: service == 'org.pipewire.Telephony',
+  );
 
-  test('PipeWire: incoming, answer, mute, tones, hang up, missed, dial out, restart', () async {
+  test('PipeWire (native API): incoming, answer, mute, tones, hang up, missed, dial out, restart', () async {
     final fake = await _FakeTelephony.start(address, 'org.pipewire.Telephony', '/org/pipewire/Telephony');
     final mutes = <bool>[];
     final phone = OfonoPhoneService(
@@ -43,6 +48,7 @@ void main() {
     );
     await until(() => phone.connected, 'connects');
     expect(phone.state, CallState.idle);
+    expect(fake.ag.getModemsCalled, isFalse, reason: 'PipeWire is discovered with its own API');
 
     // Incoming call, answered.
     await fake.ag.addCall('incoming', '+15550101967', name: 'Garage');
@@ -85,12 +91,41 @@ void main() {
     await until(() => phone.state == CallState.idle);
     expect(phone.recents.first.direction, CallDirection.outgoing);
 
+    // Call waiting: hold the active call and answer the new one.
+    await fake.ag.addCall('active', '5550101967', name: 'Home');
+    await until(() => phone.state == CallState.active);
+    await fake.ag.addCall('waiting', '5550104411', name: 'Mom');
+    await until(() => phone.state == CallState.incoming);
+    expect(phone.other!.name, 'Mom');
+    phone.answer();
+    await until(() => fake.ag.holdAndAnswer == 1, 'hold and answer');
+    for (final c in [...fake.ag.calls]) {
+      await fake.ag.removeCall(c);
+    }
+    await until(() => phone.state == CallState.idle);
+
     // PipeWire restarts: phone drops, then comes back.
     await fake.bus.releaseName('org.pipewire.Telephony');
     await until(() => !phone.connected, 'drops');
     await fake.bus.requestName('org.pipewire.Telephony');
     await until(() => phone.connected, 'reconnects');
 
+    phone.dispose();
+    await fake.close();
+  }, skip: skip);
+
+  test('PipeWire: picks up a call already in progress', () async {
+    final fake = await _FakeTelephony.start(address, 'org.pipewire.Telephony', '/org/pipewire/Telephony');
+    await fake.ag.addCall('active', '5550100350', name: 'Garage');
+    final phone = OfonoPhoneService(
+      endpoints: [endpoint('org.pipewire.Telephony', '/org/pipewire/Telephony')],
+      setMicMute: (_) async {},
+      retryEvery: const Duration(milliseconds: 100),
+    );
+    await until(() => phone.state == CallState.active, 'sees the call');
+    expect(phone.other!.name, 'Garage');
+    phone.hangUp();
+    await until(() => phone.state == CallState.idle, 'hung up');
     phone.dispose();
     await fake.close();
   }, skip: skip);
@@ -123,6 +158,7 @@ void main() {
     );
     await until(() => devices.phoneName == 'jwePixel', 'sees the phone');
     expect(phone.connected, isFalse);
+    expect(phone.linked, isTrue, reason: 'status bar still shows the phone');
     expect(phone.unavailableReason, contains('jwePixel is connected, but not for calls'));
     await until(() => bluez.connectProfileCalls.isNotEmpty, 'asks for hands-free');
     expect(bluez.connectProfileCalls.first, '0000111f-0000-1000-8000-00805f9b34fb');
@@ -142,6 +178,7 @@ void main() {
       retryEvery: const Duration(milliseconds: 100),
     );
     await until(() => phone.connected, 'modem online');
+    expect(fake.ag.getModemsCalled, isTrue);
     expect(fake.ag.setProps, containsAll(['Powered', 'Online']));
     await fake.ag.addCall('incoming', '5550104411', name: 'Mom');
     await until(() => phone.state == CallState.incoming);
@@ -153,6 +190,11 @@ void main() {
 
 // ---------- fakes ----------
 
+const _pwAg = 'org.pipewire.Telephony.AudioGateway1';
+const _pwCall = 'org.pipewire.Telephony.Call1';
+const _om = 'org.freedesktop.DBus.ObjectManager';
+
+/// PipeWire's telephony service (native API) or oFono (ofono: true).
 class _FakeTelephony {
   _FakeTelephony(this.bus, this.manager, this.ag);
 
@@ -160,14 +202,9 @@ class _FakeTelephony {
   final _Manager manager;
   final _Ag ag;
 
-  static Future<_FakeTelephony> start(
-    String address,
-    String service,
-    String root, {
-    bool ofono = false,
-  }) async {
+  static Future<_FakeTelephony> start(String address, String service, String root, {bool ofono = false}) async {
     final bus = DBusClient(DBusAddress(address));
-    final agPath = root == '/' ? '/hfp/dev_AA' : '$root/ag0';
+    final agPath = root == '/' ? '/hfp/dev_AA' : '$root/ag1';
     final ag = _Ag(bus, DBusObjectPath(agPath), ofono: ofono);
     final manager = _Manager(DBusObjectPath(root), ag);
     await bus.registerObject(manager);
@@ -178,11 +215,25 @@ class _FakeTelephony {
 
   Future<void> addModem() async {
     ag.present = true;
-    await manager.emitSignal('org.ofono.Manager', 'ModemAdded', [ag.path, DBusDict.stringVariant(ag.props)]);
+    if (ag.ofono) {
+      await manager.emitSignal('org.ofono.Manager', 'ModemAdded', [ag.path, DBusDict.stringVariant(ag.props)]);
+    } else {
+      await manager.emitSignal(_om, 'InterfacesAdded', [
+        ag.path,
+        _ifaces({_pwAg: ag.props}),
+      ]);
+    }
   }
 
   Future<void> close() => bus.close();
 }
+
+DBusDict _ifaces(Map<String, Map<String, DBusValue>> m) => DBusDict(DBusSignature('s'), DBusSignature('a{sv}'), {
+  for (final e in m.entries) DBusString(e.key): DBusDict.stringVariant(e.value),
+});
+
+DBusDict _objects(Map<DBusObjectPath, Map<String, Map<String, DBusValue>>> m) =>
+    DBusDict(DBusSignature('o'), DBusSignature('a{sa{sv}}'), {for (final e in m.entries) e.key: _ifaces(e.value)});
 
 class _FakeBluez {
   _FakeBluez(this.bus, this.device);
@@ -212,10 +263,7 @@ class _BluezDevice extends DBusObject {
     'org.bluez.Device1': {
       'Alias': const DBusString('jwePixel'),
       'Connected': const DBusBoolean(true),
-      'UUIDs': DBusArray.string([
-        '0000110a-0000-1000-8000-00805f9b34fb',
-        '0000111f-0000-1000-8000-00805f9b34fb',
-      ]),
+      'UUIDs': DBusArray.string(['0000110a-0000-1000-8000-00805f9b34fb', '0000111f-0000-1000-8000-00805f9b34fb']),
     },
     'org.bluez.Battery1': {'Percentage': const DBusByte(80)},
   };
@@ -238,10 +286,24 @@ class _Manager extends DBusObject {
   @override
   Future<DBusMethodResponse> handleMethodCall(DBusMethodCall call) async {
     if (call.interface == 'org.ofono.Manager' && call.name == 'GetModems') {
+      ag.getModemsCalled = true;
+      if (!ag.ofono) {
+        // What PipeWire on Raspberry Pi OS actually answers: a dict with no properties.
+        return DBusMethodSuccessResponse([
+          DBusDict(DBusSignature('o'), DBusSignature('a{sv}'), {if (ag.present) ag.path: DBusDict.stringVariant({})}),
+        ]);
+      }
       return DBusMethodSuccessResponse([
         DBusArray(DBusSignature('(oa{sv})'), [
           if (ag.present) DBusStruct([ag.path, DBusDict.stringVariant(ag.props)]),
         ]),
+      ]);
+    }
+    if (!ag.ofono && call.interface == _om && call.name == 'GetManagedObjects') {
+      return DBusMethodSuccessResponse([
+        _objects({
+          if (ag.present) ag.path: {_pwAg: ag.props},
+        }),
       ]);
     }
     return DBusMethodErrorResponse.unknownMethod();
@@ -256,70 +318,98 @@ class _Ag extends DBusObject {
   bool present = true; // phone has a hands-free link
   bool powered;
   bool online;
+  bool getModemsCalled = false;
   final calls = <_CallObj>[];
   final setProps = <String>[];
   String tones = '';
   String dialed = '';
+  int holdAndAnswer = 0;
   int _n = 0;
 
-  List<String> get _ifaces => online ? ['org.ofono.VoiceCallManager'] : [];
+  List<String> get _ifaceList => online ? ['org.ofono.VoiceCallManager'] : [];
 
-  Map<String, DBusValue> get props => {
-    'Interfaces': DBusArray.string(_ifaces),
-    if (ofono) ...{
-      'Type': const DBusString('hfp'),
-      'Powered': DBusBoolean(powered),
-      'Online': DBusBoolean(online),
-    },
-  };
+  String get agIface => ofono ? 'org.ofono.VoiceCallManager' : _pwAg;
+
+  Map<String, DBusValue> get props => ofono
+      ? {
+          'Interfaces': DBusArray.string(_ifaceList),
+          'Type': const DBusString('hfp'),
+          'Powered': DBusBoolean(powered),
+          'Online': DBusBoolean(online),
+        }
+      : {'Address': const DBusString('04:00:6E:89:73:26')};
 
   Future<_CallObj> addCall(String state, String number, {String name = ''}) async {
     final c = _CallObj(this, DBusObjectPath('${path.value}/call${_n++}'), state, number, name);
     calls.add(c);
     await bus.registerObject(c);
-    await emitSignal('org.ofono.VoiceCallManager', 'CallAdded', [c.path, DBusDict.stringVariant(c.props)]);
+    if (ofono) {
+      await emitSignal('org.ofono.VoiceCallManager', 'CallAdded', [c.path, DBusDict.stringVariant(c.props)]);
+    } else {
+      await emitSignal(_om, 'InterfacesAdded', [
+        c.path,
+        _ifaces({_pwCall: c.props}),
+      ]);
+    }
     return c;
   }
 
   Future<void> removeCall(_CallObj c) async {
     calls.remove(c);
-    await emitSignal('org.ofono.VoiceCallManager', 'CallRemoved', [c.path]);
+    if (ofono) {
+      await emitSignal('org.ofono.VoiceCallManager', 'CallRemoved', [c.path]);
+    } else {
+      await emitSignal(_om, 'InterfacesRemoved', [
+        c.path,
+        DBusArray.string([_pwCall]),
+      ]);
+    }
     await bus.unregisterObject(c);
   }
 
   @override
   Future<DBusMethodResponse> handleMethodCall(DBusMethodCall call) async {
-    final vcm = call.interface == 'org.ofono.VoiceCallManager';
-    if (vcm && call.name == 'GetCalls') {
+    final mine = call.interface == agIface;
+    if (ofono && mine && call.name == 'GetCalls') {
       return DBusMethodSuccessResponse([
         DBusArray(DBusSignature('(oa{sv})'), [
           for (final c in calls) DBusStruct([c.path, DBusDict.stringVariant(c.props)]),
         ]),
       ]);
     }
-    if (vcm && call.name == 'Dial') {
+    if (!ofono && call.interface == _om && call.name == 'GetManagedObjects') {
+      return DBusMethodSuccessResponse([
+        _objects({
+          for (final c in calls) c.path: {_pwCall: c.props},
+        }),
+      ]);
+    }
+    if (mine && call.name == 'Dial') {
+      // PipeWire: Dial(s); oFono: Dial(ss).
+      if (call.values.length != (ofono ? 2 : 1)) return DBusMethodErrorResponse.invalidArgs();
       dialed = call.values[0].asString();
       final c = await addCall('dialing', dialed);
       return DBusMethodSuccessResponse([c.path]);
     }
-    if (vcm && call.name == 'SendTones') {
+    if (mine && call.name == 'SendTones') {
       tones += call.values[0].asString();
       return DBusMethodSuccessResponse();
     }
-    if (call.interface == 'org.ofono.Modem' && call.name == 'SetProperty') {
+    if (mine && call.name == 'HoldAndAnswer') {
+      holdAndAnswer++;
+      return DBusMethodSuccessResponse();
+    }
+    if (ofono && call.interface == 'org.ofono.Modem' && call.name == 'SetProperty') {
       final name = call.values[0].asString();
       final value = call.values[1].asVariant().asBoolean();
       setProps.add(name);
       if (name == 'Powered') powered = value;
       if (name == 'Online') online = value;
       unawaited(() async {
-        await emitSignal('org.ofono.Modem', 'PropertyChanged', [
-          DBusString(name),
-          DBusVariant(DBusBoolean(value)),
-        ]);
+        await emitSignal('org.ofono.Modem', 'PropertyChanged', [DBusString(name), DBusVariant(DBusBoolean(value))]);
         await emitSignal('org.ofono.Modem', 'PropertyChanged', [
           const DBusString('Interfaces'),
-          DBusVariant(DBusArray.string(_ifaces)),
+          DBusVariant(DBusArray.string(_ifaceList)),
         ]);
       }());
       return DBusMethodSuccessResponse();
@@ -335,6 +425,8 @@ class _CallObj extends DBusObject {
   final String number;
   final String name;
 
+  String get iface => ag.ofono ? 'org.ofono.VoiceCall' : _pwCall;
+
   Map<String, DBusValue> get props => {
     'State': DBusString(state),
     'LineIdentification': DBusString(number),
@@ -343,15 +435,19 @@ class _CallObj extends DBusObject {
 
   Future<void> setState(String s) async {
     state = s;
-    await emitSignal('org.ofono.VoiceCall', 'PropertyChanged', [
-      const DBusString('State'),
-      DBusVariant(DBusString(s)),
-    ]);
+    if (ag.ofono) {
+      await emitSignal('org.ofono.VoiceCall', 'PropertyChanged', [
+        const DBusString('State'),
+        DBusVariant(DBusString(s)),
+      ]);
+    } else {
+      await emitPropertiesChanged(_pwCall, changedProperties: {'State': DBusString(s)});
+    }
   }
 
   @override
   Future<DBusMethodResponse> handleMethodCall(DBusMethodCall call) async {
-    if (call.interface != 'org.ofono.VoiceCall') return DBusMethodErrorResponse.unknownInterface();
+    if (call.interface != iface) return DBusMethodErrorResponse.unknownInterface();
     switch (call.name) {
       case 'Answer':
         unawaited(setState('active'));

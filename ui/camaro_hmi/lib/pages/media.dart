@@ -141,12 +141,7 @@ class NowPlayingCard extends StatelessWidget {
             children: [
               Text(
                 sourceLabel.toUpperCase(),
-                style: TextStyle(
-                  color: accent,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                ),
+                style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2),
               ),
               const SizedBox(height: 4),
               Text(
@@ -330,9 +325,7 @@ class _QueueList extends StatelessWidget {
                               ArtTile(
                                 seed: t.album,
                                 size: 48,
-                                icon: media.source == MediaSource.video
-                                    ? Icons.movie_rounded
-                                    : Icons.music_note,
+                                icon: media.source == MediaSource.video ? Icons.movie_rounded : Icons.music_note,
                               ),
                               const SizedBox(width: 14),
                               Expanded(

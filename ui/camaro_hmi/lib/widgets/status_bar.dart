@@ -44,7 +44,7 @@ class StatusBar extends StatelessWidget {
                 const Spacer(),
                 if (phone.state != CallState.idle && !phone.showCallScreen) const _CallPill(),
                 const Spacer(),
-                if (phone.connected) ...[
+                if (phone.linked) ...[
                   const Icon(Icons.bluetooth_connected, size: 22, color: HmiColors.textDim),
                   const SizedBox(width: 6),
                   Text(phone.deviceName, style: const TextStyle(fontSize: 15, color: HmiColors.textDim)),
