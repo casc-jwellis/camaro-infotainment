@@ -71,3 +71,17 @@ Then check `cmdline.txt` on the image's boot partition (`/dev/nvme0n1p1`): meta-
 images normally say `root=/dev/mmcblk0p2` (the SD card). Change it to `root=/dev/nvme0n1p2`
 or AGL won't find its root filesystem when booted from NVMe. The AGL root partition is small;
 the rest of the 1 TB is free for a media partition later (roadmap step 5).
+
+### Screen orientation
+
+The AGL IVI demos are built for a portrait 1080x1920 screen: `/etc/xdg/weston/weston.ini` is
+an alternatives symlink to `weston.ini.default`, which has `transform=rotate-90` on HDMI-A-1
+(from `weston-ini-conf.bb` in meta-agl-core, `WESTON_DISPLAYS ?= "hdmi-a-1-90"`). On a
+landscape screen the picture comes up 90° off.
+
+- On a running image: `ln -sf /etc/xdg/weston/weston.ini.landscape /etc/xdg/weston/weston.ini`
+  and reboot (or change `transform=rotate-90` to `transform=normal`).
+- In our own build: install the `weston-ini-conf-landscape` package (higher alternatives
+  priority) or set `WESTON_DISPLAYS = "hdmi-a-1-0"`. To be done in meta-camaro at roadmap step 4.
+- The demo UI is laid out for 1080x1920 portrait and will look cramped at 1024x600 landscape;
+  our own UI is designed for landscape.
