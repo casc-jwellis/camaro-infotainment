@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:camaro_hmi/services/bluez_devices.dart';
 import 'package:camaro_hmi/services/ofono_phone.dart';
 import 'package:camaro_hmi/services/phone.dart';
 import 'package:dbus/dbus.dart';
@@ -108,6 +109,31 @@ void main() {
     await fake.close();
   }, skip: skip);
 
+  test('Phone connected for music only: asks it for the hands-free link', () async {
+    final fake = await _FakeTelephony.start(address, 'org.pipewire.Telephony', '/org/pipewire/Telephony');
+    fake.ag.present = false; // phone connected, but no calling link yet
+    final bluez = await _FakeBluez.start(address, onConnectProfile: () => fake.addModem());
+    final devices = BluezDevices(client: DBusClient(DBusAddress(address)));
+    final phone = OfonoPhoneService(
+      endpoints: [endpoint('org.pipewire.Telephony', '/org/pipewire/Telephony')],
+      devices: devices,
+      setMicMute: (_) async {},
+      retryEvery: const Duration(milliseconds: 100),
+      handsFreeCheckEvery: const Duration(milliseconds: 200),
+    );
+    await until(() => devices.phoneName == 'jwePixel', 'sees the phone');
+    expect(phone.connected, isFalse);
+    expect(phone.unavailableReason, contains('jwePixel is connected, but not for calls'));
+    await until(() => bluez.connectProfileCalls.isNotEmpty, 'asks for hands-free');
+    expect(bluez.connectProfileCalls.first, '0000111f-0000-1000-8000-00805f9b34fb');
+    await until(() => phone.connected, 'calling available');
+    expect(phone.deviceName, 'jwePixel');
+    expect(phone.battery, 0.8);
+    phone.dispose();
+    await fake.close();
+    await bluez.close();
+  }, skip: skip);
+
   test('oFono: powers up the HFP modem, then uses its call manager', () async {
     final fake = await _FakeTelephony.start(address, 'org.ofono', '/', ofono: true);
     final phone = OfonoPhoneService(
@@ -150,7 +176,59 @@ class _FakeTelephony {
     return _FakeTelephony(bus, manager, ag);
   }
 
+  Future<void> addModem() async {
+    ag.present = true;
+    await manager.emitSignal('org.ofono.Manager', 'ModemAdded', [ag.path, DBusDict.stringVariant(ag.props)]);
+  }
+
   Future<void> close() => bus.close();
+}
+
+class _FakeBluez {
+  _FakeBluez(this.bus, this.device);
+  final DBusClient bus;
+  final _BluezDevice device;
+  List<String> get connectProfileCalls => device.connectProfileCalls;
+
+  static Future<_FakeBluez> start(String address, {required Future<void> Function() onConnectProfile}) async {
+    final bus = DBusClient(DBusAddress(address));
+    await bus.registerObject(DBusObject(DBusObjectPath('/'), isObjectManager: true));
+    final device = _BluezDevice(onConnectProfile);
+    await bus.registerObject(device);
+    await bus.requestName('org.bluez');
+    return _FakeBluez(bus, device);
+  }
+
+  Future<void> close() => bus.close();
+}
+
+class _BluezDevice extends DBusObject {
+  _BluezDevice(this.onConnectProfile) : super(DBusObjectPath('/org/bluez/hci0/dev_04_00_6E_89_73_26'));
+  final Future<void> Function() onConnectProfile;
+  final connectProfileCalls = <String>[];
+
+  @override
+  Map<String, Map<String, DBusValue>> get interfacesAndProperties => {
+    'org.bluez.Device1': {
+      'Alias': const DBusString('jwePixel'),
+      'Connected': const DBusBoolean(true),
+      'UUIDs': DBusArray.string([
+        '0000110a-0000-1000-8000-00805f9b34fb',
+        '0000111f-0000-1000-8000-00805f9b34fb',
+      ]),
+    },
+    'org.bluez.Battery1': {'Percentage': const DBusByte(80)},
+  };
+
+  @override
+  Future<DBusMethodResponse> handleMethodCall(DBusMethodCall call) async {
+    if (call.interface == 'org.bluez.Device1' && call.name == 'ConnectProfile') {
+      connectProfileCalls.add(call.values[0].asString());
+      await onConnectProfile();
+      return DBusMethodSuccessResponse();
+    }
+    return DBusMethodErrorResponse.unknownMethod();
+  }
 }
 
 class _Manager extends DBusObject {
@@ -162,7 +240,7 @@ class _Manager extends DBusObject {
     if (call.interface == 'org.ofono.Manager' && call.name == 'GetModems') {
       return DBusMethodSuccessResponse([
         DBusArray(DBusSignature('(oa{sv})'), [
-          DBusStruct([ag.path, DBusDict.stringVariant(ag.props)]),
+          if (ag.present) DBusStruct([ag.path, DBusDict.stringVariant(ag.props)]),
         ]),
       ]);
     }
@@ -175,6 +253,7 @@ class _Ag extends DBusObject {
 
   final DBusClient bus;
   final bool ofono; // real oFono: starts powered off, call manager appears once online
+  bool present = true; // phone has a hands-free link
   bool powered;
   bool online;
   final calls = <_CallObj>[];

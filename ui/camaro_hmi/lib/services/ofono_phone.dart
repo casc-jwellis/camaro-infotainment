@@ -36,6 +36,7 @@ class OfonoPhoneService extends PhoneService {
     BluezDevices? devices,
     Future<void> Function(bool muted)? setMicMute,
     Duration retryEvery = const Duration(seconds: 5),
+    Duration handsFreeCheckEvery = const Duration(seconds: 10),
   }) : _endpoints = endpoints,
        _devices = devices,
        _setMicMute = setMicMute ?? _wpctlMute,
@@ -43,7 +44,16 @@ class OfonoPhoneService extends PhoneService {
     _devices?.addListener(notifyListeners);
     _devices?.start();
     _connect();
+    // The phone sometimes reconnects for music only. If it's connected but calling isn't there,
+    // ask it for the hands-free link (what `bluetoothctl connect <phone> 0000111f-...` does).
+    _handsFreeCheck = Timer.periodic(handsFreeCheckEvery, (_) {
+      if (_endpoint != null && _modem == null && _devices?.phoneHasHandsFree == true) {
+        unawaited(_devices!.connectHandsFree());
+      }
+    });
   }
+
+  late final Timer _handsFreeCheck;
 
   static const _mgrIf = 'org.ofono.Manager';
   static const _modemIf = 'org.ofono.Modem';
@@ -416,6 +426,7 @@ class OfonoPhoneService extends PhoneService {
   void dispose() {
     _disposed = true;
     _retry?.cancel();
+    _handsFreeCheck.cancel();
     _devices?.removeListener(notifyListeners);
     _devices?.dispose();
     unawaited(_reset(reconnect: false));

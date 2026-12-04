@@ -23,7 +23,8 @@ and phone volume (AVRCP absolute volume). Seeking isn't available over Bluetooth
 **Hands-free calls are real** on Linux too (`OfonoPhoneService`): incoming call screen with
 answer/decline, dialing from the keypad or recents, hang up, mute (mutes the microphone in PipeWire
 with `wpctl`), keypad tones during a call, call-waiting answer (holds the first call), and a recents
-list of calls made through the car. Phone name and battery come from BlueZ. It uses the oFono D-Bus
+list of calls made through the car. Phone name and battery come from BlueZ. If the phone reconnects for music only, the app asks it
+for the hands-free link. It uses the oFono D-Bus
 API, which both back ends implement:
 
 | System | Service | Bus |
@@ -106,15 +107,19 @@ Checks: `flutter analyze` and `flutter test`:
 
 ### Calls on the Pi
 
-Check PipeWire's call service is there while the phone is connected:
+Check that PipeWire's call service has the phone, while it's connected:
 
 ```bash
-busctl --user tree org.pipewire.Telephony
+busctl --user call org.pipewire.Telephony /org/pipewire/Telephony org.ofono.Manager GetModems
 ```
 
-It should list `/org/pipewire/Telephony/ag0` (your phone). If the command fails, check
-`pipewire --version` (needs 1.4+). If it works but has no `ag0`, allow **Phone calls** for the Pi in
-the phone's Bluetooth settings.
+`a(oa{sv}) 1 "/org/pipewire/Telephony/ag0" ...` means the phone is there for calls. `a(oa{sv}) 0`
+means it's connected for music only. The app then asks the phone for the hands-free link by itself
+every 10 s; by hand it's `bluetoothctl connect <phone address> 0000111f-0000-1000-8000-00805f9b34fb`.
+If that's refused, allow **Phone calls** for the Pi in the phone's Bluetooth settings. Also make sure
+the phone is trusted (`bluetoothctl trust <phone address>`) so it reconnects fully on its own.
+`busctl tree` does **not** show the phone (PipeWire doesn't list it for introspection), so don't
+use it to check. If the service is missing entirely, check `pipewire --version` (needs 1.4+).
 
 ### Bluetooth on the Pi
 

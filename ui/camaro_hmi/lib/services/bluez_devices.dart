@@ -19,6 +19,30 @@ class BluezDevices extends ChangeNotifier {
   String? phoneName;
   int? batteryPercent;
 
+  /// The connected phone's BlueZ object, and whether it offers hands-free calling.
+  DBusObjectPath? phonePath;
+  bool phoneHasHandsFree = false;
+
+  /// Asks the phone to open its hands-free (calling) link. Phones sometimes reconnect with music
+  /// only; this is the same as `bluetoothctl connect <phone> 0000111f-...`.
+  Future<void> connectHandsFree() async {
+    final path = phonePath;
+    if (path == null || !phoneHasHandsFree) return;
+    try {
+      await _bus.callMethod(
+        destination: 'org.bluez',
+        path: path,
+        interface: _devIf,
+        name: 'ConnectProfile',
+        values: [const DBusString(_hfpAgUuid)],
+        replySignature: DBusSignature(''),
+      );
+      debugPrint('Asked $phoneName for the hands-free link');
+    } catch (e) {
+      debugPrint('Hands-free connect failed: $e');
+    }
+  }
+
   Future<void> start() async {
     try {
       final manager = DBusRemoteObjectManager(_bus, name: 'org.bluez', path: DBusObjectPath('/'));
@@ -53,8 +77,10 @@ class BluezDevices extends ChangeNotifier {
 
   void _recompute() {
     Map<String, Map<String, DBusValue>>? best;
+    DBusObjectPath? bestPath;
     var bestScore = -1;
-    for (final ifaces in _objects.values) {
+    for (final entry in _objects.entries) {
+      final ifaces = entry.value;
       final d = ifaces[_devIf];
       if (d == null || d['Connected']?.asBoolean() != true) continue;
       final uuids = d['UUIDs'] != null ? d['UUIDs']!.asStringArray().toList() : const <String>[];
@@ -62,12 +88,15 @@ class BluezDevices extends ChangeNotifier {
       if (score > bestScore) {
         bestScore = score;
         best = ifaces;
+        bestPath = entry.key;
       }
     }
     final d = best?[_devIf];
     final name = d == null ? null : (d['Alias']?.asString() ?? d['Name']?.asString());
     final bat = best?[_batteryIf]?['Percentage'];
     final pct = bat is DBusByte ? bat.value : null;
+    phonePath = bestPath;
+    phoneHasHandsFree = bestScore == 1;
     if (name != phoneName || pct != batteryPercent) {
       phoneName = name;
       batteryPercent = pct;
