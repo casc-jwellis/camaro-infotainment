@@ -53,3 +53,21 @@ zstd -dc agl-ivi-demo-flutter-raspberrypi5.wic.zst | sudo dd of=/dev/mmcblk0 bs=
 The Pi 5 tries the SD card first by default (`BOOT_ORDER=0xf461`). Check with
 `rpi-eeprom-config`; if NVMe is listed first, the Pi will keep booting Pi OS. Remove the SD
 card to get back to Pi OS.
+
+### Installing AGL on the NVMe instead
+
+Fine for a dedicated Pi (faster boot, more durable). You can't overwrite the drive you're
+booted from, so boot something else first: a microSD with Raspberry Pi OS (kept afterwards as a
+rescue/flashing card), or Raspberry Pi Imager's network install (hold Shift at power-on) with
+the image on a USB stick.
+
+From Pi OS on the SD card the NVMe is `/dev/nvme0n1`:
+
+```bash
+zstd -dc agl-ivi-demo-flutter-raspberrypi5.wic.zst | sudo dd of=/dev/nvme0n1 bs=4M status=progress conv=fsync
+```
+
+Then check `cmdline.txt` on the image's boot partition (`/dev/nvme0n1p1`): meta-raspberrypi
+images normally say `root=/dev/mmcblk0p2` (the SD card). Change it to `root=/dev/nvme0n1p2`
+or AGL won't find its root filesystem when booted from NVMe. The AGL root partition is small;
+the rest of the 1 TB is free for a media partition later (roadmap step 5).
