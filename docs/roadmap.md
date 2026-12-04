@@ -25,6 +25,6 @@
    - [x] First landscape UI (`ui/camaro_hmi`, Flutter 3.38.3 to match AGL Vimba): Home, Media,
      Phone, Vehicle, Camera, Settings, call screen, auto reverse view; 1967 paint colors as
      accent; mock data behind service interfaces; knob = Tab/Enter/Escape
-   - [ ] Try it on the Pi under Raspberry Pi OS (see ui/camaro_hmi/README.md)
+   - [x] Runs on the Pi under Raspberry Pi OS (see ui/camaro_hmi/README.md)
    - [ ] Real services: KUKSA.val (vehicle), BlueZ/MPD/GStreamer (media), oFono (phone)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4

@@ -55,5 +55,9 @@ flutter build linux --release
 CAMARO_FULLSCREEN=1 build/linux/arm64/release/bundle/camaro_hmi
 ```
 
+Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed: assertion
+'plug_id != NULL' failed` (GTK accessibility bridge; silence with `NO_AT_BRIDGE=1`) and
+`Gdk-Message: Unable to load from the cursor theme` (desktop cursor theme lookup).
+
 Checks: `flutter analyze` and `flutter test` (opens every page at 1024x600, runs a call and
 reverse; fails on any layout overflow).
