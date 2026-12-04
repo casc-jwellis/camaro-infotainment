@@ -70,6 +70,8 @@
   read 4.84V (`vcgencmd pmic_read_adc EXT5V_V`) and `get_throttled` = `0x50000`
   (undervoltage + throttling occurred since boot) with the display and NVMe powered through the Pi.
 - Power the display from its own USB-C supply; only HDMI and the touch USB go to the Pi.
+  Confirmed: with the display on its own supply, the same 140W charger gives `get_throttled` = `0x0`.
+  The 27W official supply is still recommended for headroom once more USB devices are added.
 - Check with `vcgencmd get_throttled` after a boot and some load: `0x0` is good.
 - Don't use `PSU_MAX_CURRENT=5000` to hide the warning on a supply that can't really do 5A.
 
