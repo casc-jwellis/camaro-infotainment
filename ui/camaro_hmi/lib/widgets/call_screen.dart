@@ -13,6 +13,11 @@ class CallScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = Hmi.of(context).phone;
+    // Redraw on every phone change (mute, answered, caller name), not only when the shell rebuilds.
+    return ListenableBuilder(listenable: phone, builder: (context, _) => _build(context, phone));
+  }
+
+  Widget _build(BuildContext context, PhoneService phone) {
     final accent = Theme.of(context).colorScheme.primary;
     final name = phone.other?.name ?? 'Unknown';
     return Material(

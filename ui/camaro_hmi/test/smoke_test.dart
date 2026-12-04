@@ -35,6 +35,12 @@ void main() {
     await tester.tap(find.text('Call Home'));
     await tester.pump(const Duration(seconds: 4));
     expect(find.byTooltip('Hang up'), findsOneWidget);
+    await tester.tap(find.byTooltip('Mute'));
+    await tester.pump();
+    expect(find.byIcon(Icons.mic_off_rounded), findsOneWidget, reason: 'mute shows on the call screen');
+    await tester.tap(find.byTooltip('Unmute'));
+    await tester.pump();
+    expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
     await tester.tap(find.byTooltip('Minimise'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.textContaining('Home  0:0'));
