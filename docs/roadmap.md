@@ -9,7 +9,8 @@
    - [x] Rotation fixed (`weston.ini.flutter` transform=normal); demo UI is cramped in landscape (expected)
    - [x] Touch works under AGL (screen power on the manual's marked port, see hardware.md)
    - [ ] Bluetooth pairing + streaming under AGL
-   - [ ] Buy the official 27W supply
+   - [x] Power clean under AGL with the screen on its own supply (no undervoltage in dmesg, `rpi_volt` alarm 0)
+   - [ ] Official 27W supply (not urgent; for when more USB devices are added)
 2. **Audio** – Sound Blaster Play! 3 output to amp, PipeWire routing.
 3. **Calls** – mic + echo cancellation, HFP via oFono; test with your phone.
 4. **Own build** – AGL + meta-camaro; add video playback app (GStreamer based).

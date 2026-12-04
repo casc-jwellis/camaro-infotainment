@@ -77,7 +77,8 @@
   controller did not enumerate under AGL. Correct bench setup: touch cable (Pi USB-A → the
   screen's touch USB-C), external 5V into the marked power port. Touch works and the Pi isn't
   carrying the screen's load. Same idea in the car: screen 5V from the converter.
-- Check with `vcgencmd get_throttled` after a boot and some load: `0x0` is good.
+- Check with `vcgencmd get_throttled` after a boot and some load: `0x0` is good. AGL has no
+  `vcgencmd`; use `dmesg | grep -i undervoltage` and the `rpi_volt` hwmon `in0_lcrit_alarm` (0 = OK).
 - Don't use `PSU_MAX_CURRENT=5000` to hide the warning on a supply that can't really do 5A.
 
 ## Power design
