@@ -17,13 +17,17 @@ Screenshots: [`docs/ui/`](../../docs/ui/).
 | Camera | Backup camera view with guide lines; goes full screen automatically in reverse |
 | Settings | Accent color from 1967 paint colors, brightness, balance/fade/bass/treble, 24 h clock, Bluetooth, bench simulation (reverse, incoming call) |
 
-All data is **mock** for now (`lib/services/*`: `Mock*Service`). Each service is an abstract class so
+**Bluetooth music is real** on Linux (Raspberry Pi OS and AGL): `BluezPlayer` follows the phone's
+AVRCP player through BlueZ on D-Bus: title, artist, album, length, position, play/pause, next/previous
+and phone volume (AVRCP absolute volume). Seeking isn't available over Bluetooth. Run with
+`CAMARO_MOCK=1` to use fake data instead. Everything else is still **mock** (`lib/services/*`:
+`Mock*Service`). Each service is an abstract class so
 the real versions can be dropped in without touching the screens:
 
 | Service | Real source in the AGL build |
 |---|---|
 | `VehicleService` | KUKSA.val databroker, fed from GMLAN via the CAN HAT (listen-only) |
-| `MediaService` | BlueZ A2DP/AVRCP (phone), MPD (library), GStreamer (video) |
+| `MediaService` | BlueZ A2DP/AVRCP (phone) **done**; MPD (library), GStreamer (video) to do |
 | `PhoneService` | BlueZ HFP + oFono, PBAP for contacts and recents |
 | reverse signal | GPIO from the reverse-light optocoupler |
 
@@ -59,5 +63,14 @@ Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed
 'plug_id != NULL' failed` (GTK accessibility bridge; silence with `NO_AT_BRIDGE=1`) and
 `Gdk-Message: Unable to load from the cursor theme` (desktop cursor theme lookup).
 
-Checks: `flutter analyze` and `flutter test` (opens every page at 1024x600, runs a call and
-reverse; fails on any layout overflow).
+Checks: `flutter analyze` and `flutter test`:
+- `smoke_test.dart` opens every page at 1024x600, runs a call and reverse; fails on any layout overflow.
+- `bluez_player_test.dart` runs the Bluetooth player against a fake BlueZ "phone" on a private
+  D-Bus daemon (needs `dbus-daemon`; skipped otherwise).
+
+### Bluetooth on the Pi
+
+Pair and connect the phone first (desktop Bluetooth menu, or `bluetoothctl`), start music on the
+phone, then start the app: the Media page shows the phone's track. If the app says "Bluetooth
+unavailable", check `systemctl status bluetooth`. If play/pause does nothing, check the user is in
+the `bluetooth` group: `groups`.

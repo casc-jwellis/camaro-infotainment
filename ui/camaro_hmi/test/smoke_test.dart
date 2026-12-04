@@ -1,4 +1,5 @@
 import 'package:camaro_hmi/app.dart';
+import 'package:camaro_hmi/services/media.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +11,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const CamaroHmi());
+    await tester.pumpWidget(CamaroHmi(media: MockMediaService()));
     await tester.pump(const Duration(seconds: 1));
 
     for (final label in ['Media', 'Phone', 'Vehicle', 'Camera', 'Settings', 'Home']) {

@@ -24,6 +24,18 @@ abstract class MediaService extends ChangeNotifier {
   List<Track> get videos;
   int get index;
 
+  /// False when the current source can't seek (Bluetooth/AVRCP).
+  bool get canSeek;
+
+  /// False when the current source has no volume control we can drive.
+  bool get hasVolume;
+
+  /// Name of the phone streaming over Bluetooth, if any.
+  String? get btDeviceName;
+
+  /// Shown instead of the player when there's nothing to show (e.g. no phone connected).
+  String? get statusMessage;
+
   void setSource(MediaSource s);
   void playPause();
   void next();
@@ -81,6 +93,15 @@ class MockMediaService extends MediaService {
   double volume = 0.45;
   @override
   int index = 0;
+
+  @override
+  bool get canSeek => true;
+  @override
+  bool get hasVolume => true;
+  @override
+  String? get btDeviceName => 'Pixel 9 Pro';
+  @override
+  String? get statusMessage => null;
 
   @override
   List<Track> get queue => switch (source) {

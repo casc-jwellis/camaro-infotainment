@@ -111,12 +111,27 @@ class NowPlayingCard extends StatelessWidget {
         builder: (context, _) {
           final t = media.current;
           if (t == null) {
-            return const Center(
-              child: Text('Nothing playing', style: TextStyle(color: HmiColors.textDim, fontSize: 20)),
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    media.source == MediaSource.bluetooth ? Icons.bluetooth_rounded : Icons.music_off_rounded,
+                    size: 48,
+                    color: HmiColors.textDim,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    media.statusMessage ?? 'Nothing playing',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: HmiColors.textDim, fontSize: 20),
+                  ),
+                ],
+              ),
             );
           }
           final sourceLabel = switch (media.source) {
-            MediaSource.bluetooth => 'Phone · Bluetooth',
+            MediaSource.bluetooth => '${media.btDeviceName ?? 'Phone'} · Bluetooth',
             MediaSource.library => 'Library',
             MediaSource.video => 'Video',
           };
@@ -148,7 +163,11 @@ class NowPlayingCard extends StatelessWidget {
               ),
             ],
           );
-          final progress = _Progress(position: media.position, length: t.length, onSeek: media.seek);
+          final progress = _Progress(
+            position: media.position,
+            length: t.length,
+            onSeek: media.canSeek ? media.seek : null,
+          );
           final controls = Row(
             mainAxisAlignment: compact ? MainAxisAlignment.start : MainAxisAlignment.center,
             children: [
@@ -199,7 +218,10 @@ class NowPlayingCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.volume_down_rounded, color: HmiColors.textDim),
                   Expanded(
-                    child: Slider(value: media.volume, onChanged: media.setVolume),
+                    child: Slider(
+                      value: media.volume.clamp(0.0, 1.0),
+                      onChanged: media.hasVolume ? media.setVolume : null,
+                    ),
                   ),
                   const Icon(Icons.volume_up_rounded, color: HmiColors.textDim),
                 ],
@@ -216,22 +238,26 @@ class _Progress extends StatelessWidget {
   const _Progress({required this.position, required this.length, required this.onSeek});
   final Duration position;
   final Duration length;
-  final ValueChanged<Duration> onSeek;
+  final ValueChanged<Duration>? onSeek; // null: progress only (Bluetooth can't seek)
 
   @override
   Widget build(BuildContext context) {
-    final frac = length.inMilliseconds == 0 ? 0.0 : position.inMilliseconds / length.inMilliseconds;
+    final known = length.inMilliseconds > 0;
+    final frac = known ? position.inMilliseconds / length.inMilliseconds : 0.0;
     return Column(
       children: [
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 6,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-            overlayShape: SliderComponentShape.noOverlay,
-          ),
-          child: Slider(
-            value: frac.clamp(0.0, 1.0),
-            onChanged: (v) => onSeek(Duration(milliseconds: (v * length.inMilliseconds).round())),
+        IgnorePointer(
+          ignoring: onSeek == null,
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 6,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+              overlayShape: SliderComponentShape.noOverlay,
+            ),
+            child: Slider(
+              value: frac.clamp(0.0, 1.0),
+              onChanged: (v) => onSeek?.call(Duration(milliseconds: (v * length.inMilliseconds).round())),
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -239,10 +265,11 @@ class _Progress extends StatelessWidget {
           children: [
             Text(fmtDuration(position), style: const TextStyle(color: HmiColors.textDim, fontSize: 14)),
             const Spacer(),
-            Text(
-              '-${fmtDuration(length - position)}',
-              style: const TextStyle(color: HmiColors.textDim, fontSize: 14),
-            ),
+            if (known)
+              Text(
+                '-${fmtDuration(length - position)}',
+                style: const TextStyle(color: HmiColors.textDim, fontSize: 14),
+              ),
           ],
         ),
       ],
@@ -258,7 +285,7 @@ class _QueueList extends StatelessWidget {
     final media = Hmi.of(context).media;
     final accent = Theme.of(context).colorScheme.primary;
     final title = switch (media.source) {
-      MediaSource.bluetooth => 'Up next on your phone',
+      MediaSource.bluetooth => 'Phone',
       MediaSource.library => 'Music on the car',
       MediaSource.video => 'Videos on the car',
     };
@@ -269,63 +296,79 @@ class _QueueList extends StatelessWidget {
         children: [
           Padding(padding: const EdgeInsets.only(left: 12), child: SectionTitle(title)),
           Expanded(
-            child: ListView.builder(
-              itemCount: media.queue.length,
-              itemBuilder: (context, i) {
-                final t = media.queue[i];
-                final current = i == media.index;
-                return InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => media.select(i),
-                  child: Container(
-                    height: 68,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: current ? accent.withValues(alpha: 0.14) : null,
-                      borderRadius: BorderRadius.circular(12),
+            child: media.queue.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        media.source == MediaSource.bluetooth
+                            ? 'Playing from ${media.btDeviceName ?? 'your phone'}.\n'
+                                  'Pick songs and playlists on the phone.'
+                            : 'Nothing here yet.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 17, color: HmiColors.textDim),
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        ArtTile(
-                          seed: t.album,
-                          size: 48,
-                          icon: media.source == MediaSource.video ? Icons.movie_rounded : Icons.music_note,
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  )
+                : ListView.builder(
+                    itemCount: media.queue.length,
+                    itemBuilder: (context, i) {
+                      final t = media.queue[i];
+                      final current = i == media.index;
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => media.select(i),
+                        child: Container(
+                          height: 68,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: current ? accent.withValues(alpha: 0.14) : null,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
                             children: [
-                              Text(
-                                t.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
-                                  color: current ? accent : HmiColors.text,
+                              ArtTile(
+                                seed: t.album,
+                                size: 48,
+                                icon: media.source == MediaSource.video
+                                    ? Icons.movie_rounded
+                                    : Icons.music_note,
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      t.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
+                                        color: current ? accent : HmiColors.text,
+                                      ),
+                                    ),
+                                    Text(
+                                      t.artist,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 14, color: HmiColors.textDim),
+                                    ),
+                                  ],
                                 ),
                               ),
                               Text(
-                                t.artist,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                fmtDuration(t.length),
                                 style: const TextStyle(fontSize: 14, color: HmiColors.textDim),
                               ),
                             ],
                           ),
                         ),
-                        Text(
-                          fmtDuration(t.length),
-                          style: const TextStyle(fontSize: 14, color: HmiColors.textDim),
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),

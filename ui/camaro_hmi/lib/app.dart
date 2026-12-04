@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'services/app_state.dart';
 import 'services/hmi.dart';
 import 'services/media.dart';
+import 'services/media_factory.dart';
 import 'services/phone.dart';
 import 'services/vehicle.dart';
 import 'shell.dart';
@@ -16,7 +17,10 @@ class GoHomeIntent extends Intent {
 }
 
 class CamaroHmi extends StatefulWidget {
-  const CamaroHmi({super.key});
+  const CamaroHmi({super.key, this.media});
+
+  /// Override the media service (tests). Defaults to real Bluetooth on Linux.
+  final MediaService? media;
 
   @override
   State<CamaroHmi> createState() => _CamaroHmiState();
@@ -25,7 +29,7 @@ class CamaroHmi extends StatefulWidget {
 class _CamaroHmiState extends State<CamaroHmi> {
   // Mock services for now; AGL-backed versions (KUKSA.val, MPD, BlueZ/oFono) replace these later.
   final app = AppState();
-  final MediaService media = MockMediaService();
+  late final MediaService media = widget.media ?? createMediaService();
   final PhoneService phone = MockPhoneService();
   final VehicleService vehicle = MockVehicleService();
 

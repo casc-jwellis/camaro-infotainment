@@ -26,5 +26,6 @@
      Phone, Vehicle, Camera, Settings, call screen, auto reverse view; 1967 paint colors as
      accent; mock data behind service interfaces; knob = Tab/Enter/Escape
    - [x] Runs on the Pi under Raspberry Pi OS (see ui/camaro_hmi/README.md)
-   - [ ] Real services: KUKSA.val (vehicle), BlueZ/MPD/GStreamer (media), oFono (phone)
+   - [x] Real Bluetooth music: BlueZ/AVRCP over D-Bus (track info, play/pause/skip, phone volume)
+   - [ ] Real services: KUKSA.val (vehicle), MPD/GStreamer (library, video), oFono (phone)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4
