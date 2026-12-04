@@ -5,7 +5,11 @@
    - [x] Touch works (USB, no driver)
    - [x] Bluetooth A2DP streaming from the Pixel, audio out the display's HDMI speakers
    - [x] Hands-free call test with a USB webcam mic (no echo cancellation yet; proper test in step 3)
-   - [ ] Prebuilt AGL image (on a separate microSD so Pi OS on the NVMe is kept; see build.md)
+   - [x] Prebuilt AGL Vimba 22.0.1 Flutter image boots from microSD (Pi OS kept on NVMe)
+   - [x] Rotation fixed (`weston.ini.flutter` transform=normal); demo UI is cramped in landscape (expected)
+   - [x] Touch works under AGL (only with the screen powered from the Pi, see hardware.md)
+   - [ ] Bluetooth pairing + streaming under AGL
+   - [ ] Buy the official 27W supply
 2. **Audio** – Sound Blaster Play! 3 output to amp, PipeWire routing.
 3. **Calls** – mic + echo cancellation, HFP via oFono; test with your phone.
 4. **Own build** – AGL + meta-camaro; add video playback app (GStreamer based).

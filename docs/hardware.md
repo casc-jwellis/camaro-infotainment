@@ -71,7 +71,12 @@
   (undervoltage + throttling occurred since boot) with the display and NVMe powered through the Pi.
 - Power the display from its own USB-C supply; only HDMI and the touch USB go to the Pi.
   Confirmed: with the display on its own supply, the same 140W charger gives `get_throttled` = `0x0`.
-  The 27W official supply is still recommended for headroom once more USB devices are added.
+  **But** under AGL the touch controller did not enumerate at all while the display had its own
+  charger; unplugging the charger brought touch back (and the Pi rebooted on the unplug, likely
+  a brownout as the screen's load moved onto the Pi). So with this dev screen, touch needs the
+  screen powered over the same USB cable that goes to the Pi, which means the Pi needs the
+  **official 27W supply** for the bench. For the car, plan on a USB power-injection cable
+  (5V from the converter, data from the Pi) or a final screen with separate power and touch.
 - Check with `vcgencmd get_throttled` after a boot and some load: `0x0` is good.
 - Don't use `PSU_MAX_CURRENT=5000` to hide the warning on a supply that can't really do 5A.
 
