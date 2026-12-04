@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../platform/platform.dart' as platform;
 import '../services/hmi.dart';
+import '../services/phone.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -114,14 +115,15 @@ class SettingsPage extends StatelessWidget {
                     onChanged: hmi.vehicle.simulateReverse,
                   ),
                   const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: hmi.phone.simulateIncoming,
-                      icon: const Icon(Icons.ring_volume_rounded),
-                      label: const Text('Simulate incoming call'),
+                  if (hmi.phone is MockPhoneService)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: hmi.phone.simulateIncoming,
+                        icon: const Icon(Icons.ring_volume_rounded),
+                        label: const Text('Simulate incoming call'),
+                      ),
                     ),
-                  ),
                   if (platform.canExit) ...[
                     const SizedBox(height: 8),
                     Align(
@@ -135,7 +137,7 @@ class SettingsPage extends StatelessWidget {
                   ],
                   const SizedBox(height: 20),
                   const Text(
-                    'Camaro HMI 0.2 · Bluetooth music live, other data simulated',
+                    'Camaro HMI 0.3 · Bluetooth music and calls live, other data simulated',
                     style: TextStyle(fontSize: 13, color: HmiColors.textDim),
                   ),
                 ],

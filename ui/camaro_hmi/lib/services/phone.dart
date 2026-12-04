@@ -19,12 +19,13 @@ class RecentCall {
   final CallDirection direction;
 }
 
-/// Hands-free calling. In the AGL build: BlueZ HFP + oFono, PBAP for contacts/recents.
+/// Hands-free calling over Bluetooth HFP: PipeWire telephony on Raspberry Pi OS, oFono on AGL
+/// (same D-Bus API). Contacts over PBAP come later.
 abstract class PhoneService extends ChangeNotifier {
   bool get connected;
   String get deviceName;
-  double get battery; // 0..1
-  int get signal; // 0..4
+  double? get battery; // 0..1, null if the phone doesn't report it
+  int? get signal; // 0..4, null if unknown
   CallState get state;
   Contact? get other;
   DateTime? get callStarted;
@@ -32,6 +33,9 @@ abstract class PhoneService extends ChangeNotifier {
   bool get showCallScreen;
   List<RecentCall> get recents;
   List<Contact> get favorites;
+
+  /// Why calling isn't available although a phone may be connected (shown on the Phone page).
+  String? get unavailableReason => null;
 
   void dial(Contact c);
   void answer();

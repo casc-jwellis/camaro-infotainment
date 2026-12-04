@@ -19,8 +19,22 @@ Screenshots: [`docs/ui/`](../../docs/ui/).
 
 **Bluetooth music is real** on Linux (Raspberry Pi OS and AGL): `BluezPlayer` follows the phone's
 AVRCP player through BlueZ on D-Bus: title, artist, album, length, position, play/pause, next/previous
-and phone volume (AVRCP absolute volume). Seeking isn't available over Bluetooth. Run with
-`CAMARO_MOCK=1` to use fake data instead. Everything else is still **mock** (`lib/services/*`:
+and phone volume (AVRCP absolute volume). Seeking isn't available over Bluetooth. 
+**Hands-free calls are real** on Linux too (`OfonoPhoneService`): incoming call screen with
+answer/decline, dialing from the keypad or recents, hang up, mute (mutes the microphone in PipeWire
+with `wpctl`), keypad tones during a call, call-waiting answer (holds the first call), and a recents
+list of calls made through the car. Phone name and battery come from BlueZ. It uses the oFono D-Bus
+API, which both back ends implement:
+
+| System | Service | Bus |
+|---|---|---|
+| Raspberry Pi OS | PipeWire 1.4+ telephony, `org.pipewire.Telephony` at `/org/pipewire/Telephony` | session |
+| AGL | oFono, `org.ofono` at `/` (HFP modem is powered/onlined automatically) | system |
+
+The app tries PipeWire first, then oFono, and keeps retrying until one answers. Not done yet: phone
+contacts and call history from the phone (PBAP).
+
+Run with `CAMARO_MOCK=1` to use fake data instead. Everything else is still **mock** (`lib/services/*`:
 `Mock*Service`). Each service is an abstract class so
 the real versions can be dropped in without touching the screens:
 
@@ -28,7 +42,7 @@ the real versions can be dropped in without touching the screens:
 |---|---|
 | `VehicleService` | KUKSA.val databroker, fed from GMLAN via the CAN HAT (listen-only) |
 | `MediaService` | BlueZ A2DP/AVRCP (phone) **done**; MPD (library), GStreamer (video) to do |
-| `PhoneService` | BlueZ HFP + oFono, PBAP for contacts and recents |
+| `PhoneService` | HFP via PipeWire telephony (Pi OS) / oFono (AGL) **done**; PBAP contacts to do |
 | reverse signal | GPIO from the reverse-light optocoupler |
 
 ## Rotary knob
@@ -85,8 +99,22 @@ Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed
 
 Checks: `flutter analyze` and `flutter test`:
 - `smoke_test.dart` opens every page at 1024x600, runs a call and reverse; fails on any layout overflow.
+- `ofono_phone_test.dart` runs calls against fake PipeWire and oFono telephony services (incoming,
+  answer, mute, tones, missed, dial out, service restart, oFono modem power-up).
 - `bluez_player_test.dart` runs the Bluetooth player against a fake BlueZ "phone" on a private
   D-Bus daemon (needs `dbus-daemon`; skipped otherwise).
+
+### Calls on the Pi
+
+Check PipeWire's call service is there while the phone is connected:
+
+```bash
+busctl --user tree org.pipewire.Telephony
+```
+
+It should list `/org/pipewire/Telephony/ag0` (your phone). If the command fails, check
+`pipewire --version` (needs 1.4+). If it works but has no `ag0`, allow **Phone calls** for the Pi in
+the phone's Bluetooth settings.
 
 ### Bluetooth on the Pi
 

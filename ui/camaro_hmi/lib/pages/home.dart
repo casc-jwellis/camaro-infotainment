@@ -126,10 +126,23 @@ class HomePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: BigButton(
-                        icon: Icons.phone_rounded,
-                        label: 'Call ${hmi.phone.favorites.first.name}',
-                        onTap: () => hmi.phone.dial(hmi.phone.favorites.first),
+                      child: ListenableBuilder(
+                        listenable: hmi.phone,
+                        builder: (context, _) {
+                          // Quick-dial the first favorite if there is one, else open the music.
+                          final favs = hmi.phone.favorites;
+                          return favs.isEmpty
+                              ? BigButton(
+                                  icon: Icons.music_note_rounded,
+                                  label: 'Media',
+                                  onTap: () => hmi.app.go(HmiPage.media),
+                                )
+                              : BigButton(
+                                  icon: Icons.phone_rounded,
+                                  label: 'Call ${favs.first.name}',
+                                  onTap: () => hmi.phone.dial(favs.first),
+                                );
+                        },
                       ),
                     ),
                     const SizedBox(width: 12),

@@ -39,12 +39,12 @@ class _PhonePageState extends State<PhonePage> {
       listenable: phone,
       builder: (context, _) {
         if (!phone.connected) {
-          return const Panel(
+          return Panel(
             child: Center(
               child: Text(
-                'No phone connected.\nPair one in Settings → Bluetooth.',
+                phone.unavailableReason ?? 'No phone connected.\nPair one in Settings → Bluetooth.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, color: HmiColors.textDim),
+                style: const TextStyle(fontSize: 22, color: HmiColors.textDim),
               ),
             ),
           );
@@ -88,6 +88,15 @@ class _PhonePageState extends State<PhonePage> {
                       child: _showFavorites
                           ? ListView(
                               children: [
+                                if (phone.favorites.isEmpty)
+                                  const Padding(
+                                    padding: EdgeInsets.all(24),
+                                    child: Text(
+                                      'Contacts from your phone are coming in a later update.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(fontSize: 17, color: HmiColors.textDim),
+                                    ),
+                                  ),
                                 for (final c in phone.favorites)
                                   _ContactRow(
                                     title: c.name,
@@ -100,6 +109,15 @@ class _PhonePageState extends State<PhonePage> {
                             )
                           : ListView(
                               children: [
+                                if (phone.recents.isEmpty)
+                                  const Padding(
+                                    padding: EdgeInsets.all(24),
+                                    child: Text(
+                                      'No calls yet.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(fontSize: 17, color: HmiColors.textDim),
+                                    ),
+                                  ),
                                 for (final r in phone.recents)
                                   _ContactRow(
                                     title: r.contact.name,

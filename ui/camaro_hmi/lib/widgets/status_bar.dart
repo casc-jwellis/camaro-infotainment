@@ -48,14 +48,15 @@ class StatusBar extends StatelessWidget {
                   const Icon(Icons.bluetooth_connected, size: 22, color: HmiColors.textDim),
                   const SizedBox(width: 6),
                   Text(phone.deviceName, style: const TextStyle(fontSize: 15, color: HmiColors.textDim)),
-                  const SizedBox(width: 16),
-                  _SignalBars(level: phone.signal),
-                  const SizedBox(width: 16),
-                  Icon(_batteryIcon(phone.battery), size: 22, color: HmiColors.textDim),
-                  Text(
-                    '${(phone.battery * 100).round()}%',
-                    style: const TextStyle(fontSize: 15, color: HmiColors.textDim),
-                  ),
+                  if (phone.signal != null) ...[const SizedBox(width: 16), _SignalBars(level: phone.signal!)],
+                  if (phone.battery != null) ...[
+                    const SizedBox(width: 16),
+                    Icon(_batteryIcon(phone.battery!), size: 22, color: HmiColors.textDim),
+                    Text(
+                      '${(phone.battery! * 100).round()}%',
+                      style: const TextStyle(fontSize: 15, color: HmiColors.textDim),
+                    ),
+                  ],
                 ] else
                   const Row(
                     children: [

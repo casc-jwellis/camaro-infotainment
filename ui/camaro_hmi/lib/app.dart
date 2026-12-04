@@ -8,6 +8,7 @@ import 'services/hmi.dart';
 import 'services/media.dart';
 import 'services/media_factory.dart';
 import 'services/phone.dart';
+import 'services/phone_factory.dart';
 import 'services/vehicle.dart';
 import 'shell.dart';
 import 'theme.dart';
@@ -17,10 +18,13 @@ class GoHomeIntent extends Intent {
 }
 
 class CamaroHmi extends StatefulWidget {
-  const CamaroHmi({super.key, this.media});
+  const CamaroHmi({super.key, this.media, this.phone});
 
   /// Override the media service (tests). Defaults to real Bluetooth on Linux.
   final MediaService? media;
+
+  /// Override the phone service (tests). Defaults to real hands-free calling on Linux.
+  final PhoneService? phone;
 
   @override
   State<CamaroHmi> createState() => _CamaroHmiState();
@@ -30,7 +34,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
   // Mock services for now; AGL-backed versions (KUKSA.val, MPD, BlueZ/oFono) replace these later.
   final app = AppState();
   late final MediaService media = widget.media ?? createMediaService();
-  final PhoneService phone = MockPhoneService();
+  late final PhoneService phone = widget.phone ?? createPhoneService();
   final VehicleService vehicle = MockVehicleService();
 
   @override
