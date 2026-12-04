@@ -6,9 +6,9 @@
 
 | Part | Item | Notes |
 |---|---|---|
-| Computer | Raspberry Pi 5 (believed 4 GB; confirm with `free -h`) | 4 GB is enough for AGL + media playback |
+| Computer | Raspberry Pi 5, 4 GB (confirmed) | 4 GB is enough for AGL + media playback |
 | Cooling | Raspberry Pi 5 Active Cooler | Required; behind a dash gets hot |
-| Storage | Pimoroni NVMe Base (mounts under the Pi, PCIe ribbon) + 1 TB NVMe SSD | Room for OS + large music/video library. Leaves the GPIO header free for the CAN HAT |
+| Storage | Pimoroni NVMe Base (mounts under the Pi, PCIe ribbon) + 1 TB NVMe SSD | Confirmed booting from NVMe (no SD card). Room for OS + large music/video library. Leaves the GPIO header free for the CAN HAT |
 
 ### Chosen (to buy)
 
