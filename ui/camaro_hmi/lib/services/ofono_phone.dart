@@ -5,6 +5,7 @@ import 'package:dbus/dbus.dart';
 import 'package:flutter/foundation.dart';
 
 import 'bluez_devices.dart';
+import 'pbap.dart';
 import 'phone.dart';
 
 /// Where to find the oFono-style telephony API.
@@ -38,14 +39,17 @@ class OfonoPhoneService extends PhoneService {
   OfonoPhoneService({
     required List<TelephonyEndpoint> endpoints,
     BluezDevices? devices,
+    PhoneBook? phoneBook,
     Future<void> Function(bool muted)? setMicMute,
     Duration retryEvery = const Duration(seconds: 5),
     Duration handsFreeCheckEvery = const Duration(seconds: 10),
   }) : _endpoints = endpoints,
        _devices = devices,
+       _book = phoneBook,
        _setMicMute = setMicMute ?? _wpctlMute,
        _retryEvery = retryEvery {
-    _devices?.addListener(notifyListeners);
+    _devices?.addListener(_devicesChanged);
+    _book?.addListener(notifyListeners);
     _devices?.start();
     _connect();
     // The phone sometimes reconnects for music only. If it's connected but calling isn't there,
@@ -74,6 +78,14 @@ class OfonoPhoneService extends PhoneService {
 
   final List<TelephonyEndpoint> _endpoints;
   final BluezDevices? _devices;
+  final PhoneBook? _book;
+  Timer? _historyRefresh;
+
+  void _devicesChanged() {
+    _book?.setPhone(_devices?.phoneAddress);
+    notifyListeners();
+  }
+
   final Future<void> Function(bool muted) _setMicMute;
   final Duration _retryEvery;
 
@@ -113,8 +125,16 @@ class OfonoPhoneService extends PhoneService {
   @override
   bool showCallScreen = false;
 
+  /// Calls seen by the app (until the phone's own call history is loaded / refreshed).
+  final List<RecentCall> _localRecents = [];
+
   @override
-  final List<RecentCall> recents = [];
+  List<RecentCall> get recents {
+    final history = _book?.history;
+    if (history == null) return _localRecents;
+    final since = _book!.historyTime!;
+    return [..._localRecents.where((r) => r.when.isAfter(since)), ...history];
+  }
 
   @override
   String? get unavailableReason {
@@ -130,7 +150,20 @@ class OfonoPhoneService extends PhoneService {
   }
 
   @override
-  List<Contact> get favorites => const []; // phone contacts (PBAP) come later
+  List<Contact> get favorites => _book?.favorites ?? const [];
+
+  @override
+  List<Contact> get contacts => _book?.contacts ?? const [];
+
+  @override
+  String? get contactsStatus => _book?.status;
+
+  // Name the caller from the phone's contacts when the call itself has no name.
+  Contact _named(Contact c) {
+    if (c.name != c.number && c.name != 'Unknown') return c;
+    final known = _book?.lookup(c.number);
+    return known == null ? c : Contact(known.name, c.number, label: known.label);
+  }
 
   _Call? get _primary {
     _Call? pick(bool Function(String s) test) {
@@ -155,7 +188,7 @@ class OfonoPhoneService extends PhoneService {
   };
 
   @override
-  Contact? get other => _primary?.contact;
+  Contact? get other => _primary == null ? null : _named(_primary!.contact);
 
   @override
   DateTime? get callStarted => _primary?.activeSince;
@@ -467,13 +500,16 @@ class OfonoPhoneService extends PhoneService {
     final dir = c.incoming
         ? (c.activeSince != null ? CallDirection.incoming : CallDirection.missed)
         : CallDirection.outgoing;
-    recents.insert(0, RecentCall(c.contact, DateTime.now(), dir));
-    if (recents.length > 50) recents.removeLast();
+    _localRecents.insert(0, RecentCall(_named(c.contact), DateTime.now(), dir));
+    if (_localRecents.length > 50) _localRecents.removeLast();
     if (_calls.isEmpty) _callsEnded();
   }
 
   void _callsEnded() {
     showCallScreen = false;
+    // The phone writes its call log a moment after the call ends.
+    _historyRefresh?.cancel();
+    _historyRefresh = Timer(const Duration(seconds: 3), () => _book?.refreshHistory());
     if (muted) {
       muted = false;
       unawaited(_safe(() => _setMicMute(false)));
@@ -515,8 +551,11 @@ class OfonoPhoneService extends PhoneService {
     _disposed = true;
     _retry?.cancel();
     _handsFreeCheck.cancel();
-    _devices?.removeListener(notifyListeners);
+    _historyRefresh?.cancel();
+    _devices?.removeListener(_devicesChanged);
     _devices?.dispose();
+    _book?.removeListener(notifyListeners);
+    _book?.dispose();
     unawaited(_reset(reconnect: false));
     super.dispose();
   }

@@ -22,6 +22,15 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'page $label');
     }
 
+    // Phone page lists.
+    await tester.tap(find.text('Phone').first);
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final tab in ['Favorites', 'Contacts', 'Recents']) {
+      await tester.tap(find.text(tab));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Mom'), findsWidgets);
+
     // Media sources
     await tester.tap(find.text('Media').first);
     await tester.pump(const Duration(milliseconds: 500));

@@ -32,8 +32,8 @@ API, which both back ends implement:
 | Raspberry Pi OS | PipeWire 1.4+ telephony, `org.pipewire.Telephony` at `/org/pipewire/Telephony` | session |
 | AGL | oFono, `org.ofono` at `/` (HFP modem is powered/onlined automatically) | system |
 
-The app tries PipeWire first, then oFono, and keeps retrying until one answers. Not done yet: phone
-contacts and call history from the phone (PBAP).
+The app tries PipeWire first, then oFono, and keeps retrying until one answers. Contacts and call
+history come from the phone over PBAP (BlueZ obexd, session bus) – see "Contacts on the Pi".
 
 Run with `CAMARO_MOCK=1` to use fake data instead. Everything else is still **mock** (`lib/services/*`:
 `Mock*Service`). Each service is an abstract class so
@@ -43,7 +43,7 @@ the real versions can be dropped in without touching the screens:
 |---|---|
 | `VehicleService` | KUKSA.val databroker, fed from GMLAN via the CAN HAT (listen-only) |
 | `MediaService` | BlueZ A2DP/AVRCP (phone) **done**; MPD (library), GStreamer (video) to do |
-| `PhoneService` | HFP via PipeWire telephony (Pi OS) / oFono (AGL) **done**; PBAP contacts to do |
+| `PhoneService` | HFP via PipeWire telephony (Pi OS) / oFono (AGL), PBAP contacts and call history via obexd **done** |
 | reverse signal | GPIO from the reverse-light optocoupler |
 
 ## Rotary knob
@@ -101,6 +101,8 @@ Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed
 
 Checks: `flutter analyze` and `flutter test`:
 - `smoke_test.dart` opens every page at 1024x600, runs a call and reverse; fails on any layout overflow.
+- `pbap_test.dart` parses Android-style vCards (2.1 quoted-printable, 3.0 folding, call history) and
+  loads contacts/history from a fake obexd, including refused access and obexd missing.
 - `camera_test.dart` checks the MJPEG splitter and runs the camera on an ffmpeg test pattern,
   including falling back when a way of reading the camera fails.
 - `ofono_phone_test.dart` runs calls against fake PipeWire and oFono telephony services (PipeWire's
@@ -137,6 +139,16 @@ Camera found: `ls /dev/v4l/by-id/` lists `usb-...-video-index0`; the app uses th
 Its sizes and formats: `v4l2-ctl -d /dev/video0 --list-formats-ext` (from `v4l-utils`). If the
 picture is slow, try `CAMARO_CAMERA_SIZE=640x480`. Problems show on the Camera page and in
 `~/.cache/camaro-hmi.log` lines starting with `Camera:`.
+
+### Contacts on the Pi
+
+The Phone page's **Contacts** tab, **Recents** (the phone's own call history) and caller names come
+from the phone over Bluetooth PBAP, through BlueZ's **obexd** (`sudo apt install bluez-obexd` if
+the Contacts tab says it's missing). The first time, the phone asks to share contacts and call
+history: allow it (Android: Settings → Connected devices → the Pi → **Contacts and call history**).
+**Favorites** are the phone's starred contacts if it shares them, otherwise the most called numbers.
+Loaded when the phone connects, call history again a few seconds after each call. Log lines start
+with `Phonebook:`.
 
 ### Bluetooth on the Pi
 

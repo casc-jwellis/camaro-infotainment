@@ -7,9 +7,12 @@ enum CallState { idle, incoming, dialing, active }
 enum CallDirection { incoming, outgoing, missed }
 
 class Contact {
-  const Contact(this.name, this.number);
+  const Contact(this.name, this.number, {this.label});
   final String name;
   final String number;
+
+  /// Kind of number ("Mobile", "Home", "Work"), if known.
+  final String? label;
 }
 
 class RecentCall {
@@ -20,7 +23,7 @@ class RecentCall {
 }
 
 /// Hands-free calling over Bluetooth HFP: PipeWire telephony on Raspberry Pi OS, oFono on AGL
-/// (both over D-Bus). Contacts over PBAP come later.
+/// (both over D-Bus). Contacts and call history from the phone over PBAP.
 abstract class PhoneService extends ChangeNotifier {
   /// Calling is available.
   bool get connected;
@@ -37,6 +40,12 @@ abstract class PhoneService extends ChangeNotifier {
   bool get showCallScreen;
   List<RecentCall> get recents;
   List<Contact> get favorites;
+
+  /// Every contact number on the phone, sorted by name.
+  List<Contact> get contacts => const [];
+
+  /// Why [contacts] is empty (loading, no access), shown on the Contacts tab.
+  String? get contactsStatus => null;
 
   /// Why calling isn't available although a phone may be connected (shown on the Phone page).
   String? get unavailableReason => null;
@@ -89,6 +98,8 @@ class MockPhoneService extends PhoneService {
   ];
   @override
   List<Contact> get favorites => _contacts;
+  @override
+  List<Contact> get contacts => [..._contacts]..sort((a, b) => a.name.compareTo(b.name));
 
   Timer? _connectTimer;
   bool _incoming = false;

@@ -263,6 +263,7 @@ class _BluezDevice extends DBusObject {
   Map<String, Map<String, DBusValue>> get interfacesAndProperties => {
     'org.bluez.Device1': {
       'Alias': const DBusString('jwePixel'),
+      'Address': const DBusString('04:00:6E:89:73:26'),
       'Connected': const DBusBoolean(true),
       'UUIDs': DBusArray.string(['0000110a-0000-1000-8000-00805f9b34fb', '0000111f-0000-1000-8000-00805f9b34fb']),
     },

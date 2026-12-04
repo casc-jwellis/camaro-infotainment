@@ -12,8 +12,10 @@ class PhonePage extends StatefulWidget {
   State<PhonePage> createState() => _PhonePageState();
 }
 
+enum _List { recents, favorites, contacts }
+
 class _PhonePageState extends State<PhonePage> {
-  bool _showFavorites = false;
+  _List _list = _List.recents;
   String _number = '';
 
   static const _keys = [
@@ -65,76 +67,26 @@ class _PhonePageState extends State<PhonePage> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: _Tab(
-                              label: 'Recents',
-                              selected: !_showFavorites,
-                              onTap: () => setState(() => _showFavorites = false),
+                          for (final (i, (l, label)) in const [
+                            (_List.recents, 'Recents'),
+                            (_List.favorites, 'Favorites'),
+                            (_List.contacts, 'Contacts'),
+                          ].indexed) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            Expanded(
+                              child: _Tab(label: label, selected: _list == l, onTap: () => setState(() => _list = l)),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _Tab(
-                              label: 'Favorites',
-                              selected: _showFavorites,
-                              onTap: () => setState(() => _showFavorites = true),
-                            ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
                     const SizedBox(height: 8),
                     Expanded(
-                      child: _showFavorites
-                          ? ListView(
-                              children: [
-                                if (phone.favorites.isEmpty)
-                                  const Padding(
-                                    padding: EdgeInsets.all(24),
-                                    child: Text(
-                                      'Contacts from your phone are coming in a later update.',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 17, color: HmiColors.textDim),
-                                    ),
-                                  ),
-                                for (final c in phone.favorites)
-                                  _ContactRow(
-                                    title: c.name,
-                                    subtitle: c.number,
-                                    icon: Icons.star_rounded,
-                                    iconColor: accent,
-                                    onTap: () => phone.dial(c),
-                                  ),
-                              ],
-                            )
-                          : ListView(
-                              children: [
-                                if (phone.recents.isEmpty)
-                                  const Padding(
-                                    padding: EdgeInsets.all(24),
-                                    child: Text(
-                                      'No calls yet.',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 17, color: HmiColors.textDim),
-                                    ),
-                                  ),
-                                for (final r in phone.recents)
-                                  _ContactRow(
-                                    title: r.contact.name,
-                                    subtitle: _ago(r.when),
-                                    icon: switch (r.direction) {
-                                      CallDirection.incoming => Icons.call_received_rounded,
-                                      CallDirection.outgoing => Icons.call_made_rounded,
-                                      CallDirection.missed => Icons.call_missed_rounded,
-                                    },
-                                    iconColor: r.direction == CallDirection.missed
-                                        ? HmiColors.danger
-                                        : HmiColors.textDim,
-                                    titleColor: r.direction == CallDirection.missed ? HmiColors.danger : null,
-                                    onTap: () => phone.dial(r.contact),
-                                  ),
-                              ],
-                            ),
+                      child: switch (_list) {
+                        _List.recents => _recents(phone),
+                        _List.favorites => _favorites(phone, accent),
+                        _List.contacts => _contacts(phone),
+                      },
                     ),
                   ],
                 ),
@@ -225,13 +177,92 @@ class _PhonePageState extends State<PhonePage> {
     );
   }
 
+  static Widget _empty(String text) => Padding(
+    padding: const EdgeInsets.all(24),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 17, color: HmiColors.textDim),
+    ),
+  );
+
+  static String _numberLine(Contact c) => c.label == null ? c.number : '${c.label} · ${c.number}';
+
+  Widget _recents(PhoneService phone) {
+    final recents = phone.recents;
+    if (recents.isEmpty) return ListView(children: [_empty('No calls yet.')]);
+    return ListView.builder(
+      key: const PageStorageKey('recents'),
+      itemCount: recents.length,
+      itemBuilder: (context, i) {
+        final r = recents[i];
+        final missed = r.direction == CallDirection.missed;
+        return _ContactRow(
+          title: r.contact.name,
+          subtitle: r.contact.label == null ? _ago(r.when) : '${r.contact.label} · ${_ago(r.when)}',
+          icon: switch (r.direction) {
+            CallDirection.incoming => Icons.call_received_rounded,
+            CallDirection.outgoing => Icons.call_made_rounded,
+            CallDirection.missed => Icons.call_missed_rounded,
+          },
+          iconColor: missed ? HmiColors.danger : HmiColors.textDim,
+          titleColor: missed ? HmiColors.danger : null,
+          onTap: () => phone.dial(r.contact),
+        );
+      },
+    );
+  }
+
+  Widget _favorites(PhoneService phone, Color accent) {
+    final favs = phone.favorites;
+    if (favs.isEmpty) {
+      return ListView(children: [_empty(phone.contactsStatus ?? 'Your starred and most called contacts show here.')]);
+    }
+    return ListView(
+      children: [
+        for (final c in favs)
+          _ContactRow(
+            title: c.name,
+            subtitle: _numberLine(c),
+            icon: Icons.star_rounded,
+            iconColor: accent,
+            onTap: () => phone.dial(c),
+          ),
+      ],
+    );
+  }
+
+  Widget _contacts(PhoneService phone) {
+    final contacts = phone.contacts;
+    if (contacts.isEmpty) return ListView(children: [_empty(phone.contactsStatus ?? 'No contacts on the phone.')]);
+    return Scrollbar(
+      child: ListView.builder(
+        key: const PageStorageKey('contacts'),
+        itemCount: contacts.length,
+        itemExtent: 68,
+        itemBuilder: (context, i) {
+          final c = contacts[i];
+          final first = i == 0 || contacts[i - 1].name != c.name;
+          return _ContactRow(
+            title: first ? c.name : '',
+            subtitle: _numberLine(c),
+            icon: Icons.person_rounded,
+            iconColor: first ? HmiColors.textDim : Colors.transparent,
+            onTap: () => phone.dial(c),
+          );
+        },
+      ),
+    );
+  }
+
   static String _ago(DateTime t) {
     final d = DateTime.now().difference(t);
     if (d.inMinutes < 1) return 'Just now';
     if (d.inMinutes < 60) return '${d.inMinutes} min ago';
     if (d.inHours < 24) return '${d.inHours} h ago';
     if (d.inDays == 1) return 'Yesterday';
-    return '${d.inDays} days ago';
+    if (d.inDays < 7) return '${d.inDays} days ago';
+    return fmtDate(t);
   }
 }
 

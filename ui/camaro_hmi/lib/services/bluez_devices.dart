@@ -17,6 +17,9 @@ class BluezDevices extends ChangeNotifier {
   StreamSubscription<DBusSignal>? _signals;
 
   String? phoneName;
+
+  /// The connected phone's Bluetooth address (for contacts over PBAP).
+  String? phoneAddress;
   int? batteryPercent;
 
   /// The connected phone's BlueZ object, and whether it offers hands-free calling.
@@ -95,10 +98,12 @@ class BluezDevices extends ChangeNotifier {
     final name = d == null ? null : (d['Alias']?.asString() ?? d['Name']?.asString());
     final bat = best?[_batteryIf]?['Percentage'];
     final pct = bat is DBusByte ? bat.value : null;
+    final address = d?['Address']?.asString();
     phonePath = bestPath;
     phoneHasHandsFree = bestScore == 1;
-    if (name != phoneName || pct != batteryPercent) {
+    if (name != phoneName || pct != batteryPercent || address != phoneAddress) {
       phoneName = name;
+      phoneAddress = address;
       batteryPercent = pct;
       notifyListeners();
     }
