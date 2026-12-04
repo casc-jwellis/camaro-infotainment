@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'services/app_state.dart';
+import 'services/camera.dart';
+import 'services/camera_factory.dart';
 import 'services/hmi.dart';
 import 'services/media.dart';
 import 'services/media_factory.dart';
@@ -18,13 +20,16 @@ class GoHomeIntent extends Intent {
 }
 
 class CamaroHmi extends StatefulWidget {
-  const CamaroHmi({super.key, this.media, this.phone});
+  const CamaroHmi({super.key, this.media, this.phone, this.camera});
 
   /// Override the media service (tests). Defaults to real Bluetooth on Linux.
   final MediaService? media;
 
   /// Override the phone service (tests). Defaults to real hands-free calling on Linux.
   final PhoneService? phone;
+
+  /// Override the camera (tests). Defaults to the USB camera on Linux.
+  final CameraService? camera;
 
   @override
   State<CamaroHmi> createState() => _CamaroHmiState();
@@ -36,6 +41,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
   late final MediaService media = widget.media ?? createMediaService();
   late final PhoneService phone = widget.phone ?? createPhoneService();
   final VehicleService vehicle = MockVehicleService();
+  late final CameraService camera = widget.camera ?? createCameraService();
 
   @override
   void dispose() {
@@ -43,6 +49,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
     media.dispose();
     phone.dispose();
     vehicle.dispose();
+    camera.dispose();
     super.dispose();
   }
 
@@ -53,6 +60,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
       media: media,
       phone: phone,
       vehicle: vehicle,
+      camera: camera,
       child: ListenableBuilder(
         listenable: app,
         builder: (context, _) => MaterialApp(

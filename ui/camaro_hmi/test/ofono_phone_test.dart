@@ -157,6 +157,7 @@ void main() {
       handsFreeCheckEvery: const Duration(milliseconds: 200),
     );
     await until(() => devices.phoneName == 'jwePixel', 'sees the phone');
+    await until(() => phone.backend != null, 'finds PipeWire');
     expect(phone.connected, isFalse);
     expect(phone.linked, isTrue, reason: 'status bar still shows the phone');
     expect(phone.unavailableReason, contains('jwePixel is connected, but not for calls'));

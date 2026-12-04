@@ -15,6 +15,7 @@ class AppState extends ChangeNotifier {
   double treble = 0;
   bool use24h = false;
   bool guideLines = true;
+  bool cameraMirror = true; // like a real backup camera: the picture matches the mirrors
 
   void go(HmiPage p) {
     if (page == p) return;

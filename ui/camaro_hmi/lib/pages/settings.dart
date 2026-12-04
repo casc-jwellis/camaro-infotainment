@@ -137,7 +137,7 @@ class SettingsPage extends StatelessWidget {
                   ],
                   const SizedBox(height: 20),
                   const Text(
-                    'Camaro HMI 0.3 · Bluetooth music and calls live, other data simulated',
+                    'Camaro HMI 0.4 · Bluetooth music, calls and camera live, other data simulated',
                     style: TextStyle(fontSize: 13, color: HmiColors.textDim),
                   ),
                 ],

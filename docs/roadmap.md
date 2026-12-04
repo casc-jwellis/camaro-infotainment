@@ -18,7 +18,7 @@
 4. **Own build** – AGL + meta-camaro; add video playback app (GStreamer based).
 5. **Media library** – NVMe mount for music/video, indexing for the media player.
 6. **Car power** – ignition sense, clean shutdown, boot time tuning.
-7. **Backup camera** – UVC camera view (GStreamer), mirrored, with parking guide lines; auto-switch on the reverse-light signal via GPIO.
+7. **Backup camera** – UVC camera view (USB webcam via ffmpeg in the app now; GStreamer on AGL if ffmpeg isn't there), mirrored, with parking guide lines; auto-switch on the reverse-light signal via GPIO.
 8. **Vehicle data** – CAN HAT on GMLAN (listen-only), decode ECM/TCM messages into AGL's vehicle data service (KUKSA.val); gauge/trip/diagnostic screens, trouble codes.
 9. **Install** – fascia, wiring, noise fixes.
 10. **Look and feel** – Camaro-themed UI.
@@ -29,6 +29,7 @@
    - [x] Real Bluetooth music: BlueZ/AVRCP over D-Bus (track info, play/pause/skip, phone volume); confirmed on the Pi with the Pixel 9 Pro, no console errors
    - [x] Auto-start at boot on Raspberry Pi OS: full screen, hidden pointer, restart on crash (`pi/install-autostart.sh`)
    - [x] Real hands-free calls: PipeWire telephony API on Pi OS, oFono on AGL. App re-requests the HFP link when the phone is connected without it. Confirmed on the Pi: incoming, answer, mute, hang up.
+   - [x] Live backup camera: USB (UVC) camera through ffmpeg as MJPEG, mirrored, guide lines; runs only while shown (+30 s). **Not yet tested on the Pi.** Reverse trigger still simulated (GPIO at step 7)
    - [ ] Phone contacts and call history (PBAP via obexd)
    - [ ] Real services: KUKSA.val (vehicle), MPD/GStreamer (library, video)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4

@@ -14,7 +14,7 @@ Screenshots: [`docs/ui/`](../../docs/ui/).
 | Media | Phone (Bluetooth) / Library / Video sources, now playing, up-next list, volume. Video pauses above 3 mph |
 | Phone | Recents/Favorites, keypad, call screen (answer/decline, mute, minimise to a status-bar pill) |
 | Vehicle | 7 gauges + gear for the L99/6L80, trouble codes |
-| Camera | Backup camera view with guide lines; goes full screen automatically in reverse |
+| Camera | Live USB backup camera (mirrored) with guide lines; goes full screen automatically in reverse |
 | Settings | Accent color from 1967 paint colors, brightness, balance/fade/bass/treble, 24 h clock, Bluetooth, bench simulation (reverse, incoming call) |
 
 **Bluetooth music is real** on Linux (Raspberry Pi OS and AGL): `BluezPlayer` follows the phone's
@@ -92,7 +92,8 @@ start it again from the menu. Log: `~/.cache/camaro-hmi.log`. Undo with
 
 After `git pull` + `flutter build linux --release`, the next start uses the new build.
 
-Environment switches: `CAMARO_FULLSCREEN=1`, `CAMARO_HIDE_CURSOR=1`, `CAMARO_MOCK=1` (fake data).
+Environment switches: `CAMARO_FULLSCREEN=1`, `CAMARO_HIDE_CURSOR=1`, `CAMARO_MOCK=1` (fake data),
+`CAMARO_CAMERA=/dev/videoN` (pick a camera), `CAMARO_CAMERA_SIZE=640x480` (default 1280x720).
 
 Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed: assertion
 'plug_id != NULL' failed` (GTK accessibility bridge; silence with `NO_AT_BRIDGE=1`) and
@@ -100,6 +101,8 @@ Harmless console messages on Raspberry Pi OS: `Atk-CRITICAL ... atk_socket_embed
 
 Checks: `flutter analyze` and `flutter test`:
 - `smoke_test.dart` opens every page at 1024x600, runs a call and reverse; fails on any layout overflow.
+- `camera_test.dart` checks the MJPEG splitter and runs the camera on an ffmpeg test pattern,
+  including falling back when a way of reading the camera fails.
 - `ofono_phone_test.dart` runs calls against fake PipeWire and oFono telephony services (PipeWire's
   own API: incoming, answer, mute, tones, missed, dial out, call waiting, call in progress at
   start-up, service restart; oFono: modem power-up).
@@ -121,6 +124,19 @@ If that's refused, allow **Phone calls** for the Pi in the phone's Bluetooth set
 the phone is trusted (`bluetoothctl trust <phone address>`) so it reconnects fully on its own.
 `busctl tree` does **not** show the phone (PipeWire doesn't list it for introspection), so don't
 use it to check. If the service is missing entirely, check `pipewire --version` (needs 1.4+).
+
+### Backup camera on the Pi
+
+Any USB (UVC) webcam. The app reads it through **ffmpeg** (`sudo apt install ffmpeg` if
+`ffmpeg -version` says it's missing) as Motion-JPEG: it uses the camera's own MJPEG when it has
+it, otherwise ffmpeg encodes it. The camera runs only while the Camera page or the reverse view is
+on screen, and for 30 s after, so backing in and out is instant. The picture is mirrored like a
+real backup camera (Mirror switch on the Camera page).
+
+Camera found: `ls /dev/v4l/by-id/` lists `usb-...-video-index0`; the app uses the first one.
+Its sizes and formats: `v4l2-ctl -d /dev/video0 --list-formats-ext` (from `v4l-utils`). If the
+picture is slow, try `CAMARO_CAMERA_SIZE=640x480`. Problems show on the Camera page and in
+`~/.cache/camaro-hmi.log` lines starting with `Camera:`.
 
 ### Bluetooth on the Pi
 

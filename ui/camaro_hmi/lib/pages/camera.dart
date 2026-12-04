@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/camera.dart';
 import '../services/hmi.dart';
 import '../services/vehicle.dart';
 import '../theme.dart';
@@ -20,7 +21,7 @@ class CameraPage extends StatelessWidget {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
-              child: CameraFeed(guideLines: app.guideLines),
+              child: CameraFeed(guideLines: app.guideLines, mirror: app.cameraMirror),
             ),
           ),
           const SizedBox(height: 12),
@@ -36,6 +37,10 @@ class CameraPage extends StatelessWidget {
                     style: TextStyle(fontSize: 16, color: HmiColors.textDim),
                   ),
                 ),
+                const Text('Mirror', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 12),
+                Switch(value: app.cameraMirror, onChanged: (v) => app.update((s) => s.cameraMirror = v)),
+                const SizedBox(width: 24),
                 const Text('Guide lines', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 12),
                 Switch(value: app.guideLines, onChanged: (v) => app.update((s) => s.guideLines = v)),
@@ -60,7 +65,12 @@ class ReverseView extends StatelessWidget {
       color: Colors.black,
       child: Stack(
         children: [
-          Positioned.fill(child: CameraFeed(guideLines: app.guideLines)),
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: app,
+              builder: (context, _) => CameraFeed(guideLines: app.guideLines, mirror: app.cameraMirror),
+            ),
+          ),
           // Bench only: the mock has no gear lever, so give a way out of the simulated reverse view.
           if (hmi.vehicle is MockVehicleService)
             Positioned(
@@ -89,36 +99,82 @@ class ReverseView extends StatelessWidget {
   }
 }
 
-/// Placeholder for the UVC camera stream (GStreamer in the AGL build), with parking guide lines.
-class CameraFeed extends StatelessWidget {
-  const CameraFeed({super.key, required this.guideLines});
+/// The backup camera picture (USB camera, see FfmpegCamera) with parking guide lines.
+/// Keeps the camera running while it's on screen.
+class CameraFeed extends StatefulWidget {
+  const CameraFeed({super.key, required this.guideLines, this.mirror = true});
   final bool guideLines;
+  final bool mirror;
+
+  @override
+  State<CameraFeed> createState() => _CameraFeedState();
+}
+
+class _CameraFeedState extends State<CameraFeed> {
+  CameraService? _camera;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final camera = Hmi.of(context).camera;
+    if (camera != _camera) {
+      _camera?.unwatch();
+      _camera = camera..watch();
+    }
+  }
+
+  @override
+  void dispose() {
+    _camera?.unwatch();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF1B2230), Color(0xFF2A2B2E), Color(0xFF3A3833)],
-        ),
-      ),
-      child: Stack(
-        children: [
-          if (guideLines) const Positioned.fill(child: CustomPaint(painter: _GuideLinesPainter())),
-          const Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.videocam_off_rounded, size: 48, color: HmiColors.textDim),
-                SizedBox(height: 8),
-                Text('Camera not connected', style: TextStyle(fontSize: 20, color: HmiColors.textDim)),
-              ],
-            ),
+    final camera = _camera!;
+    return ListenableBuilder(
+      listenable: camera,
+      builder: (context, _) {
+        final frame = camera.frame;
+        return Container(
+          decoration: frame != null
+              ? const BoxDecoration(color: Colors.black)
+              : const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1B2230), Color(0xFF2A2B2E), Color(0xFF3A3833)],
+                  ),
+                ),
+          child: Stack(
+            children: [
+              if (frame != null)
+                Positioned.fill(
+                  child: Transform.flip(
+                    flipX: widget.mirror,
+                    child: RawImage(image: frame, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+                  ),
+                ),
+              if (widget.guideLines) const Positioned.fill(child: CustomPaint(painter: _GuideLinesPainter())),
+              if (frame == null)
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.videocam_off_rounded, size: 48, color: HmiColors.textDim),
+                      const SizedBox(height: 8),
+                      Text(
+                        camera.message ?? 'No picture',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 20, color: HmiColors.textDim),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
