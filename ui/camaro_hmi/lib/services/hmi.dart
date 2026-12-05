@@ -6,6 +6,7 @@ import 'knob.dart';
 import 'media.dart';
 import 'phone.dart';
 import 'vehicle.dart';
+import 'volume_memory.dart';
 
 /// Gives every widget access to app state and the services.
 class Hmi extends InheritedWidget {
@@ -17,6 +18,7 @@ class Hmi extends InheritedWidget {
     required this.vehicle,
     required this.camera,
     required this.knob,
+    required this.volumes,
     required super.child,
   });
 
@@ -26,6 +28,7 @@ class Hmi extends InheritedWidget {
   final VehicleService vehicle;
   final CameraService camera;
   final KnobService knob;
+  final VolumeMemory volumes;
 
   static Hmi of(BuildContext context) {
     final hmi = context.dependOnInheritedWidgetOfExactType<Hmi>();
@@ -40,5 +43,6 @@ class Hmi extends InheritedWidget {
       phone != old.phone ||
       vehicle != old.vehicle ||
       camera != old.camera ||
-      knob != old.knob;
+      knob != old.knob ||
+      volumes != old.volumes;
 }

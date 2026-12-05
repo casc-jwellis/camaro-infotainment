@@ -58,6 +58,14 @@ reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob
 | Press | Play/pause; answers an incoming call; hangs up during a call |
 | Hold | Hangs up / declines a call |
 
+The music volume and the call volume are remembered separately
+(`lib/services/volume_memory.dart`, saved in `~/.config/camaro-hmi/volume.json`, so they survive
+restarts of the Pi and the knob). Each is put back when its mode returns: the music volume when a
+call ends, at start-up and when the phone's music reconnects; the call volume when a call starts.
+Phones change volumes on their own around calls and reconnects, so for 10 s after each of those
+the remembered value is put back if it drifts; turning the knob or moving the slider ends that
+early, and from then on changes are remembered.
+
 The app keeps the knob's own screen showing what a press will do and the volume a turn changes
 (`mode media|ring|call`, `vol N`, `accent RRGGBB` over the same serial port; firmware 1.4): the
 speaker with a music volume arc in the accent color, the pulsing green Answer button while ringing,

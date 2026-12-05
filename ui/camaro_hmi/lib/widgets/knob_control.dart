@@ -62,6 +62,7 @@ class _KnobControlState extends State<KnobControl> {
     final media = hmi.media, phone = hmi.phone;
     switch (e.action) {
       case KnobAction.turn:
+        hmi.volumes.userAdjusted();
         if (phone.state != CallState.idle) {
           phone.stepCallVolume(e.steps);
         } else if (media.hasVolume) {

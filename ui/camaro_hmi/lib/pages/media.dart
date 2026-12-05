@@ -215,7 +215,12 @@ class NowPlayingCard extends StatelessWidget {
                   Expanded(
                     child: Slider(
                       value: media.volume.clamp(0.0, 1.0),
-                      onChanged: media.hasVolume ? media.setVolume : null,
+                      onChanged: media.hasVolume
+                          ? (v) {
+                              Hmi.of(context).volumes.userAdjusted();
+                              media.setVolume(v);
+                            }
+                          : null,
                     ),
                   ),
                   const Icon(Icons.volume_up_rounded, color: HmiColors.textDim),

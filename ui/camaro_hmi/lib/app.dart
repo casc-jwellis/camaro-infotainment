@@ -14,6 +14,8 @@ import 'services/media_factory.dart';
 import 'services/phone.dart';
 import 'services/phone_factory.dart';
 import 'services/vehicle.dart';
+import 'services/volume_memory.dart';
+import 'services/volume_store_factory.dart';
 import 'shell.dart';
 import 'theme.dart';
 
@@ -22,7 +24,7 @@ class GoHomeIntent extends Intent {
 }
 
 class CamaroHmi extends StatefulWidget {
-  const CamaroHmi({super.key, this.media, this.phone, this.camera, this.knob});
+  const CamaroHmi({super.key, this.media, this.phone, this.camera, this.knob, this.volumeStore});
 
   /// Override the media service (tests). Defaults to real Bluetooth on Linux.
   final MediaService? media;
@@ -36,6 +38,9 @@ class CamaroHmi extends StatefulWidget {
   /// Override the knob (tests). Defaults to the USB knob on Linux.
   final KnobService? knob;
 
+  /// Where the remembered music and call volumes are kept (tests). Defaults to a file on Linux.
+  final VolumeStore? volumeStore;
+
   @override
   State<CamaroHmi> createState() => _CamaroHmiState();
 }
@@ -48,9 +53,15 @@ class _CamaroHmiState extends State<CamaroHmi> {
   final VehicleService vehicle = MockVehicleService();
   late final CameraService camera = widget.camera ?? createCameraService();
   late final KnobService knob = widget.knob ?? createKnobService();
+  late final VolumeMemory volumes = VolumeMemory(
+    media: media,
+    phone: phone,
+    store: widget.volumeStore ?? createVolumeStore(),
+  );
 
   @override
   void dispose() {
+    volumes.dispose();
     app.dispose();
     media.dispose();
     phone.dispose();
@@ -69,6 +80,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
       vehicle: vehicle,
       camera: camera,
       knob: knob,
+      volumes: volumes,
       child: ListenableBuilder(
         listenable: app,
         builder: (context, _) => MaterialApp(
