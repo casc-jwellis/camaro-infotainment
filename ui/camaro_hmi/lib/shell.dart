@@ -10,6 +10,7 @@ import 'services/app_state.dart';
 import 'services/hmi.dart';
 import 'services/phone.dart';
 import 'widgets/call_screen.dart';
+import 'widgets/knob_control.dart';
 import 'widgets/nav_rail.dart';
 import 'widgets/status_bar.dart';
 
@@ -68,6 +69,8 @@ class Shell extends StatelessWidget {
               ],
             ),
           ),
+          // Control knob: volume bar pops up here, over everything.
+          const KnobControl(),
         ],
       ),
     );

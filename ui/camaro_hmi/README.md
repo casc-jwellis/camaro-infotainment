@@ -48,8 +48,15 @@ the real versions can be dropped in without touching the screens:
 
 ## Rotary knob
 
-The LILYGO T-Encoder-Pro acts as a USB keyboard (firmware in `knob/`): turn = Tab / Shift+Tab (moves focus),
-press = Enter, long press = Escape (back to Home). The UI already handles these keys.
+The LILYGO T-Encoder-Pro (firmware in `knob/`) reports over its USB serial port, which the app
+reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob*`, or set
+`CAMARO_KNOB`; reconnects when re-plugged):
+
+| Knob | Action |
+|---|---|
+| Turn | Volume (same as the Media volume slider), with a volume bar on screen |
+| Press | Play/pause; answers an incoming call |
+| Hold | Hangs up / declines a call |
 
 ## Run it
 

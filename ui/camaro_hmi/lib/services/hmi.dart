@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'app_state.dart';
 import 'camera.dart';
+import 'knob.dart';
 import 'media.dart';
 import 'phone.dart';
 import 'vehicle.dart';
@@ -15,6 +16,7 @@ class Hmi extends InheritedWidget {
     required this.phone,
     required this.vehicle,
     required this.camera,
+    required this.knob,
     required super.child,
   });
 
@@ -23,6 +25,7 @@ class Hmi extends InheritedWidget {
   final PhoneService phone;
   final VehicleService vehicle;
   final CameraService camera;
+  final KnobService knob;
 
   static Hmi of(BuildContext context) {
     final hmi = context.dependOnInheritedWidgetOfExactType<Hmi>();
@@ -32,5 +35,10 @@ class Hmi extends InheritedWidget {
 
   @override
   bool updateShouldNotify(Hmi old) =>
-      app != old.app || media != old.media || phone != old.phone || vehicle != old.vehicle || camera != old.camera;
+      app != old.app ||
+      media != old.media ||
+      phone != old.phone ||
+      vehicle != old.vehicle ||
+      camera != old.camera ||
+      knob != old.knob;
 }

@@ -7,6 +7,8 @@ import 'services/app_state.dart';
 import 'services/camera.dart';
 import 'services/camera_factory.dart';
 import 'services/hmi.dart';
+import 'services/knob.dart';
+import 'services/knob_factory.dart';
 import 'services/media.dart';
 import 'services/media_factory.dart';
 import 'services/phone.dart';
@@ -20,7 +22,7 @@ class GoHomeIntent extends Intent {
 }
 
 class CamaroHmi extends StatefulWidget {
-  const CamaroHmi({super.key, this.media, this.phone, this.camera});
+  const CamaroHmi({super.key, this.media, this.phone, this.camera, this.knob});
 
   /// Override the media service (tests). Defaults to real Bluetooth on Linux.
   final MediaService? media;
@@ -30,6 +32,9 @@ class CamaroHmi extends StatefulWidget {
 
   /// Override the camera (tests). Defaults to the USB camera on Linux.
   final CameraService? camera;
+
+  /// Override the knob (tests). Defaults to the USB knob on Linux.
+  final KnobService? knob;
 
   @override
   State<CamaroHmi> createState() => _CamaroHmiState();
@@ -42,6 +47,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
   late final PhoneService phone = widget.phone ?? createPhoneService();
   final VehicleService vehicle = MockVehicleService();
   late final CameraService camera = widget.camera ?? createCameraService();
+  late final KnobService knob = widget.knob ?? createKnobService();
 
   @override
   void dispose() {
@@ -50,6 +56,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
     phone.dispose();
     vehicle.dispose();
     camera.dispose();
+    knob.dispose();
     super.dispose();
   }
 
@@ -61,6 +68,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
       phone: phone,
       vehicle: vehicle,
       camera: camera,
+      knob: knob,
       child: ListenableBuilder(
         listenable: app,
         builder: (context, _) => MaterialApp(

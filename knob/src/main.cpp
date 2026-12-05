@@ -1,7 +1,7 @@
-// Camaro knob firmware, step 1: the knob is a USB keyboard for the Camaro HMI.
-//   turn right = Tab, turn left = Shift+Tab (move focus), press = Enter, hold = Escape (Home).
-// It's also a USB serial port (/dev/ttyACM0 on the Pi) that logs events and answers "ping";
-// step 2 uses it to send now-playing / caller info to the round screen.
+// Camaro knob firmware. The knob reports over its USB serial port (/dev/ttyACM0 on the Pi):
+//   "turn +1" / "turn -1" per click, "press", "hold" (0.7 s). The Camaro HMI reads these:
+//   turn = volume, press = play/pause or answer, hold = hang up.
+// Optional keyboard mode (KEYBOARD below): turn = Tab / Shift+Tab, press = Enter, hold = Escape.
 #include <Arduino.h>
 #include <USB.h>
 #include <USBHIDKeyboard.h>
@@ -9,7 +9,8 @@
 #include "pins.h"
 
 // ---- Settings ----
-static const char *VERSION = "camaro-knob 1.0";
+static const char *VERSION = "camaro-knob 1.1";
+static const bool KEYBOARD = false;           // also send keys (focus navigation) as a USB keyboard
 static const bool REVERSE = false;            // turn direction backwards? flip this
 static const bool HALF_STEP = true;           // this knob rests at both 00 and 11: a click is half a cycle
 static const uint32_t HOLD_MS = 700;          // hold this long for Escape (Home)
@@ -48,6 +49,7 @@ static void tick(uint32_t hz = 4000, uint32_t ms = 4) {
 
 // ---- Key presses ----
 static void sendTab(bool back) {
+  if (!KEYBOARD) return;
   if (back) Keyboard.press(KEY_LEFT_SHIFT);
   Keyboard.press(KEY_TAB);
   delay(4);
@@ -55,6 +57,7 @@ static void sendTab(bool back) {
 }
 
 static void sendKey(uint8_t key) {
+  if (!KEYBOARD) return;
   Keyboard.press(key);
   delay(4);
   Keyboard.releaseAll();
@@ -85,7 +88,7 @@ void setup() {
   ledcAttachPin(BUZZER_DATA, 0);
   ledcWriteTone(0, 0);
 
-  Keyboard.begin();
+  if (KEYBOARD) Keyboard.begin();
   Serial.begin(115200);
   USB.begin();
 }

@@ -5,21 +5,18 @@ powers it and carries everything.
 
 ## What it does (step 1)
 
-The knob is a **USB keyboard** for the Camaro HMI:
+The knob reports over its **USB serial port** (`/dev/ttyACM0`, or
+`/dev/serial/by-id/usb-Camaro_HMI_Camaro_Knob_*`): `turn +1` / `turn -1` per click, `press`, and
+`hold` (0.7 s). It answers `ping` with its version. The Camaro HMI reads these and uses the knob
+for **volume** (press = play/pause or answer a call, hold = hang up); see `ui/camaro_hmi/README.md`.
 
-| Knob | Key | In the app |
-|---|---|---|
-| Turn right | Tab | Next button |
-| Turn left | Shift+Tab | Previous button |
-| Press | Enter | Press the highlighted button |
-| Hold (0.7 s) | Escape | Back to Home |
+Step 2 uses the same link to show now-playing, the clock and callers on the round screen; until
+then the screen stays off.
 
-It's also a **USB serial port** (`/dev/ttyACM0`) that logs each turn / press and answers `ping`.
-Step 2 uses it to show now-playing, the clock and callers on the round screen; until then the
-screen stays off.
-
-Settings at the top of `src/main.cpp`: `REVERSE` (turn direction), `HALF_STEP` (if one click
-moves two places, or two clicks one), `HOLD_MS`, `CLICK_SOUND` (buzzer tick).
+Settings at the top of `src/main.cpp`: `REVERSE` (turn direction), `HALF_STEP` (on for this
+knob: it rests twice per quadrature cycle), `HOLD_MS`, `CLICK_SOUND` (buzzer tick), and
+`KEYBOARD` (off; on = also act as a USB keyboard: turn = Tab / Shift+Tab, press = Enter,
+hold = Escape, for moving around the app).
 
 Pins are in `src/pins.h` (from LILYGO's `pin_config.h`). The board's vibration motor pin isn't
 published, so it isn't used.
@@ -32,7 +29,8 @@ Once, install PlatformIO:
 python3 -m venv ~/.pio-venv && ~/.pio-venv/bin/pip install platformio
 ```
 
-Then, with the knob plugged into the Pi:
+Then, with the knob plugged into the Pi (if the upload says the port is busy, exit the HMI first:
+Settings → Exit to desktop):
 
 ```bash
 cd ~/camaro-infotainment/knob && ~/.pio-venv/bin/pio run -t upload
@@ -51,11 +49,11 @@ it's unplugged/replugged or the power cycles).
 ## Check it
 
 ```bash
-grep -A1 -i 'camaro' /proc/bus/input/devices
+ls /dev/serial/by-id/
 ```
 
-shows `Camaro HMI Camaro Knob` as an input (keyboard) device. (Plain `lsusb` names devices from
-its own ID list, so it still says "Espressif".) To watch the knob's log, turn off the terminal's
+shows `usb-Camaro_HMI_Camaro_Knob_...`. (Plain `lsusb` names devices from its own ID list, so it
+still says "Espressif".) To watch the knob's log, turn off the terminal's
 echo first, or it bounces the knob's output back to it:
 
 ```bash
