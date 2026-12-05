@@ -11,7 +11,7 @@
 // ---- Settings ----
 static const char *VERSION = "camaro-knob 1.0";
 static const bool REVERSE = false;            // turn direction backwards? flip this
-static const bool HALF_STEP = false;          // one click moves two places? leave; half as many? set true
+static const bool HALF_STEP = true;           // this knob rests at both 00 and 11: a click is half a cycle
 static const uint32_t HOLD_MS = 700;          // hold this long for Escape (Home)
 static const uint32_t DEBOUNCE_MS = 25;
 static const bool CLICK_SOUND = false;        // tick on the buzzer for each press / turn
@@ -85,8 +85,6 @@ void setup() {
   ledcAttachPin(BUZZER_DATA, 0);
   ledcWriteTone(0, 0);
 
-  USB.productName("Camaro Knob");
-  USB.manufacturerName("Camaro HMI");
   Keyboard.begin();
   Serial.begin(115200);
   USB.begin();
