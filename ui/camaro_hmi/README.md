@@ -55,7 +55,7 @@ reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob
 | Knob | Action |
 |---|---|
 | Swipe up / down (knob screen) | Changes what a turn adjusts: volume → EQ preset → balance → screen brightness → knob brightness (and back). Goes back to volume after 10 s without use. Not during calls; swipe down while ringing declines |
-| Swipe left / right (knob screen) | Next / previous track |
+| Swipe right / left (knob screen) | Next / previous track |
 | Tap (knob screen) | Mutes / unmutes the music (the speakers; a call or turning the volume unmutes); during a call, mutes / unmutes the microphone |
 | Turn | Volume of what's playing, with a volume bar on screen: during a call the call volume (16 steps: PipeWire `AudioGateway1.SpeakerVolume` / oFono `CallVolume`; where PipeWire has neither, e.g. Raspberry Pi OS, the volume of the call audio node itself via `pw-dump` + `wpctl`), otherwise the music (same as the Media slider) |
 | Press | Play/pause; answers an incoming call; hangs up during a call |

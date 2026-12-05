@@ -17,7 +17,7 @@ enum KnobFunction { volume, eq, balance, screenBrightness, knobBrightness }
 ///    balance / screen or knob brightness after swiping up;
 ///  * press = play/pause, answer an incoming call, or hang up during a call; hold = hang up;
 ///  * on its touch screen: swipe up / down = what a turn adjusts (swipe down while ringing =
-///    decline), swipe left / right = next / previous track, tap = mute the music (the microphone
+///    decline), swipe right / left = next / previous track, tap = mute the music (the microphone
 ///    during a call).
 /// Shows what changed on screen, and keeps the knob's own screen showing what a press will do
 /// and what a turn adjusts.
@@ -165,8 +165,8 @@ class _KnobControlState extends State<KnobControl> {
         _flash();
       case KnobAction.swipeLeft || KnobAction.swipeRight:
         if (inCall) return;
-        // Like swiping to the next card: left = next track, right = previous.
-        e.action == KnobAction.swipeLeft ? media.next() : media.previous();
+        // Right = next track, left = previous (like the track buttons: |◀ ▶|).
+        e.action == KnobAction.swipeRight ? media.next() : media.previous();
       case KnobAction.tap:
         if (phone.state == CallState.incoming) return;
         if (inCall) {

@@ -147,7 +147,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('touch: tap mutes, swipe left / right changes track, swipe down declines a call', (tester) async {
+  testWidgets('touch: tap mutes, swipe right / left changes track, swipe down declines a call', (tester) async {
     tester.view.physicalSize = const Size(1024, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -173,9 +173,9 @@ void main() {
     expect(knob.muted, isFalse, reason: 'turning the volume unmutes');
 
     final track = media.current!.title;
-    await send(const KnobEvent(KnobAction.swipeLeft));
-    expect(media.current!.title, isNot(track), reason: 'next track');
     await send(const KnobEvent(KnobAction.swipeRight));
+    expect(media.current!.title, isNot(track), reason: 'next track');
+    await send(const KnobEvent(KnobAction.swipeLeft));
     expect(media.current!.title, track, reason: 'previous track');
 
     phone.simulateIncoming();
