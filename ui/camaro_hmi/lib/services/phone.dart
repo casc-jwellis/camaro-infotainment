@@ -22,6 +22,34 @@ class RecentCall {
   final CallDirection direction;
 }
 
+/// One row per person: their latest call and how many calls they have in the list.
+typedef RecentCaller = ({RecentCall last, int count});
+
+/// Collapses call history (newest first) into recent callers, newest first. Calls are matched
+/// by the phone number's last 10 digits, so "+1 555..." and "555..." are the same person;
+/// calls with no number are matched by name.
+List<RecentCaller> recentCallers(List<RecentCall> calls) {
+  final order = <String>[];
+  final last = <String, RecentCall>{};
+  final count = <String, int>{};
+  for (final c in calls) {
+    final digits = c.contact.number.replaceAll(RegExp(r'\D'), '');
+    final key = digits.isEmpty
+        ? 'name:${c.contact.name}'
+        : digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+    if (!last.containsKey(key)) {
+      order.add(key);
+      last[key] = c;
+    } else if (c.when.isAfter(last[key]!.when)) {
+      last[key] = c;
+    }
+    count[key] = (count[key] ?? 0) + 1;
+  }
+  final rows = [for (final k in order) (last: last[k]!, count: count[k]!)];
+  rows.sort((a, b) => b.last.when.compareTo(a.last.when));
+  return rows;
+}
+
 /// Hands-free calling over Bluetooth HFP: PipeWire telephony on Raspberry Pi OS, oFono on AGL
 /// (both over D-Bus). Contacts and call history from the phone over PBAP.
 abstract class PhoneService extends ChangeNotifier {

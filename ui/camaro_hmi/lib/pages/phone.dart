@@ -195,16 +195,17 @@ class _PhonePageState extends State<PhonePage> {
   static String _numberLine(Contact c) => c.label == null ? c.number : '${c.label} · ${c.number}';
 
   Widget _recents(PhoneService phone) {
-    final recents = phone.recents;
-    if (recents.isEmpty) return ListView(children: [_empty('No calls yet.')]);
+    final callers = recentCallers(phone.recents);
+    if (callers.isEmpty) return ListView(children: [_empty('No calls yet.')]);
     return ListView.builder(
       key: const PageStorageKey('recents'),
-      itemCount: recents.length,
+      itemCount: callers.length,
       itemBuilder: (context, i) {
-        final r = recents[i];
+        final (:last, :count) = callers[i];
+        final r = last;
         final missed = r.direction == CallDirection.missed;
         return _ContactRow(
-          title: r.contact.name,
+          title: count > 1 ? '${r.contact.name} ($count)' : r.contact.name,
           subtitle: r.contact.label == null ? _ago(r.when) : '${r.contact.label} · ${_ago(r.when)}',
           icon: switch (r.direction) {
             CallDirection.incoming => Icons.call_received_rounded,
