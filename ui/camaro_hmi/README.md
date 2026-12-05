@@ -10,9 +10,9 @@ Screenshots: [`docs/ui/`](../../docs/ui/).
 
 | Page | What's there |
 |---|---|
-| Home | Big clock, now playing, engine summary (speed, rpm, gear, coolant, oil, battery), quick-dial, phone, camera |
+| Home | Big clock, now playing, engine summary (speed, rpm, gear, coolant, oil, battery), call back the last call, phone, camera |
 | Media | Phone (Bluetooth) / Library / Video sources, now playing, up-next list, volume. Video pauses above 3 mph |
-| Phone | Recents/Favorites, keypad, call screen (answer/decline, mute, minimise to a status-bar pill) |
+| Phone | Recents/Favorites/Contacts, contact search (A–Z keyboard: word starts, accents ignored; digits search numbers), keypad, call screen (answer/decline, mute, minimise to a status-bar pill) |
 | Vehicle | 7 gauges + gear for the L99/6L80, trouble codes |
 | Camera | Live USB backup camera (mirrored) with guide lines; goes full screen automatically in reverse |
 | Settings | Accent color from 1967 paint colors, brightness, balance/fade/bass/treble, 24 h clock, Bluetooth, bench simulation (reverse, incoming call) |

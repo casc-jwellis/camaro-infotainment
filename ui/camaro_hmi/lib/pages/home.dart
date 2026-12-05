@@ -118,9 +118,12 @@ class HomePage extends StatelessWidget {
                       child: ListenableBuilder(
                         listenable: hmi.phone,
                         builder: (context, _) {
-                          // Quick-dial the first favorite if there is one, else open the music.
-                          final favs = hmi.phone.favorites;
-                          return favs.isEmpty
+                          // Call back the most recent call (any direction, missed included), else the
+                          // first favorite; without a phone, open the music.
+                          final phone = hmi.phone;
+                          final last = phone.recents.where((r) => r.contact.number.isNotEmpty).firstOrNull?.contact;
+                          final who = phone.connected ? (last ?? phone.favorites.firstOrNull) : null;
+                          return who == null
                               ? BigButton(
                                   icon: Icons.music_note_rounded,
                                   label: 'Media',
@@ -128,8 +131,8 @@ class HomePage extends StatelessWidget {
                                 )
                               : BigButton(
                                   icon: Icons.phone_rounded,
-                                  label: 'Call ${favs.first.name}',
-                                  onTap: () => hmi.phone.dial(favs.first),
+                                  label: 'Call ${who.name}',
+                                  onTap: () => phone.dial(who),
                                 );
                         },
                       ),

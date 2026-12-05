@@ -30,6 +30,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.text('Mom'), findsWidgets);
+    // Search contacts with the letter keyboard.
+    await tester.tap(find.text('Contacts'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Search contacts'), findsOneWidget);
+    for (final l in ['P', 'A']) {
+      await tester.tap(find.text(l));
+      await tester.pump();
+    }
+    expect(find.text('Paint Shop'), findsOneWidget);
+    expect(find.text('Garage'), findsNothing);
+    await tester.tap(find.text('Z'));
+    await tester.pump();
+    expect(find.textContaining('No contacts match'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pump();
+    expect(find.text('Garage'), findsOneWidget);
 
     // Media sources
     await tester.tap(find.text('Media').first);
@@ -39,10 +55,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
 
-    // Outgoing call from the Home quick-dial, then hang up from the call screen.
+    // Outgoing call from the Home call-back button, then hang up from the call screen.
     await tester.tap(find.text('Home').first);
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('Call Home'));
+    await tester.tap(find.text('Call Garage')); // the most recent call
     await tester.pump(const Duration(seconds: 4));
     expect(find.byTooltip('Hang up'), findsOneWidget);
     await tester.tap(find.byTooltip('Mute'));
@@ -53,7 +69,7 @@ void main() {
     expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
     await tester.tap(find.byTooltip('Minimise'));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.textContaining('Home  0:0'));
+    await tester.tap(find.textContaining('Garage  0:0'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Hang up'));
     await tester.pump(const Duration(milliseconds: 500));

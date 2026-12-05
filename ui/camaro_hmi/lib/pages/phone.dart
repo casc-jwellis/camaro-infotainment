@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/contact_search.dart';
 import '../services/hmi.dart';
 import '../services/phone.dart';
 import '../theme.dart';
@@ -17,6 +18,7 @@ enum _List { recents, favorites, contacts }
 class _PhonePageState extends State<PhonePage> {
   _List _list = _List.recents;
   String _number = '';
+  String _query = '';
 
   static const _keys = [
     ('1', ''),
@@ -97,78 +99,82 @@ class _PhonePageState extends State<PhonePage> {
               flex: 11,
               child: Panel(
                 padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: 56,
-                      child: Row(
+                // Contacts tab: a letter keyboard to search (the dial pad stays during a call for tones).
+                child: _list == _List.contacts && !inCall
+                    ? _searchPad()
+                    : Column(
                         children: [
-                          const SizedBox(width: 56),
-                          Expanded(
-                            child: Text(
-                              _number.isEmpty ? (inCall ? 'Keypad' : 'Enter number') : _number,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.w600,
-                                color: _number.isEmpty ? HmiColors.textDim : HmiColors.text,
-                              ),
+                          SizedBox(
+                            height: 56,
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 56),
+                                Expanded(
+                                  child: Text(
+                                    _number.isEmpty ? (inCall ? 'Keypad' : 'Enter number') : _number,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w600,
+                                      color: _number.isEmpty ? HmiColors.textDim : HmiColors.text,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 56,
+                                  child: _number.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          iconSize: 30,
+                                          icon: const Icon(Icons.backspace_outlined),
+                                          onPressed: () =>
+                                              setState(() => _number = _number.substring(0, _number.length - 1)),
+                                        ),
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(height: 8),
+                          Expanded(
+                            child: GridView.count(
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 8,
+                              crossAxisSpacing: 8,
+                              childAspectRatio: 2.4,
+                              physics: const NeverScrollableScrollPhysics(),
+                              children: [
+                                for (final (digit, letters) in _keys)
+                                  _Key(
+                                    digit: digit,
+                                    letters: letters,
+                                    onTap: () {
+                                      setState(() => _number += digit);
+                                      if (inCall) phone.sendDtmf(digit);
+                                    },
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
                           SizedBox(
-                            width: 56,
-                            child: _number.isEmpty
-                                ? null
-                                : IconButton(
-                                    iconSize: 30,
-                                    icon: const Icon(Icons.backspace_outlined),
-                                    onPressed: () => setState(() => _number = _number.substring(0, _number.length - 1)),
+                            width: double.infinity,
+                            height: 64,
+                            child: inCall
+                                ? FilledButton.icon(
+                                    style: FilledButton.styleFrom(backgroundColor: HmiColors.danger),
+                                    onPressed: phone.hangUp,
+                                    icon: const Icon(Icons.call_end_rounded, size: 30, color: Colors.white),
+                                    label: const Text('Hang up', style: TextStyle(fontSize: 20, color: Colors.white)),
+                                  )
+                                : FilledButton.icon(
+                                    style: FilledButton.styleFrom(backgroundColor: HmiColors.ok),
+                                    onPressed: _number.isEmpty ? null : () => phone.dial(Contact(_number, _number)),
+                                    icon: const Icon(Icons.call_rounded, size: 30, color: Colors.white),
+                                    label: const Text('Call', style: TextStyle(fontSize: 20, color: Colors.white)),
                                   ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: GridView.count(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 2.4,
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: [
-                          for (final (digit, letters) in _keys)
-                            _Key(
-                              digit: digit,
-                              letters: letters,
-                              onTap: () {
-                                setState(() => _number += digit);
-                                if (inCall) phone.sendDtmf(digit);
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 64,
-                      child: inCall
-                          ? FilledButton.icon(
-                              style: FilledButton.styleFrom(backgroundColor: HmiColors.danger),
-                              onPressed: phone.hangUp,
-                              icon: const Icon(Icons.call_end_rounded, size: 30, color: Colors.white),
-                              label: const Text('Hang up', style: TextStyle(fontSize: 20, color: Colors.white)),
-                            )
-                          : FilledButton.icon(
-                              style: FilledButton.styleFrom(backgroundColor: HmiColors.ok),
-                              onPressed: _number.isEmpty ? null : () => phone.dial(Contact(_number, _number)),
-                              icon: const Icon(Icons.call_rounded, size: 30, color: Colors.white),
-                              label: const Text('Call', style: TextStyle(fontSize: 20, color: Colors.white)),
-                            ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],
@@ -233,11 +239,14 @@ class _PhonePageState extends State<PhonePage> {
   }
 
   Widget _contacts(PhoneService phone) {
-    final contacts = phone.contacts;
-    if (contacts.isEmpty) return ListView(children: [_empty(phone.contactsStatus ?? 'No contacts on the phone.')]);
+    if (phone.contacts.isEmpty) {
+      return ListView(children: [_empty(phone.contactsStatus ?? 'No contacts on the phone.')]);
+    }
+    final contacts = searchContacts(phone.contacts, _query);
+    if (contacts.isEmpty) return ListView(children: [_empty('No contacts match "$_query".')]);
     return Scrollbar(
       child: ListView.builder(
-        key: const PageStorageKey('contacts'),
+        key: PageStorageKey('contacts:$_query'),
         itemCount: contacts.length,
         itemExtent: 68,
         itemBuilder: (context, i) {
@@ -252,6 +261,94 @@ class _PhonePageState extends State<PhonePage> {
           );
         },
       ),
+    );
+  }
+
+  static const _letterRows = ['ABCDEF', 'GHIJKL', 'MNOPQR', 'STUVWX'];
+
+  Widget _searchPad() {
+    void type(String s) => setState(() => _query += s);
+    Widget row(List<Widget> keys) => Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, k) in keys.indexed) ...[if (i > 0) const SizedBox(width: 8), k],
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              const SizedBox(width: 8),
+              const Icon(Icons.search_rounded, size: 30, color: HmiColors.textDim),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _query.isEmpty ? 'Search contacts' : _query,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w600,
+                    color: _query.isEmpty ? HmiColors.textDim : HmiColors.text,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 56,
+                child: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        iconSize: 30,
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => setState(() => _query = ''),
+                      ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: Column(
+            children: [
+              for (final letters in _letterRows) ...[
+                row([
+                  for (final l in letters.split(''))
+                    Expanded(
+                      child: _TextKey(label: l, onTap: () => type(l.toLowerCase())),
+                    ),
+                ]),
+                const SizedBox(height: 8),
+              ],
+              row([
+                Expanded(
+                  child: _TextKey(label: 'Y', onTap: () => type('y')),
+                ),
+                Expanded(
+                  child: _TextKey(label: 'Z', onTap: () => type('z')),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: _TextKey(label: 'Space', onTap: _query.isEmpty ? null : () => type(' ')),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: _TextKey(
+                    icon: Icons.backspace_outlined,
+                    tooltip: 'Delete',
+                    onTap: _query.isEmpty
+                        ? null
+                        : () => setState(() => _query = _query.substring(0, _query.length - 1)),
+                  ),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -368,4 +465,37 @@ class _Key extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _TextKey extends StatelessWidget {
+  const _TextKey({this.label, this.icon, this.tooltip, required this.onTap});
+  final String? label;
+  final IconData? icon;
+  final String? tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = Material(
+      color: HmiColors.surfaceHi,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Center(
+          child: icon != null
+              ? Icon(icon, size: 28, color: onTap == null ? HmiColors.textDim : HmiColors.text)
+              : Text(
+                  label!,
+                  style: TextStyle(
+                    fontSize: label!.length == 1 ? 26 : 18,
+                    fontWeight: FontWeight.w600,
+                    color: onTap == null ? HmiColors.textDim : HmiColors.text,
+                  ),
+                ),
+        ),
+      ),
+    );
+    return tooltip == null ? key : Tooltip(message: tooltip!, child: key);
+  }
 }
