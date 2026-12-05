@@ -56,7 +56,7 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
 | Front doors | Electric-Life **GM86-0067-K** (JEGS 366-GM86-0067-K), 1967 Camaro/Firebird | 2 regulators with motors | Switches, relays and harness **not included** (not needed: the controller drives the motors). One retailer lists it as discontinued; check stock |
 | Rear quarters | Electric-Life **GM104-6769-K** (JEGS 366-GM104-6769-K), 1967–69 Camaro/Firebird coupe/convertible | 2 scissor regulators with motors | Switches/harness not included. Needs ≥1 in. glass-to-door gap, 1 7/8 in. door thickness, ≥5 in. below glass when down |
 
-To do when the kits arrive: measure each motor's running and **stall current** at 12–14 V
+Both kits are **on hand**. To do next: measure each motor's running and **stall current** at 12–14 V
 (bench supply + clamp meter) and the full up/down travel time. These set the H-bridge
 rating, fuse sizes and the stall/anti-pinch thresholds.
 
@@ -142,7 +142,10 @@ Tap-to-unlock card, like a hotel key or Tesla key card. No battery, wallet-sized
 
 ## Bench development kit
 
-Stage 1 – controller, body bus, one window:
+Stage 1 – controller, body bus, one window. **Ordered:** 2 ESP32-S3 boards (Lonely Binary,
+genuine ESP32-S3-WROOM-1U N16R8 module, external antenna included), SN65HVD230 CAN transceivers,
+optocoupler input board, rocker switches. **Still to buy:** H-bridge, bench supply, DC clamp meter,
+fuses/wire.
 
 | Item | Why |
 |---|---|
