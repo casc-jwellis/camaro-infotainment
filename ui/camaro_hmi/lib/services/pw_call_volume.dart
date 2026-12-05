@@ -7,7 +7,9 @@ import 'package:flutter/foundation.dart';
 typedef RunCommand = Future<ProcessResult> Function(String exe, List<String> args);
 
 /// Call volume as the loudness of the call audio itself: the PipeWire node that carries the
-/// caller's voice from the phone (Bluetooth hands-free source), set with wpctl. Used when the
+/// caller's voice from the phone (`bluez_input.<phone>.N`, hands-free profile), set with wpctl.
+/// Raspberry Pi OS shows it as a playback stream (Stream/Output/Audio, profile
+/// "headset-audio-gateway"); other setups as a source (Audio/Source, "headset-head-unit"). Used when the
 /// telephony service has no speaker volume of its own.
 class PwCallVolume {
   PwCallVolume({RunCommand? run}) : _run = run ?? Process.run;
@@ -68,9 +70,9 @@ class PwCallVolume {
         final cls = props['media.class'];
         final name = '${props['node.name'] ?? ''}';
         final profile = '${props['api.bluez5.profile'] ?? ''}';
-        final isBt = props['device.api'] == 'bluez5' || name.startsWith('bluez_input.');
-        // The phone's voice: a Bluetooth source that isn't the music (A2DP) stream.
-        if (cls != 'Audio/Source' || !isBt || profile.startsWith('a2dp')) continue;
+        // The phone's voice coming in: a Bluetooth input that isn't the music (A2DP) stream.
+        if (!name.startsWith('bluez_input.') || profile.startsWith('a2dp')) continue;
+        if (cls != 'Audio/Source' && cls != 'Stream/Output/Audio') continue;
         if (phoneAddress != null && props['api.bluez5.address'] != null) {
           if ('${props['api.bluez5.address']}'.toUpperCase() != phoneAddress.toUpperCase()) continue;
         }
