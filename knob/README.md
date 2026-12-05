@@ -11,14 +11,19 @@ The knob reports over its **USB serial port** (`/dev/ttyACM0`, or
 for **volume** (press = play/pause, answer a call, or hang up; hold = hang up); see
 `ui/camaro_hmi/README.md`.
 
-The round screen shows what a press will do. The app sends `mode media`, `mode ring` or
-`mode call` whenever the phone changes state (and again when the knob reconnects):
+The round screen shows what a press will do, with the app's own icons, and the volume a turn
+changes as an arc around the edge. The app sends `mode media|ring|call` when the phone changes
+state, `vol 0`..`vol 100` (or `vol -`: no volume control) when the volume changes, and
+`accent RRGGBB` (its paint color); all three again when the knob reconnects:
 
 | Mode | Screen | Press |
 |---|---|---|
-| `media` (normal, and at power-up) | White speaker, "VOLUME" | Play/pause |
-| `ring` (phone ringing) | Green circle with a white phone, pulsing | Answer |
-| `call` (dialing or in a call) | Red circle with a white hang-up phone | Hang up |
+| `media` (normal, and at power-up) | Speaker (volume up / down / off, as in the app's volume bar), music volume arc in the accent color | Play/pause |
+| `ring` (phone ringing) | The app's green Answer button, pulsing | Answer |
+| `call` (dialing or in a call) | The app's red Hang up button, call volume arc in green | Hang up |
+
+The icons are Flutter's Material icons, rendered into `src/icons.h` by `tools/make_icons.py`
+(needs Pillow; pass the path to Flutter's `MaterialIcons-Regular.otf`) to change or add one.
 
 AMOLED screens burn in, so the speaker screen dims to a low glow after 10 s without the knob
 being touched (the call screen dims part way), and the picture moves a few pixels every minute.

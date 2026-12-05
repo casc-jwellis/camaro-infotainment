@@ -42,8 +42,14 @@ enum KnobMode {
 abstract class KnobService {
   Stream<KnobEvent> get events;
 
-  /// Tells the knob what to show (sent again whenever it reconnects).
+  /// Tells the knob what to show (all three are sent again whenever it reconnects).
   void setMode(KnobMode mode);
+
+  /// The volume the knob controls right now (0..1), shown as an arc; null = none.
+  void setVolume(double? volume);
+
+  /// The app's accent color (0xRRGGBB), for the knob's volume arc.
+  void setAccent(int rgb);
   void dispose();
 }
 
@@ -53,6 +59,10 @@ class NoKnob implements KnobService {
   Stream<KnobEvent> get events => const Stream.empty();
   @override
   void setMode(KnobMode mode) {}
+  @override
+  void setVolume(double? volume) {}
+  @override
+  void setAccent(int rgb) {}
   @override
   void dispose() {}
 }
@@ -66,6 +76,14 @@ class FakeKnob implements KnobService {
   KnobMode? mode;
   @override
   void setMode(KnobMode mode) => this.mode = mode;
+
+  double? volume;
+  @override
+  void setVolume(double? volume) => this.volume = volume;
+
+  int? accent;
+  @override
+  void setAccent(int rgb) => accent = rgb;
   @override
   Stream<KnobEvent> get events => _events.stream;
   @override

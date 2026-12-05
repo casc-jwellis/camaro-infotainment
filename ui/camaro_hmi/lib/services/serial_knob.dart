@@ -18,9 +18,10 @@ class SerialKnob implements KnobService {
   final Duration retryEvery;
   final _events = StreamController<KnobEvent>.broadcast();
   Process? _cat;
-  String? _port;
+  Process? _writer;
   KnobMode _mode = KnobMode.media;
-  Future<void> _writes = Future.value();
+  String _volume = 'vol -';
+  String? _accent;
 
   /// The knob's firmware version ("camaro-knob 1.1"), once it has answered.
   String? firmware;
@@ -70,14 +71,23 @@ class SerialKnob implements KnobService {
         if (e != null) _events.add(e);
       });
       cat.stderr.drain<void>();
-      _port = port;
+      // Lines to the knob go through one long-running writer, so a fast turn's volume updates
+      // reach it straight away. (Through the shell: dart:io's file writes try to seek or
+      // truncate, which a tty refuses.)
+      final writer = await Process.start('sh', ['-c', 'exec cat > "\$1"', 'sh', port]);
+      writer.stdout.drain<void>();
+      writer.stderr.transform(utf8.decoder).listen((e) => debugPrint('Knob: writing: ${e.trim()}'));
+      _writer = writer;
       // Ask which firmware it runs (logged, for checking an update took), and set its screen.
       _send('ping');
+      if (_accent != null) _send(_accent!);
+      _send(_volume);
       _send('mode ${_mode.name}');
       await cat.exitCode; // unplugged
+      writer.kill();
       if (_cat == cat) {
         _cat = null;
-        _port = null;
+        _writer = null;
         debugPrint('Knob: disconnected');
       }
     } catch (e) {
@@ -93,19 +103,29 @@ class SerialKnob implements KnobService {
     _send('mode ${mode.name}');
   }
 
-  /// Sends a line to the knob, one at a time, in order.
+  @override
+  void setVolume(double? volume) {
+    final line = volume == null ? 'vol -' : 'vol ${(volume.clamp(0.0, 1.0) * 100).round()}';
+    if (line == _volume) return;
+    _volume = line;
+    _send(line);
+  }
+
+  @override
+  void setAccent(int rgb) {
+    final line = 'accent ${(rgb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    if (line == _accent) return;
+    _accent = line;
+    _send(line);
+  }
+
+  /// Sends a line to the knob (if it's connected; everything is sent again on connect).
   void _send(String line) {
-    final port = _port;
-    if (port == null) return; // sent on connect
-    _writes = _writes.then((_) async {
-      try {
-        // Through the shell: dart:io's file writes try to seek or truncate, which a tty refuses.
-        final r = await Process.run('sh', ['-c', 'printf "%s\\n" "\$2" > "\$1"', 'sh', port, line]);
-        if (r.exitCode != 0) throw ProcessException('sh', [port], '${r.stderr}', r.exitCode);
-      } catch (e) {
-        debugPrint('Knob: sending "$line" failed: $e');
-      }
-    });
+    try {
+      _writer?.stdin.writeln(line);
+    } catch (e) {
+      debugPrint('Knob: sending "$line" failed: $e');
+    }
   }
 
   void _retryLater() {
@@ -118,6 +138,7 @@ class SerialKnob implements KnobService {
     _disposed = true;
     _retry?.cancel();
     _cat?.kill();
+    _writer?.kill();
     _events.close();
   }
 }

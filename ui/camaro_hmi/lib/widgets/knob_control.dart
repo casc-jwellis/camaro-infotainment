@@ -10,7 +10,7 @@ import '../theme.dart';
 /// Acts on the control knob: turn = volume of what's playing (the call during a call, else the
 /// music) with a volume bar on screen; press = play/pause, answer an incoming call, or hang up
 /// during a call; hold = hang up / decline. Keeps the knob's own screen showing what a press
-/// will do. Sits in the shell's top Stack.
+/// will do and the volume it controls (in the app's accent color). Sits in the shell's top Stack.
 class KnobControl extends StatefulWidget {
   const KnobControl({super.key});
 
@@ -24,7 +24,7 @@ class KnobControl extends StatefulWidget {
 class _KnobControlState extends State<KnobControl> {
   StreamSubscription<KnobEvent>? _sub;
   KnobService? _knob;
-  PhoneService? _phone;
+  Listenable? _watching;
   Timer? _hide;
   bool _show = false;
 
@@ -37,20 +37,23 @@ class _KnobControlState extends State<KnobControl> {
       _knob = knob;
       _sub = knob.events.listen(_onEvent);
     }
-    final phone = Hmi.of(context).phone;
-    if (phone != _phone) {
-      _phone?.removeListener(_updateMode);
-      _phone = phone;
-      phone.addListener(_updateMode);
-    }
-    _updateMode();
+    final hmi = Hmi.of(context);
+    _watching?.removeListener(_updateKnob);
+    _watching = Listenable.merge([hmi.phone, hmi.media, hmi.app])..addListener(_updateKnob);
+    _updateKnob();
   }
 
-  void _updateMode() {
-    _knob?.setMode(switch (_phone?.state) {
+  /// Keeps the knob's screen in step: what a press does, the volume a turn changes, the accent.
+  void _updateKnob() {
+    if (!mounted) return;
+    final hmi = Hmi.of(context);
+    final knob = hmi.knob, phone = hmi.phone, media = hmi.media;
+    knob.setAccent(hmi.app.accent.color.toARGB32() & 0xFFFFFF);
+    knob.setVolume(phone.state != CallState.idle ? phone.callVolume : (media.hasVolume ? media.volume : null));
+    knob.setMode(switch (phone.state) {
       CallState.incoming => KnobMode.ring,
       CallState.dialing || CallState.active => KnobMode.call,
-      _ => KnobMode.media,
+      CallState.idle => KnobMode.media,
     });
   }
 
@@ -87,7 +90,7 @@ class _KnobControlState extends State<KnobControl> {
   void dispose() {
     _sub?.cancel();
     _hide?.cancel();
-    _phone?.removeListener(_updateMode);
+    _watching?.removeListener(_updateKnob);
     super.dispose();
   }
 

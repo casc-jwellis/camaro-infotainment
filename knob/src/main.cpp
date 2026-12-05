@@ -1,8 +1,9 @@
 // Camaro knob firmware. The knob reports over its USB serial port (/dev/ttyACM0 on the Pi):
 //   "turn +1" / "turn -1" per click, "press", "hold" (0.7 s). The Camaro HMI reads these:
 //   turn = volume, press = play/pause / answer / hang up, hold = hang up.
-// The app tells the knob what a press will do ("mode media", "mode ring", "mode call") and the
-// round screen shows it (screen.cpp).
+// The app tells the knob what a press will do ("mode media", "mode ring", "mode call"), the
+// volume ("vol 0".."vol 100", "vol -" for none) and its accent color ("accent RRGGBB"); the round
+// screen shows them (screen.cpp).
 // Optional keyboard mode (KEYBOARD below): turn = Tab / Shift+Tab, press = Enter, hold = Escape.
 #include <Arduino.h>
 #include <USB.h>
@@ -12,7 +13,7 @@
 #include "screen.h"
 
 // ---- Settings ----
-static const char *VERSION = "camaro-knob 1.2";
+static const char *VERSION = "camaro-knob 1.3";
 static const bool KEYBOARD = false;           // also send keys (focus navigation) as a USB keyboard
 static const bool REVERSE = false;            // turn direction backwards? flip this
 static const bool HALF_STEP = true;           // this knob rests at both 00 and 11: a click is half a cycle
@@ -75,6 +76,9 @@ static void handleLine(const String &cmd) {
   else if (cmd == "mode media") screenMode(ScreenMode::media);
   else if (cmd == "mode ring") screenMode(ScreenMode::ring);
   else if (cmd == "mode call") screenMode(ScreenMode::call);
+  else if (cmd == "vol -") screenVolume(-1);
+  else if (cmd.startsWith("vol ")) screenVolume(cmd.substring(4).toInt());
+  else if (cmd.startsWith("accent ") && cmd.length() == 13) screenAccent(strtoul(cmd.c_str() + 7, nullptr, 16));
   // Anything else is ignored: a terminal that echoes our own output back must not start a loop.
 }
 

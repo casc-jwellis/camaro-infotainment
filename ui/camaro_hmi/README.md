@@ -58,9 +58,10 @@ reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob
 | Press | Play/pause; answers an incoming call; hangs up during a call |
 | Hold | Hangs up / declines a call |
 
-The app keeps the knob's own screen showing what a press will do (`mode media` / `mode ring` /
-`mode call` over the same serial port; firmware 1.2): a speaker, a pulsing green phone while
-ringing, a red phone during a call.
+The app keeps the knob's own screen showing what a press will do and the volume a turn changes
+(`mode media|ring|call`, `vol N`, `accent RRGGBB` over the same serial port; firmware 1.3): the
+speaker with a music volume arc in the accent color, the pulsing green Answer button while ringing,
+the red Hang up button with a green call volume arc during a call.
 
 ## Run it
 

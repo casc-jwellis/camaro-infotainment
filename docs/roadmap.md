@@ -32,7 +32,7 @@
    - [x] Live backup camera: USB (UVC) camera through ffmpeg as MJPEG, mirrored, guide lines; runs only while shown (+30 s). Confirmed on the Pi with a USB webcam. Reverse trigger still simulated (GPIO at step 7)
    - [x] Phone contacts and call history (PBAP via obexd): Contacts tab, phone's call history as Recents, caller names, starred/most-called as Favorites. Confirmed on the Pi (368 numbers, 50 calls). Contact search (on-screen A–Z keyboard); Home call button calls back the most recent call
    - [x] Knob firmware step 1 (`knob/`): T-Encoder-Pro reports turn/press/hold over USB serial; the app uses it as a contextual volume knob (call volume during calls, else music; press = play/pause or answer, hold = hang up). Firmware 1.1 on the knob: music volume, call volume (via the call audio stream), press = answer, hold = hang up confirmed on the Pi
-   - [ ] Knob firmware 1.2: round screen shows what a press does (speaker / pulsing green phone / red phone, from `mode` lines the app sends), dimming and pixel shift against burn-in; press = hang up during a call. Not yet confirmed on the knob
-   - [ ] Later on the knob screen: volume arc while turning, caller name, now-playing
+   - [x] Knob firmware 1.2: round screen shows what a press does (from `mode` lines the app sends), dimming and pixel shift against burn-in; press = hang up during a call. Confirmed on the knob
+   - [ ] Knob firmware 1.3: the app's own icons (no text) and a volume arc (music in the accent color, call volume in green). Not yet confirmed on the knob
    - [ ] Real services: KUKSA.val (vehicle), MPD/GStreamer (library, video)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4

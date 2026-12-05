@@ -4,7 +4,7 @@
 #include <Arduino_GFX_Library.h>
 #include <math.h>
 
-#include "FreeSansBold10pt7b.h"
+#include "icons.h"
 #include "pins.h"
 
 // ---- Settings ----
@@ -24,20 +24,43 @@ static Arduino_Canvas *gfx = nullptr;  // drawn off-screen (PSRAM), then sent in
 static bool ok = false;
 
 static ScreenMode mode = ScreenMode::media;
-static uint32_t lastUsed = 0, lastShift = 0;
+static int volume = -1;
+static uint32_t lastUsed = 0, lastShift = 0, lastDraw = 0;
 static uint8_t shiftStep = 0;
+static bool dirty = true;
 static int16_t level = -1;  // brightness last sent
 
-static uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3); }
+static uint16_t rgb(uint32_t c) { return ((c >> 8) & 0xF800) | ((c >> 5) & 0x07E0) | ((c >> 3) & 0x001F); }
+// The app's colors (lib/theme.dart).
 static const uint16_t C_WHITE = 0xFFFF;
-static const uint16_t C_GREEN = rgb(36, 196, 84);
-static const uint16_t C_RED = rgb(226, 48, 48);
-static const uint16_t C_GREY = rgb(150, 150, 150);
+static uint16_t C_ACCENT = rgb(0xD0343B);  // Bolero Red, until the app says
+static const uint16_t C_OK = rgb(0x4CB77D);      // HmiColors.ok: answer, call volume
+static const uint16_t C_DANGER = rgb(0xE5484D);  // HmiColors.danger: hang up
+static const uint16_t C_TRACK = rgb(0x2B2F37);   // HmiColors.outline: empty part of a bar
 
 static void brightness(uint8_t b) {
   if (b == level) return;
   level = b;
   panel->setBrightness(b);
+}
+
+static uint16_t blend(uint16_t fg, uint16_t bg, uint8_t a) {
+  const uint32_t r = ((fg >> 11) * a + (bg >> 11) * (255 - a)) / 255;
+  const uint32_t g = (((fg >> 5) & 63) * a + ((bg >> 5) & 63) * (255 - a)) / 255;
+  const uint32_t b = ((fg & 31) * a + (bg & 31) * (255 - a)) / 255;
+  return (r << 11) | (g << 5) | b;
+}
+
+// An icon centred on (cx, cy), smooth-edged against a plain background.
+static void icon(const Icon &ic, int16_t cx, int16_t cy, uint16_t fg, uint16_t bg) {
+  const int16_t x0 = cx - ic.size / 2, y0 = cy - ic.size / 2;
+  const uint8_t *p = ic.alpha;
+  for (int16_t y = 0; y < ic.size; y++) {
+    for (int16_t x = 0; x < ic.size; x++) {
+      const uint8_t a = *p++;
+      if (a) gfx->drawPixel(x0 + x, y0 + y, a == 255 ? fg : blend(fg, bg, a));
+    }
+  }
 }
 
 // A thick arc with round ends (angles in degrees, 0 = right, 90 = down).
@@ -49,63 +72,34 @@ static void arc(float cx, float cy, float r, float t, float a0, float a1, uint16
   }
 }
 
-// A thick line with round ends.
-static void stroke(float x0, float y0, float x1, float y1, float t, uint16_t c) {
-  const float len = hypotf(x1 - x0, y1 - y0);
-  const int n = max(1, int(len / (t / 5)));
-  for (int i = 0; i <= n; i++) gfx->fillCircle(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, t / 2, c);
-}
-
-// A phone handset: a curved body bulging towards `dir` (degrees) with an ear and a mouth piece.
-static void handset(float cx, float cy, float dir, uint16_t c) {
-  const float R = 72, T = 32, span = 58;
-  const float bx = cx - 0.72f * R * cosf(dir * DEG_TO_RAD), by = cy - 0.72f * R * sinf(dir * DEG_TO_RAD);
-  arc(bx, by, R, T, dir - span, dir + span, c);
-  for (int s = -1; s <= 1; s += 2) {
-    const float a = (dir + s * span) * DEG_TO_RAD;
-    const float ex = bx + R * cosf(a), ey = by + R * sinf(a);
-    // The piece points back across the body, towards the middle.
-    const float ix = ex + (bx - ex) * 0.28f, iy = ey + (by - ey) * 0.28f;
-    stroke(ex, ey, ix, iy, T + 14, c);
-  }
-}
-
-static void label(const char *text, int16_t cx, int16_t y, uint16_t c) {
-  gfx->setFont(&FreeSansBold10pt7b);
-  gfx->setTextSize(2);
-  gfx->setTextColor(c);
-  int16_t x1, y1;
-  uint16_t w, h;
-  gfx->getTextBounds(text, 0, 0, &x1, &y1, &w, &h);
-  gfx->setCursor(cx - w / 2 - x1, y);
-  gfx->print(text);
+// The volume around the edge: 270 degrees, open at the bottom, filling clockwise.
+static void volumeArc(int16_t cx, int16_t cy, uint16_t c) {
+  if (volume < 0) return;
+  const float R = 176, T = 18, start = 135, sweep = 270;
+  arc(cx, cy, R, T, start, start + sweep, C_TRACK);
+  if (volume > 0) arc(cx, cy, R, T, start, start + sweep * volume / 100.0f, c);
 }
 
 static void draw() {
-  if (!ok) return;
-  static const int8_t shifts[][2] = {{0, 0}, {4, 0}, {4, 4}, {0, 4}, {-4, 4}, {-4, 0}, {-4, -4}, {0, -4}, {4, -4}};
+  static const int8_t shifts[][2] = {{0, 0}, {3, 0}, {3, 3}, {0, 3}, {-3, 3}, {-3, 0}, {-3, -3}, {0, -3}, {3, -3}};
   const int16_t cx = SCREEN_WIDTH / 2 + shifts[shiftStep][0], cy = SCREEN_HEIGHT / 2 + shifts[shiftStep][1];
   gfx->fillScreen(0);
   switch (mode) {
-    case ScreenMode::media: {
-      const int16_t y = cy - 25;
-      // Speaker: a box and a cone, then three sound waves.
-      gfx->fillRoundRect(cx - 92, y - 30, 40, 60, 6, C_WHITE);
-      gfx->fillTriangle(cx - 56, y - 30, cx - 10, y - 74, cx - 10, y + 74, C_WHITE);
-      gfx->fillTriangle(cx - 56, y - 30, cx - 56, y + 30, cx - 10, y + 74, C_WHITE);
-      for (int i = 0; i < 3; i++) arc(cx - 6, y, 38 + i * 30, 13, -42, 42, C_WHITE);
-      label("VOLUME", cx, cy + 118, C_GREY);
+    case ScreenMode::media:
+      // Same icon as the app's volume bar.
+      icon(volume <= 0 ? ICON_VOLUME_OFF : (volume < 50 ? ICON_VOLUME_DOWN : ICON_VOLUME_UP), cx, cy, C_WHITE, 0);
+      volumeArc(cx, cy, C_ACCENT);
       break;
-    }
     case ScreenMode::ring:
-      gfx->fillCircle(cx, cy - 18, 122, C_GREEN);
-      handset(cx, cy - 18, 135, C_WHITE);
-      label("ANSWER", cx, cy + 150, C_WHITE);
+      // The app's Answer button.
+      gfx->fillCircle(cx, cy, 145, C_OK);
+      icon(ICON_CALL, cx, cy, C_WHITE, C_OK);
       break;
     case ScreenMode::call:
-      gfx->fillCircle(cx, cy - 18, 122, C_RED);
-      handset(cx, cy - 6, 270, C_WHITE);
-      label("HANG UP", cx, cy + 150, C_WHITE);
+      // The app's Hang up button, inside the call volume.
+      gfx->fillCircle(cx, cy, 145, C_DANGER);
+      icon(ICON_CALL_END, cx, cy, C_WHITE, C_DANGER);
+      volumeArc(cx, cy, C_OK);
       break;
   }
   gfx->flush();
@@ -124,6 +118,7 @@ void screenBegin() {
   gfx->setRotation(ROTATION);
   lastUsed = lastShift = millis();
   draw();
+  dirty = false;
   brightness(BRIGHT);
 }
 
@@ -131,7 +126,21 @@ void screenMode(ScreenMode m) {
   lastUsed = millis();
   if (m == mode) return;
   mode = m;
-  draw();
+  dirty = true;
+}
+
+void screenVolume(int percent) {
+  percent = constrain(percent, -1, 100);
+  if (percent == volume) return;
+  volume = percent;
+  dirty = true;
+}
+
+void screenAccent(uint32_t c) {
+  const uint16_t c565 = rgb(c);
+  if (c565 == C_ACCENT) return;
+  C_ACCENT = c565;
+  dirty = true;
 }
 
 void screenWake() { lastUsed = millis(); }
@@ -142,6 +151,11 @@ void screenLoop() {
   if (t - lastShift >= SHIFT_EVERY_MS) {
     lastShift = t;
     shiftStep = (shiftStep + 1) % 9;
+    dirty = true;
+  }
+  if (dirty && t - lastDraw >= 20) {  // at most ~50 frames a second while the knob turns
+    dirty = false;
+    lastDraw = t;
     draw();
   }
   const bool idle = t - lastUsed >= DIM_AFTER_MS;

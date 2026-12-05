@@ -29,6 +29,7 @@ void main() {
     await tester.pumpWidget(CamaroHmi(media: media, phone: phone, camera: NoCameraService(), knob: knob));
     await tester.pump();
     expect(knob.mode, KnobMode.media, reason: 'knob screen: speaker');
+    expect(knob.accent, 0xD0343B, reason: 'volume arc in the accent color');
 
     final start = media.volume;
     for (var i = 0; i < 3; i++) {
@@ -37,6 +38,7 @@ void main() {
     await tester.pump(); // deliver the events
     await tester.pump(); // draw the volume bar
     expect(media.volume, closeTo(start + 0.09, 1e-9));
+    expect(knob.volume, media.volume, reason: 'knob arc follows the music volume');
     expect(find.text('${(media.volume * 100).round()}'), findsOneWidget, reason: 'volume bar shows');
     knob.emit(const KnobEvent(KnobAction.turn, -100));
     await tester.pump();
@@ -62,6 +64,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(phone.callVolume, closeTo(callStart + 2 / 15, 1e-9));
+    expect(knob.volume, phone.callVolume, reason: 'in a call the arc is the call volume');
     expect(media.volume, 0, reason: 'music volume untouched');
     expect(find.text('Call'), findsOneWidget);
     knob.emit(const KnobEvent(KnobAction.press));
@@ -106,14 +109,17 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(got, ['turn 1', 'turn -1', 'press', 'hold']);
-      expect(knob.firmware, 'camaro-knob 1.2');
-      expect(sent, ['ping', 'mode media'], reason: 'tells the knob its screen on connect');
+      expect(knob.firmware, 'camaro-knob 1.3');
+      expect(sent, ['ping', 'vol -', 'mode media'], reason: 'tells the knob its screen on connect');
+      knob.setVolume(0.5);
+      knob.setVolume(0.5); // unchanged: not sent again
+      knob.setAccent(0x3C82D0);
       knob.setMode(KnobMode.ring);
       knob.setMode(KnobMode.call);
-      for (var i = 0; i < 100 && sent.length < 4; i++) {
+      for (var i = 0; i < 100 && sent.length < 7; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
-      expect(sent, ['ping', 'mode media', 'mode ring', 'mode call']);
+      expect(sent, ['ping', 'vol -', 'mode media', 'vol 50', 'accent 3c82d0', 'mode ring', 'mode call']);
       knob.dispose();
       helper.kill();
     },
