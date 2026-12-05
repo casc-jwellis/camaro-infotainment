@@ -30,6 +30,6 @@
    - [x] Auto-start at boot on Raspberry Pi OS: full screen, hidden pointer, restart on crash (`pi/install-autostart.sh`)
    - [x] Real hands-free calls: PipeWire telephony API on Pi OS, oFono on AGL. App re-requests the HFP link when the phone is connected without it. Confirmed on the Pi: incoming, answer, mute, hang up.
    - [x] Live backup camera: USB (UVC) camera through ffmpeg as MJPEG, mirrored, guide lines; runs only while shown (+30 s). Confirmed on the Pi with a USB webcam. Reverse trigger still simulated (GPIO at step 7)
-   - [x] Phone contacts and call history (PBAP via obexd): Contacts tab, phone's call history as Recents, caller names, starred/most-called as Favorites. **Not yet tested on the Pi**
+   - [x] Phone contacts and call history (PBAP via obexd): Contacts tab, phone's call history as Recents, caller names, starred/most-called as Favorites. Confirmed on the Pi (368 numbers, 50 calls)
    - [ ] Real services: KUKSA.val (vehicle), MPD/GStreamer (library, video)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4

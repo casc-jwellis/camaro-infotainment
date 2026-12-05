@@ -167,6 +167,22 @@ void main() {
     await obex.close();
   }, skip: skip);
 
+  test('PhoneBook: obexd still starting up: retried within seconds, no scary message', () async {
+    final obex = await _FakeObex.start(address, tmp, {'pb': contactsVcf, 'cch': ''});
+    obex.startingUp = 2; // first two requests: "no such method", like a just-launched obexd
+    final book = PhoneBook(
+      client: PbapClient(connect: () => DBusClient(DBusAddress(address))),
+      retryEvery: const Duration(minutes: 2),
+      startingRetry: const Duration(milliseconds: 100),
+    );
+    book.setPhone('AA');
+    await until(() => obex.startingUp == 0);
+    expect(book.status, contains('Loading'));
+    await until(() => book.contacts.isNotEmpty, 'loads without waiting minutes');
+    book.dispose();
+    await obex.close();
+  }, skip: skip);
+
   test('PhoneBook: obexd missing', () async {
     final book = PhoneBook(client: PbapClient(connect: () => DBusClient(DBusAddress(address))));
     book.setPhone('AA');
@@ -219,6 +235,7 @@ class _FakeObex {
   final pulls = <List<String>>[];
   int sessions = 0;
   bool refuse = false;
+  int startingUp = 0;
   int _n = 0;
   late Directory dir;
 
@@ -241,6 +258,10 @@ class _Client extends DBusObject {
   Future<DBusMethodResponse> handleMethodCall(DBusMethodCall call) async {
     if (call.interface != 'org.bluez.obex.Client1') return DBusMethodErrorResponse.unknownInterface();
     if (call.name == 'CreateSession') {
+      if (obex.startingUp > 0) {
+        obex.startingUp--;
+        return DBusMethodErrorResponse.unknownMethod();
+      }
       if (obex.refuse) return DBusMethodErrorResponse('org.bluez.obex.Error.Failed', [const DBusString('Forbidden')]);
       obex.addresses.add(call.values[0].asString());
       final s = _Session(obex, DBusObjectPath('/org/bluez/obex/client/session${obex._n++}'));

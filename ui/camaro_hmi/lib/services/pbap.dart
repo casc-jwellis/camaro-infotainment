@@ -129,10 +129,21 @@ class PbapClient {
 
 /// The connected phone's contacts and call history, kept in step with the phone.
 class PhoneBook extends ChangeNotifier {
-  PhoneBook({PbapClient? client, this.retryEvery = const Duration(minutes: 2)}) : _client = client ?? PbapClient();
+  PhoneBook({
+    PbapClient? client,
+    this.retryEvery = const Duration(minutes: 2),
+    this.startingRetry = const Duration(seconds: 2),
+  }) : _client = client ?? PbapClient();
 
   final PbapClient _client;
+
+  /// Longest wait between attempts after a failure (they start at 10 s and back off to this).
   final Duration retryEvery;
+
+  /// Wait while obexd is still starting up (it was launched by the first request).
+  final Duration startingRetry;
+
+  int _failures = 0;
 
   /// Every contact number, sorted by name (one entry per number).
   List<Contact> contacts = const [];
@@ -165,6 +176,7 @@ class PhoneBook extends ChangeNotifier {
     if (address == _address) return;
     _address = address;
     _retry?.cancel();
+    _failures = 0;
     contacts = const [];
     favorites = const [];
     history = null;
@@ -194,13 +206,20 @@ class PhoneBook extends ChangeNotifier {
       if (full) _setContacts(books['pb'] ?? const [], books['fav']);
       _setHistory(books['cch'] ?? const []);
       status = null;
+      _failures = 0;
       debugPrint('Phonebook: ${contacts.length} numbers, ${history!.length} calls');
     } catch (e) {
       if (_disposed || address != _address) return;
       debugPrint('Phonebook: $e');
-      if (contacts.isEmpty) status = _explain(e);
+      _failures++;
+      // obexd is started on demand and answers before it's ready: try again shortly.
+      final starting = _starting(e) && _failures <= 10;
+      if (contacts.isEmpty && !starting) status = _explain(e);
+      final backoff = [const Duration(seconds: 10), const Duration(seconds: 30), const Duration(minutes: 1)];
+      var wait = starting ? startingRetry : (_failures <= backoff.length ? backoff[_failures - 1] : retryEvery);
+      if (wait > retryEvery) wait = retryEvery;
       _retry?.cancel();
-      _retry = Timer(retryEvery, () => unawaited(_sync(full: contacts.isEmpty)));
+      _retry = Timer(wait, () => unawaited(_sync(full: contacts.isEmpty)));
     } finally {
       _busy = false;
     }
@@ -210,6 +229,11 @@ class PhoneBook extends ChangeNotifier {
       unawaited(_sync(full: contacts.isEmpty));
     }
   }
+
+  static bool _starting(Object e) =>
+      e is DBusMethodResponseException &&
+      (e.errorName == 'org.freedesktop.DBus.Error.UnknownMethod' ||
+          e.errorName == 'org.freedesktop.DBus.Error.UnknownObject');
 
   static String _explain(Object e) {
     final s = e.toString();
