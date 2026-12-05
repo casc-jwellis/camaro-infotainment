@@ -26,9 +26,24 @@ class KnobEvent {
   String toString() => action == KnobAction.turn ? 'turn $steps' : action.name;
 }
 
+/// What the knob's screen shows: what a press will do.
+enum KnobMode {
+  /// Speaker: turn = music volume, press = play/pause.
+  media,
+
+  /// Green phone: press = answer.
+  ring,
+
+  /// Red phone: press = hang up.
+  call,
+}
+
 /// The control knob (T-Encoder-Pro, firmware in knob/).
 abstract class KnobService {
   Stream<KnobEvent> get events;
+
+  /// Tells the knob what to show (sent again whenever it reconnects).
+  void setMode(KnobMode mode);
   void dispose();
 }
 
@@ -37,6 +52,8 @@ class NoKnob implements KnobService {
   @override
   Stream<KnobEvent> get events => const Stream.empty();
   @override
+  void setMode(KnobMode mode) {}
+  @override
   void dispose() {}
 }
 
@@ -44,6 +61,11 @@ class NoKnob implements KnobService {
 class FakeKnob implements KnobService {
   final _events = StreamController<KnobEvent>.broadcast();
   void emit(KnobEvent e) => _events.add(e);
+
+  /// The last mode the app set.
+  KnobMode? mode;
+  @override
+  void setMode(KnobMode mode) => this.mode = mode;
   @override
   Stream<KnobEvent> get events => _events.stream;
   @override

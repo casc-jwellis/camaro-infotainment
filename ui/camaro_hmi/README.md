@@ -55,8 +55,12 @@ reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob
 | Knob | Action |
 |---|---|
 | Turn | Volume of what's playing, with a volume bar on screen: during a call the call volume (16 steps: PipeWire `AudioGateway1.SpeakerVolume` / oFono `CallVolume`; where PipeWire has neither, e.g. Raspberry Pi OS, the volume of the call audio node itself via `pw-dump` + `wpctl`), otherwise the music (same as the Media slider) |
-| Press | Play/pause; answers an incoming call |
+| Press | Play/pause; answers an incoming call; hangs up during a call |
 | Hold | Hangs up / declines a call |
+
+The app keeps the knob's own screen showing what a press will do (`mode media` / `mode ring` /
+`mode call` over the same serial port; firmware 1.2): a speaker, a pulsing green phone while
+ringing, a red phone during a call.
 
 ## Run it
 

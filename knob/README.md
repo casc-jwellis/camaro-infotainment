@@ -3,15 +3,30 @@
 Firmware for the LILYGO **T-Encoder-Pro** (ESP32-S3) control knob. One USB cable to the Pi
 powers it and carries everything.
 
-## What it does (step 1)
+## What it does
 
 The knob reports over its **USB serial port** (`/dev/ttyACM0`, or
 `/dev/serial/by-id/usb-Camaro_HMI_Camaro_Knob_*`): `turn +1` / `turn -1` per click, `press`, and
 `hold` (0.7 s). It answers `ping` with its version. The Camaro HMI reads these and uses the knob
-for **volume** (press = play/pause or answer a call, hold = hang up); see `ui/camaro_hmi/README.md`.
+for **volume** (press = play/pause, answer a call, or hang up; hold = hang up); see
+`ui/camaro_hmi/README.md`.
 
-Step 2 uses the same link to show now-playing, the clock and callers on the round screen; until
-then the screen stays off.
+The round screen shows what a press will do. The app sends `mode media`, `mode ring` or
+`mode call` whenever the phone changes state (and again when the knob reconnects):
+
+| Mode | Screen | Press |
+|---|---|---|
+| `media` (normal, and at power-up) | White speaker, "VOLUME" | Play/pause |
+| `ring` (phone ringing) | Green circle with a white phone, pulsing | Answer |
+| `call` (dialing or in a call) | Red circle with a white hang-up phone | Hang up |
+
+AMOLED screens burn in, so the speaker screen dims to a low glow after 10 s without the knob
+being touched (the call screen dims part way), and the picture moves a few pixels every minute.
+Turning or pressing the knob, or a new mode, brings it back to full brightness. Screen settings
+are at the top of `src/screen.cpp` (`ROTATION` turns the picture if the knob is mounted turned;
+brightness levels; timings). The screen is driven with Arduino_GFX (`Arduino_CO5300`); the earliest
+T-Encoder-Pro boards used an SH8601 screen, which takes the same commands. If the screen stays black
+on yours, say so.
 
 Settings at the top of `src/main.cpp`: `REVERSE` (turn direction), `HALF_STEP` (on for this
 knob: it rests twice per quadrature cycle), `HOLD_MS`, `CLICK_SOUND` (buzzer tick), and

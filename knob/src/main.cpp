@@ -1,15 +1,18 @@
 // Camaro knob firmware. The knob reports over its USB serial port (/dev/ttyACM0 on the Pi):
 //   "turn +1" / "turn -1" per click, "press", "hold" (0.7 s). The Camaro HMI reads these:
-//   turn = volume, press = play/pause or answer, hold = hang up.
+//   turn = volume, press = play/pause / answer / hang up, hold = hang up.
+// The app tells the knob what a press will do ("mode media", "mode ring", "mode call") and the
+// round screen shows it (screen.cpp).
 // Optional keyboard mode (KEYBOARD below): turn = Tab / Shift+Tab, press = Enter, hold = Escape.
 #include <Arduino.h>
 #include <USB.h>
 #include <USBHIDKeyboard.h>
 
 #include "pins.h"
+#include "screen.h"
 
 // ---- Settings ----
-static const char *VERSION = "camaro-knob 1.1";
+static const char *VERSION = "camaro-knob 1.2";
 static const bool KEYBOARD = false;           // also send keys (focus navigation) as a USB keyboard
 static const bool REVERSE = false;            // turn direction backwards? flip this
 static const bool HALF_STEP = true;           // this knob rests at both 00 and 11: a click is half a cycle
@@ -69,14 +72,13 @@ static String line;
 static void handleLine(const String &cmd) {
   if (cmd == "ping") Serial.printf("pong %s\n", VERSION);
   else if (cmd == "version") Serial.println(VERSION);
+  else if (cmd == "mode media") screenMode(ScreenMode::media);
+  else if (cmd == "mode ring") screenMode(ScreenMode::ring);
+  else if (cmd == "mode call") screenMode(ScreenMode::call);
   // Anything else is ignored: a terminal that echoes our own output back must not start a loop.
 }
 
 void setup() {
-  // The round screen stays off until step 2 drives it.
-  pinMode(SCREEN_EN, OUTPUT);
-  digitalWrite(SCREEN_EN, LOW);
-
   pinMode(KNOB_DATA_A, INPUT_PULLUP);
   pinMode(KNOB_DATA_B, INPUT_PULLUP);
   pinMode(KNOB_KEY, INPUT_PULLUP);
@@ -91,6 +93,7 @@ void setup() {
   if (KEYBOARD) Keyboard.begin();
   Serial.begin(115200);
   USB.begin();
+  screenBegin();
 }
 
 void loop() {
@@ -103,6 +106,7 @@ void loop() {
   const int32_t n = detents;
   detents = 0;
   interrupts();
+  if (n != 0) screenWake();
   for (int32_t i = 0; i < abs(n); i++) {
     const bool right = (n > 0) != REVERSE;
     sendTab(!right);
@@ -117,6 +121,7 @@ void loop() {
     lastChange = t;
     down = now;
     if (down) {
+      screenWake();
       pressedAt = t;
       held = false;
       tick();
@@ -141,5 +146,6 @@ void loop() {
       line += c;
     }
   }
+  screenLoop();
   delay(2);
 }

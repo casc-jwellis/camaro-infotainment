@@ -18,6 +18,9 @@ class SerialKnob implements KnobService {
   final Duration retryEvery;
   final _events = StreamController<KnobEvent>.broadcast();
   Process? _cat;
+  String? _port;
+  KnobMode _mode = KnobMode.media;
+  Future<void> _writes = Future.value();
 
   /// The knob's firmware version ("camaro-knob 1.1"), once it has answered.
   String? firmware;
@@ -67,23 +70,42 @@ class SerialKnob implements KnobService {
         if (e != null) _events.add(e);
       });
       cat.stderr.drain<void>();
-      // Ask which firmware it runs (logged, for checking an update took).
-      try {
-        // (Through the shell: dart:io's file writes try to seek or truncate, which a tty refuses.)
-        final r = await Process.run('sh', ['-c', 'printf "ping\\n" > "\$1"', 'sh', port]);
-        if (r.exitCode != 0) throw ProcessException('sh', [port], '${r.stderr}', r.exitCode);
-      } catch (e) {
-        debugPrint('Knob: ping failed: $e');
-      }
+      _port = port;
+      // Ask which firmware it runs (logged, for checking an update took), and set its screen.
+      _send('ping');
+      _send('mode ${_mode.name}');
       await cat.exitCode; // unplugged
       if (_cat == cat) {
         _cat = null;
+        _port = null;
         debugPrint('Knob: disconnected');
       }
     } catch (e) {
       debugPrint('Knob: $e');
     }
     _retryLater();
+  }
+
+  @override
+  void setMode(KnobMode mode) {
+    if (mode == _mode) return;
+    _mode = mode;
+    _send('mode ${mode.name}');
+  }
+
+  /// Sends a line to the knob, one at a time, in order.
+  void _send(String line) {
+    final port = _port;
+    if (port == null) return; // sent on connect
+    _writes = _writes.then((_) async {
+      try {
+        // Through the shell: dart:io's file writes try to seek or truncate, which a tty refuses.
+        final r = await Process.run('sh', ['-c', 'printf "%s\\n" "\$2" > "\$1"', 'sh', port, line]);
+        if (r.exitCode != 0) throw ProcessException('sh', [port], '${r.stderr}', r.exitCode);
+      } catch (e) {
+        debugPrint('Knob: sending "$line" failed: $e');
+      }
+    });
   }
 
   void _retryLater() {

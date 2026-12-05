@@ -19,7 +19,7 @@ void main() {
     expect(KnobEvent.parse('turn x'), isNull);
   });
 
-  testWidgets('turn = volume with a volume bar, press = play/pause or answer, hold = hang up', (tester) async {
+  testWidgets('turn = volume with a volume bar, press = play/pause / answer / hang up, hold = hang up', (tester) async {
     tester.view.physicalSize = const Size(1024, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -28,6 +28,7 @@ void main() {
     final phone = MockPhoneService();
     await tester.pumpWidget(CamaroHmi(media: media, phone: phone, camera: NoCameraService(), knob: knob));
     await tester.pump();
+    expect(knob.mode, KnobMode.media, reason: 'knob screen: speaker');
 
     final start = media.volume;
     for (var i = 0; i < 3; i++) {
@@ -49,9 +50,11 @@ void main() {
 
     phone.simulateIncoming();
     await tester.pump();
+    expect(knob.mode, KnobMode.ring, reason: 'knob screen: green phone');
     knob.emit(const KnobEvent(KnobAction.press));
     await tester.pump();
     expect(phone.state, CallState.active, reason: 'press answers');
+    expect(knob.mode, KnobMode.call, reason: 'knob screen: red phone');
     expect(media.playing, !playing, reason: 'and does not touch the music');
     // In a call the knob is the call volume, one hands-free level per click.
     final callStart = phone.callVolume!;
@@ -61,9 +64,18 @@ void main() {
     expect(phone.callVolume, closeTo(callStart + 2 / 15, 1e-9));
     expect(media.volume, 0, reason: 'music volume untouched');
     expect(find.text('Call'), findsOneWidget);
+    knob.emit(const KnobEvent(KnobAction.press));
+    await tester.pump();
+    expect(phone.state, CallState.idle, reason: 'press hangs up');
+    expect(knob.mode, KnobMode.media, reason: 'knob screen: speaker again');
+    expect(media.playing, !playing, reason: 'hanging up does not touch the music');
+
+    phone.simulateIncoming();
+    await tester.pump();
     knob.emit(const KnobEvent(KnobAction.hold));
     await tester.pump();
-    expect(phone.state, CallState.idle, reason: 'hold hangs up');
+    expect(phone.state, CallState.idle, reason: 'hold declines');
+    expect(knob.mode, KnobMode.media);
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -77,6 +89,10 @@ void main() {
       final helper = await Process.start('python3', ['test/fixtures/fake_knob_tty.py']);
       final lines = helper.stdout.transform(const SystemEncoding().decoder).asBroadcastStream();
       final port = (await lines.first).trim();
+      final sent = <String>[];
+      lines.listen(
+        (l) => sent.addAll(l.split('\n').where((x) => x.startsWith('got ')).map((x) => x.substring(4).trim())),
+      );
       final knob = SerialKnob(findPort: () async => port, retryEvery: const Duration(milliseconds: 100));
       final got = <String>[];
       knob.events.listen((e) => got.add('$e'));
@@ -90,7 +106,14 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(got, ['turn 1', 'turn -1', 'press', 'hold']);
-      expect(knob.firmware, 'camaro-knob 1.1');
+      expect(knob.firmware, 'camaro-knob 1.2');
+      expect(sent, ['ping', 'mode media'], reason: 'tells the knob its screen on connect');
+      knob.setMode(KnobMode.ring);
+      knob.setMode(KnobMode.call);
+      for (var i = 0; i < 100 && sent.length < 4; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(sent, ['ping', 'mode media', 'mode ring', 'mode call']);
       knob.dispose();
       helper.kill();
     },

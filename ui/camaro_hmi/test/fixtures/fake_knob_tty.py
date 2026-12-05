@@ -1,5 +1,6 @@
 # A pseudo-terminal standing in for the knob's serial port, for knob_test.dart.
-# Prints the port name, forwards stdin lines to the port, and answers "ping" like the firmware.
+# Prints the port name, forwards stdin lines to the port, answers "ping" like the firmware, and
+# prints every line the app sends as "got <line>".
 import os
 import select
 import sys
@@ -16,6 +17,9 @@ while True:
         os.write(m, data)
     if m in r:
         buf += os.read(m, 100)
-        if b"ping" in buf:
-            buf = b""
-            os.write(m, b"pong camaro-knob 1.1\r\n")
+        while b"\n" in buf:
+            line, buf = buf.split(b"\n", 1)
+            line = line.strip().decode()
+            print("got " + line, flush=True)
+            if line == "ping":
+                os.write(m, b"pong camaro-knob 1.2\r\n")

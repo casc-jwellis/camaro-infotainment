@@ -8,8 +8,9 @@ import '../services/phone.dart';
 import '../theme.dart';
 
 /// Acts on the control knob: turn = volume of what's playing (the call during a call, else the
-/// music) with a volume bar on screen; press = play/pause or answer an incoming call;
-/// hold = hang up / decline. Sits in the shell's top Stack.
+/// music) with a volume bar on screen; press = play/pause, answer an incoming call, or hang up
+/// during a call; hold = hang up / decline. Keeps the knob's own screen showing what a press
+/// will do. Sits in the shell's top Stack.
 class KnobControl extends StatefulWidget {
   const KnobControl({super.key});
 
@@ -23,6 +24,7 @@ class KnobControl extends StatefulWidget {
 class _KnobControlState extends State<KnobControl> {
   StreamSubscription<KnobEvent>? _sub;
   KnobService? _knob;
+  PhoneService? _phone;
   Timer? _hide;
   bool _show = false;
 
@@ -35,6 +37,21 @@ class _KnobControlState extends State<KnobControl> {
       _knob = knob;
       _sub = knob.events.listen(_onEvent);
     }
+    final phone = Hmi.of(context).phone;
+    if (phone != _phone) {
+      _phone?.removeListener(_updateMode);
+      _phone = phone;
+      phone.addListener(_updateMode);
+    }
+    _updateMode();
+  }
+
+  void _updateMode() {
+    _knob?.setMode(switch (_phone?.state) {
+      CallState.incoming => KnobMode.ring,
+      CallState.dialing || CallState.active => KnobMode.call,
+      _ => KnobMode.media,
+    });
   }
 
   void _onEvent(KnobEvent e) {
@@ -53,10 +70,13 @@ class _KnobControlState extends State<KnobControl> {
         });
         setState(() => _show = true);
       case KnobAction.press:
-        if (phone.state == CallState.incoming) {
-          phone.answer();
-        } else if (phone.state == CallState.idle) {
-          media.playPause();
+        switch (phone.state) {
+          case CallState.incoming:
+            phone.answer();
+          case CallState.dialing || CallState.active:
+            phone.hangUp();
+          case CallState.idle:
+            media.playPause();
         }
       case KnobAction.hold:
         if (phone.state != CallState.idle) phone.hangUp();
@@ -67,6 +87,7 @@ class _KnobControlState extends State<KnobControl> {
   void dispose() {
     _sub?.cancel();
     _hide?.cancel();
+    _phone?.removeListener(_updateMode);
     super.dispose();
   }
 

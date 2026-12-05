@@ -23,7 +23,7 @@ running on a **Raspberry Pi 5**.
 | `docs/vehicle.md` | The car: drivetrain, modules, CAN network, open decisions |
 | `docs/body-controller.md` | Custom ESP32 body controller: windows, locks, keyless entry/start |
 | `ui/camaro_hmi/` | Landscape Flutter UI (mock data for now); screenshots in `docs/ui/` |
-| `knob/` | Firmware for the T-Encoder-Pro control knob (USB keyboard + serial), PlatformIO |
+| `knob/` | Firmware for the T-Encoder-Pro control knob (USB serial, round status screen), PlatformIO |
 | `docs/decisions.md` | Decisions and notes from planning (compute, display, volume, fascia printing, etc.) |
 
 See `docs/build.md` to get started.
