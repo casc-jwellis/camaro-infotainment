@@ -8,7 +8,10 @@ enum HmiPage { home, media, phone, vehicle, camera, settings }
 class AppState extends ChangeNotifier {
   HmiPage page = HmiPage.home;
   PaintColor accent = paintColors.first;
-  double brightness = 0.8;
+  double brightness = 1.0; // the app dims itself below 1 (the HDMI screen has no backlight control)
+  double knobBrightness = 0.8;
+  bool knobClick = true; // the knob ticks on its buzzer for swipes and taps
+  bool musicMuted = false; // not saved: unmuted at start-up and when a call starts
   double balance = 0; // -1 left .. 1 right
   double fade = 0; // -1 rear .. 1 front
   int eqPreset = 0; // index into eqPresets (services/audio.dart)

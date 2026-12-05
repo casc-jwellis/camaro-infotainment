@@ -10,7 +10,7 @@
 
 // ---- Settings ----
 static const uint8_t ROTATION = 0;          // 0-3: turn the picture to match how the knob is mounted
-static const uint8_t BRIGHT = 0xD0;         // normal brightness (0-255)
+static uint8_t BRIGHT = 0xD0;               // normal brightness (0-255), set by the app
 static const uint8_t DIM = 0x18;            // low glow when the knob hasn't been touched for a while
 static const uint8_t CALL_DIM = 0x50;       // in a call, dimmed but still easy to see
 static const uint32_t DIM_AFTER_MS = 10000;
@@ -26,9 +26,10 @@ static bool ok = false;
 
 static ScreenMode mode = ScreenMode::media;
 static int volume = -1;
-enum class Page { volume, eq, balance };
+enum class Page { volume, eq, balance, brightness, knob };
 static Page page = Page::volume;
-static int eqIndex = 0, eqCount = 1, balance = 0;
+static int eqIndex = 0, eqCount = 1, balance = 0, level100 = 0;
+static bool muted = false;
 static int8_t eqGains[5] = {0, 0, 0, 0, 0};
 static char eqName[32] = "";
 static uint32_t lastUsed = 0, lastShift = 0, lastDraw = 0;
@@ -104,12 +105,12 @@ static void arc(float cx, float cy, float r, float t, float a0, float a1, uint16
   }
 }
 
-// The music volume around the edge: 270 degrees, open at the bottom, filling clockwise.
-static void volumeArc(int16_t cx, int16_t cy, uint16_t c) {
-  if (volume < 0) return;
+// A level around the edge: 270 degrees, open at the bottom, filling clockwise.
+static void levelArc(int16_t cx, int16_t cy, int percent, uint16_t c) {
+  if (percent < 0) return;
   const float R = 176, T = 18, start = 135, sweep = 270;
   arc(cx, cy, R, T, start, start + sweep, C_TRACK);
-  if (volume > 0) arc(cx, cy, R, T, start, start + sweep * volume / 100.0f, c);
+  if (percent > 0) arc(cx, cy, R, T, start, start + sweep * percent / 100.0f, c);
 }
 
 // The EQ preset: its curve as five bars around a zero line, its name, and dots for where it is
@@ -158,10 +159,14 @@ static void draw() {
         eqPage(cx, cy);
       } else if (page == Page::balance) {
         balancePage(cx, cy);
+      } else if (page == Page::brightness || page == Page::knob) {
+        icon(page == Page::brightness ? ICON_BRIGHTNESS : ICON_KNOB, cx, cy, C_WHITE, 0);
+        levelArc(cx, cy, level100, C_ACCENT);
       } else {
-        // Same icon as the app's volume bar.
-        icon(volume <= 0 ? ICON_VOLUME_OFF : (volume < 50 ? ICON_VOLUME_DOWN : ICON_VOLUME_UP), cx, cy, C_WHITE, 0);
-        volumeArc(cx, cy, C_ACCENT);
+        // Same icon as the app's volume bar; muted: crossed out, arc greyed.
+        icon(muted || volume <= 0 ? ICON_VOLUME_OFF : (volume < 50 ? ICON_VOLUME_DOWN : ICON_VOLUME_UP), cx, cy,
+             C_WHITE, 0);
+        levelArc(cx, cy, volume, muted ? C_GREY : C_ACCENT);
       }
       break;
     case ScreenMode::ring:
@@ -173,6 +178,10 @@ static void draw() {
       // The app's Hang up button.
       gfx->fillCircle(cx, cy, 145, C_DANGER);
       icon(ICON_CALL_END, cx, cy, C_WHITE, C_DANGER);
+      if (muted) {  // the microphone is muted: a badge below the phone
+        gfx->fillCircle(cx, cy + 92, 36, C_WHITE);
+        icon(ICON_MIC_OFF, cx, cy + 92, C_DANGER, C_WHITE);
+      }
       break;
   }
   gfx->flush();
@@ -220,6 +229,12 @@ void screenShow(const char *spec) {
   lastUsed = millis();
   if (strcmp(spec, "volume") == 0) {
     page = Page::volume;
+  } else if (strncmp(spec, "brightness ", 11) == 0) {
+    page = Page::brightness;
+    level100 = constrain(atoi(spec + 11), 0, 100);
+  } else if (strncmp(spec, "knob ", 5) == 0) {
+    page = Page::knob;
+    level100 = constrain(atoi(spec + 5), 0, 100);
   } else if (strncmp(spec, "balance ", 8) == 0) {
     page = Page::balance;
     balance = constrain(atoi(spec + 8), -100, 100);
@@ -237,6 +252,17 @@ void screenShow(const char *spec) {
     return;
   }
   dirty = true;
+}
+
+void screenMuted(bool m) {
+  if (m == muted) return;
+  muted = m;
+  dirty = true;
+}
+
+void screenBrightness(int percent) {
+  BRIGHT = 0x20 + (0xFF - 0x20) * constrain(percent, 10, 100) / 100;
+  level = -1;  // send it again
 }
 
 void screenWake() { lastUsed = millis(); }
@@ -257,16 +283,16 @@ void screenLoop() {
   const bool idle = t - lastUsed >= DIM_AFTER_MS;
   switch (mode) {
     case ScreenMode::media:
-      brightness(idle ? DIM : BRIGHT);
+      brightness(idle ? min(DIM, BRIGHT) : BRIGHT);
       break;
     case ScreenMode::ring: {
-      // Pulse, about once a second.
+      // Pulse, about once a second, up to the set brightness.
       const float p = 0.5f + 0.5f * sinf(t * (2 * PI / 1100.0f));
-      brightness(70 + uint8_t(p * (255 - 70)));
+      brightness(BRIGHT * (0.3f + 0.7f * p));
       break;
     }
     case ScreenMode::call:
-      brightness(idle ? CALL_DIM : BRIGHT);
+      brightness(idle ? min(CALL_DIM, BRIGHT) : BRIGHT);
       break;
   }
 }

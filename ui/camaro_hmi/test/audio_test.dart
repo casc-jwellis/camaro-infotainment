@@ -8,7 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 class FakeEq implements EqOutput {
   final applied = <String>[];
+  final mutes = <bool>[];
   int failures = 0;
+  @override
+  Future<void> setMute(bool muted) async => mutes.add(muted);
   @override
   Future<void> apply(List<double> gains, double left, double right) async {
     if (failures > 0) {
@@ -37,7 +40,23 @@ void main() {
     await tester.pump();
     expect(eq.applied.last, '0.0,0.0,0.0,0.0,0.0 1.000 0.500');
     await tester.pump(const Duration(seconds: 2));
-    expect(store.volumes, {'eq': 0, 'balance': -0.5, 'fade': 0});
+    expect(store.volumes, {
+      'eq': 0,
+      'balance': -0.5,
+      'fade': 0,
+      'brightness': 1,
+      'knobBrightness': 0.8,
+      'knobClick': 1,
+    });
+
+    // Music mute goes to the speakers; it's unmuted at start-up and never saved.
+    expect(eq.mutes, [false]);
+    app.update((s) => s.musicMuted = true);
+    expect(eq.mutes, [false, true]);
+    app.update((s) => s.brightness = 0.4);
+    await tester.pump(const Duration(seconds: 2));
+    expect(store.volumes['brightness'], 0.4);
+    expect(store.volumes.containsKey('musicMuted'), isFalse);
     audio.dispose();
   });
 

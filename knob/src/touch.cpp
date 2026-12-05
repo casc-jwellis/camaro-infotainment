@@ -9,6 +9,8 @@
 static const uint8_t ROTATION = 0;          // match screen.cpp: 0-3, quarter turns clockwise
 static const int16_t MIN_SWIPE = 70;        // pixels the finger must travel (screen is 390 across)
 static const uint32_t MAX_SWIPE_MS = 1000;  // slower than this is not a swipe
+static const int16_t MAX_TAP_MOVE = 25;     // a tap stays within this many pixels
+static const uint32_t MAX_TAP_MS = 350;     // and is this quick
 static const uint32_t POLL_MS = 15;
 
 // Current boards: CST816 touch controller at 0x15 (with the CO5300 screen). Early boards have a
@@ -62,9 +64,10 @@ static bool read(int16_t &x, int16_t &y) {
   return true;
 }
 
-Swipe touchLoop(bool pressed) {
+Swipe touchLoop(bool pressed, bool turned) {
   static uint32_t lastPoll = 0, startT = 0;
-  static bool down = false, wasPressed = false;
+  static bool down = false, wasPressed = false, wasTurned = false;
+  if (turned) wasTurned = true;
   static int16_t sx, sy, lx, ly;
   if (!ok) return Swipe::none;
   const uint32_t t = millis();
@@ -77,6 +80,7 @@ Swipe touchLoop(bool pressed) {
     if (!down) {
       down = true;
       wasPressed = false;
+      wasTurned = turned;
       startT = t;
       sx = lx = x;
       sy = ly = y;
@@ -88,9 +92,10 @@ Swipe touchLoop(bool pressed) {
   }
   if (!down) return Swipe::none;
   down = false;  // finger lifted: was it a swipe?
-  if (wasPressed || pressed || t - startT > MAX_SWIPE_MS) return Swipe::none;
-  const int16_t dx = lx - sx, dy = ly - sy;
-  if (max(abs(dx), abs(dy)) < MIN_SWIPE) return Swipe::none;
+  if (wasPressed || pressed || wasTurned || t - startT > MAX_SWIPE_MS) return Swipe::none;
+  const int16_t dx = lx - sx, dy = ly - sy, moved = max(abs(dx), abs(dy));
+  if (moved <= MAX_TAP_MOVE && t - startT <= MAX_TAP_MS) return Swipe::tap;
+  if (moved < MIN_SWIPE) return Swipe::none;
   if (abs(dx) > abs(dy)) return dx > 0 ? Swipe::right : Swipe::left;
   return dy > 0 ? Swipe::down : Swipe::up;
 }

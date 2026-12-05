@@ -38,15 +38,21 @@ String balanceLabel(double v, [String neg = 'L', String pos = 'R']) {
 abstract class EqOutput {
   /// Band gains in dB, and a linear level per channel (left, right).
   Future<void> apply(List<double> gains, double left, double right);
+
+  /// Mutes / unmutes the speakers.
+  Future<void> setMute(bool muted);
 }
 
 class NoEqOutput implements EqOutput {
   @override
   Future<void> apply(List<double> gains, double left, double right) async {}
+  @override
+  Future<void> setMute(bool muted) async {}
 }
 
-/// Applies the EQ preset and balance from [AppState] to the sound, and keeps them (and fade) on
-/// disk so they survive restarts.
+/// Applies the EQ preset, balance and music mute from [AppState] to the sound, and keeps the
+/// settings (EQ, balance, fade, screen and knob brightness, knob click) on disk so they survive
+/// restarts.
 class AudioSettings {
   AudioSettings({required this.app, EqOutput? output, VolumeStore? store, this.retryEvery = const Duration(seconds: 5)})
     : _output = output ?? NoEqOutput(),
@@ -69,6 +75,10 @@ class AudioSettings {
         if (v['eq'] != null) s.eqPreset = v['eq']!.round().clamp(0, eqPresets.length - 1);
         if (v['balance'] != null) s.balance = v['balance']!.clamp(-1.0, 1.0);
         if (v['fade'] != null) s.fade = v['fade']!.clamp(-1.0, 1.0);
+        if (v['brightness'] != null) s.brightness = v['brightness']!.clamp(0.1, 1.0);
+        if (v['knobBrightness'] != null) s.knobBrightness = v['knobBrightness']!.clamp(0.1, 1.0);
+        if (v['knobClick'] != null) s.knobClick = v['knobClick']! > 0;
+        s.musicMuted = false;
       });
     } catch (e) {
       debugPrint('Audio settings: $e');
@@ -77,10 +87,14 @@ class AudioSettings {
     _loaded = true;
     _saved = _key;
     app.addListener(_changed);
+    unawaited(_output.setMute(false).catchError((Object e) => debugPrint('Mute: $e')));
     _changed();
   }
 
-  String get _key => '${app.eqPreset} ${app.balance} ${app.fade}';
+  String get _key =>
+      '${app.eqPreset} ${app.balance} ${app.fade} ${app.brightness} ${app.knobBrightness} ${app.knobClick}';
+  String get _sound => '${app.eqPreset} ${app.balance}';
+  bool _mutedApplied = false;
 
   void _changed() {
     if (!_loaded || _disposed) return;
@@ -89,7 +103,11 @@ class AudioSettings {
       _save?.cancel();
       _save = Timer(const Duration(seconds: 1), _write);
     }
-    if (key != _applied) unawaited(_apply());
+    if (_sound != _applied) unawaited(_apply());
+    if (app.musicMuted != _mutedApplied) {
+      _mutedApplied = app.musicMuted;
+      unawaited(_output.setMute(app.musicMuted).catchError((Object e) => debugPrint('Mute: $e')));
+    }
   }
 
   bool _busy = false;
@@ -97,8 +115,8 @@ class AudioSettings {
     if (_busy) return; // the latest values are applied when the current call returns
     _busy = true;
     try {
-      while (!_disposed && _applied != _key) {
-        final key = _key;
+      while (!_disposed && _applied != _sound) {
+        final key = _sound;
         final gains = eqPresets[app.eqPreset].gains;
         // Headroom so boosted bands don't clip loud music: half the largest boost.
         final pre = pow(10, -0.5 * gains.reduce(max).clamp(0, 12) / 20).toDouble();
@@ -123,7 +141,14 @@ class AudioSettings {
     final key = _key;
     unawaited(
       _store
-          .save({'eq': app.eqPreset.toDouble(), 'balance': app.balance, 'fade': app.fade})
+          .save({
+            'eq': app.eqPreset.toDouble(),
+            'balance': app.balance,
+            'fade': app.fade,
+            'brightness': app.brightness,
+            'knobBrightness': app.knobBrightness,
+            'knobClick': app.knobClick ? 1 : 0,
+          })
           .then((_) => _saved = key, onError: (Object e) => debugPrint('Audio settings: saving failed: $e')),
     );
   }

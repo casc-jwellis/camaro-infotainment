@@ -22,12 +22,17 @@ state, `vol 0`..`vol 100` (or `vol -`: no volume control) when the volume change
 | `ring` (phone ringing) | The app's green Answer button, pulsing | Answer |
 | `call` (dialing or in a call) | The app's red Hang up button | Hang up |
 
-**Touch screen:** swipes are sent as `swipe up|down|left|right` (a press also touches the screen,
-so taps aren't used; a touch during a press is ignored). The app uses swipe up / down to change
+**Touch screen:** swipes are sent as `swipe up|down|left|right` and quick light touches as `tap`.
+A press or a turn of the knob also touches the screen, so a touch during either is ignored. The
+buzzer ticks for each swipe and tap (they have no physical click), unless the app sends `click off`
+(Settings > Display > Knob touch click). The app uses swipe up / down to change
 what a turn adjusts, and sends `show volume`, `show eq PRESET COUNT G1,G2,G3,G4,G5 NAME` or
-`show balance -100..100` for the knob to draw: the volume screen above; the EQ preset as five bars
+`show balance -100..100`, `show brightness 0..100` (the Pi's screen) or `show knob 0..100` (this
+screen) for the knob to draw: the volume screen above; the EQ preset as five bars
 (its curve), its name and dots for its place in the list; balance as an arc across the top with a
-dot and "Center" / "20% L". At start-up the knob reports its touch chip (`touch: CST816`, logged
+dot and "Center" / "20% L"; brightness as the brightness or knob icon with an arc. `muted on|off`
+shows the volume icon crossed out with a grey arc (music muted), or a mic-off badge on the Hang up
+button (microphone muted). `bright 10..100` sets this screen's brightness. At start-up the knob reports its touch chip (`touch: CST816`, logged
 by the app as `Knob: touch: ...`); the early boards' CHSC5816 isn't supported yet. Touch settings
 (minimum swipe length, `ROTATION`) are at the top of `src/touch.cpp`.
 

@@ -8,17 +8,25 @@ VolumeStore createVolumeStore([String name = 'volume']) {
   final env = Platform.environment;
   if (env['FLUTTER_TEST'] == 'true') return MemoryVolumeStore();
   final config = env['XDG_CONFIG_HOME'] ?? '${env['HOME'] ?? '.'}/.config';
-  return FileVolumeStore(File('$config/camaro-hmi/$name.json'));
+  // (The settings file was called audio.json before brightness and the knob click joined it.)
+  return FileVolumeStore(
+    File('$config/camaro-hmi/$name.json'),
+    fallback: name == 'settings' ? File('$config/camaro-hmi/audio.json') : null,
+  );
 }
 
 class FileVolumeStore implements VolumeStore {
-  FileVolumeStore(this.file);
+  FileVolumeStore(this.file, {this.fallback});
   final File file;
+
+  /// Read instead when [file] doesn't exist yet (an older name).
+  final File? fallback;
 
   @override
   Future<Map<String, double>> load() async {
-    if (!await file.exists()) return {};
-    final j = jsonDecode(await file.readAsString());
+    final f = await file.exists() ? file : fallback;
+    if (f == null || !await f.exists()) return {};
+    final j = jsonDecode(await f.readAsString());
     if (j is! Map) return {};
     return {
       for (final e in j.entries)

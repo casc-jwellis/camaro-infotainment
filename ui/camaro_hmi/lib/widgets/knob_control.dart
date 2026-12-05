@@ -10,12 +10,17 @@ import '../theme.dart';
 
 /// What turning the knob adjusts (outside calls). Swipe up / down on the knob's screen to change
 /// it; it goes back to volume after [KnobControl.backToVolume] without use.
-enum KnobFunction { volume, eq, balance }
+enum KnobFunction { volume, eq, balance, screenBrightness, knobBrightness }
 
-/// Acts on the control knob: turn = volume of what's playing (the call during a call, else the
-/// music), or the EQ preset / balance after a swipe up; press = play/pause, answer an incoming
-/// call, or hang up during a call; hold = hang up / decline. Shows what changed on screen, and
-/// keeps the knob's own screen showing what a press will do and what a turn adjusts.
+/// Acts on the control knob:
+///  * turn = volume of what's playing (the call during a call, else the music), or the EQ preset /
+///    balance / screen or knob brightness after swiping up;
+///  * press = play/pause, answer an incoming call, or hang up during a call; hold = hang up;
+///  * on its touch screen: swipe up / down = what a turn adjusts (swipe down while ringing =
+///    decline), swipe left / right = next / previous track, tap = mute the music (the microphone
+///    during a call).
+/// Shows what changed on screen, and keeps the knob's own screen showing what a press will do
+/// and what a turn adjusts.
 /// Sits in the shell's top Stack.
 class KnobControl extends StatefulWidget {
   const KnobControl({super.key});
@@ -23,7 +28,7 @@ class KnobControl extends StatefulWidget {
   /// Music volume change per knob click (0..1 scale): about 33 clicks from silent to full.
   static const step = 0.03;
 
-  /// Balance change per click.
+  /// Balance and brightness change per click.
   static const balanceStep = 0.05;
 
   static const backToVolume = Duration(seconds: 10);
@@ -38,6 +43,7 @@ class _KnobControlState extends State<KnobControl> {
   Listenable? _watching;
   Timer? _hide, _back;
   bool _show = false;
+  bool _showMute = false; // the toast shows the mute state (after a tap)
   KnobFunction _function = KnobFunction.volume;
 
   @override
@@ -60,7 +66,12 @@ class _KnobControlState extends State<KnobControl> {
     if (!mounted) return;
     final hmi = Hmi.of(context);
     final knob = hmi.knob, phone = hmi.phone, media = hmi.media, app = hmi.app;
+    // A call unmutes the speakers (the call is heard through them).
+    if (phone.state != CallState.idle && app.musicMuted) app.update((s) => s.musicMuted = false);
     knob.setAccent(app.accent.color.toARGB32() & 0xFFFFFF);
+    knob.setBrightness(app.knobBrightness);
+    knob.setClick(app.knobClick);
+    knob.setMuted(phone.state == CallState.idle ? app.musicMuted : phone.muted);
     knob.setVolume(phone.state != CallState.idle ? phone.callVolume : (media.hasVolume ? media.volume : null));
     knob.setPage(switch (_function) {
       KnobFunction.volume => 'volume',
@@ -68,6 +79,8 @@ class _KnobControlState extends State<KnobControl> {
         'eq ${app.eqPreset} ${eqPresets.length} '
             '${eqPresets[app.eqPreset].gains.map((g) => g.round()).join(',')} ${eqPresets[app.eqPreset].name}',
       KnobFunction.balance => 'balance ${(app.balance * 100).round()}',
+      KnobFunction.screenBrightness => 'brightness ${(app.brightness * 100).round()}',
+      KnobFunction.knobBrightness => 'knob ${(app.knobBrightness * 100).round()}',
     });
     knob.setMode(switch (phone.state) {
       CallState.incoming => KnobMode.ring,
@@ -88,7 +101,8 @@ class _KnobControlState extends State<KnobControl> {
     _updateKnob();
   }
 
-  void _flash() {
+  void _flash({bool mute = false}) {
+    _showMute = mute;
     _hide?.cancel();
     _hide = Timer(const Duration(milliseconds: 1500), () {
       if (mounted) setState(() => _show = false);
@@ -109,6 +123,7 @@ class _KnobControlState extends State<KnobControl> {
           switch (_function) {
             case KnobFunction.volume:
               hmi.volumes.userAdjusted();
+              if (app.musicMuted) app.update((s) => s.musicMuted = false); // turning unmutes
               if (media.hasVolume) {
                 media.setVolume((media.volume + e.steps * KnobControl.step).clamp(0.0, 1.0));
               }
@@ -119,6 +134,10 @@ class _KnobControlState extends State<KnobControl> {
                 final b = (s.balance + e.steps * KnobControl.balanceStep).clamp(-1.0, 1.0);
                 s.balance = (b / KnobControl.balanceStep).round() * KnobControl.balanceStep;
               });
+            case KnobFunction.screenBrightness:
+              app.update((s) => s.brightness = _stepLevel(s.brightness, e.steps));
+            case KnobFunction.knobBrightness:
+              app.update((s) => s.knobBrightness = _stepLevel(s.knobBrightness, e.steps));
           }
           _setFunction(_function); // still in use: restart the way back to volume
         }
@@ -135,14 +154,34 @@ class _KnobControlState extends State<KnobControl> {
       case KnobAction.hold:
         if (inCall) phone.hangUp();
       case KnobAction.swipeUp || KnobAction.swipeDown:
+        if (phone.state == CallState.incoming && e.action == KnobAction.swipeDown) {
+          phone.hangUp(); // decline, like swiping a call away on a phone
+          return;
+        }
         if (inCall) return;
         const all = KnobFunction.values;
         final d = e.action == KnobAction.swipeUp ? 1 : all.length - 1;
         _setFunction(all[(_function.index + d) % all.length]);
         _flash();
       case KnobAction.swipeLeft || KnobAction.swipeRight:
-        break; // not used yet
+        if (inCall) return;
+        // Like swiping to the next card: left = next track, right = previous.
+        e.action == KnobAction.swipeLeft ? media.next() : media.previous();
+      case KnobAction.tap:
+        if (phone.state == CallState.incoming) return;
+        if (inCall) {
+          phone.toggleMute();
+        } else {
+          app.update((s) => s.musicMuted = !s.musicMuted);
+          _setFunction(KnobFunction.volume);
+        }
+        _flash(mute: true);
     }
+  }
+
+  static double _stepLevel(double v, int steps) {
+    final x = (v + steps * KnobControl.balanceStep).clamp(0.1, 1.0);
+    return (x / KnobControl.balanceStep).round() * KnobControl.balanceStep;
   }
 
   @override
@@ -174,20 +213,33 @@ class _KnobControlState extends State<KnobControl> {
                 final inCall = phone.state != CallState.idle;
                 final function = inCall ? KnobFunction.volume : _function;
                 final v = inCall ? phone.callVolume : (media.hasVolume ? media.volume : null);
-                return Container(
-                  width: 380,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: HmiColors.surfaceHi,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 16)],
+                if (_showMute) {
+                  final muted = inCall ? phone.muted : app.musicMuted;
+                  return _box(
+                    _textRow(
+                      inCall
+                          ? (muted ? Icons.mic_off_rounded : Icons.mic_rounded)
+                          : (muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
+                      inCall ? 'Microphone' : 'Music',
+                      muted ? 'Muted' : 'On',
+                    ),
+                  );
+                }
+                return _box(switch (function) {
+                  KnobFunction.volume => _volumeRow(inCall, v, accent, !inCall && app.musicMuted),
+                  KnobFunction.eq => _textRow(Icons.graphic_eq_rounded, 'EQ', eqPresets[app.eqPreset].name),
+                  KnobFunction.balance => _textRow(Icons.swap_horiz_rounded, 'Balance', balanceLabel(app.balance)),
+                  KnobFunction.screenBrightness => _textRow(
+                    Icons.brightness_6_rounded,
+                    'Screen brightness',
+                    '${(app.brightness * 100).round()}%',
                   ),
-                  child: switch (function) {
-                    KnobFunction.volume => _volumeRow(inCall, v, accent),
-                    KnobFunction.eq => _textRow(Icons.graphic_eq_rounded, 'EQ', eqPresets[app.eqPreset].name),
-                    KnobFunction.balance => _textRow(Icons.swap_horiz_rounded, 'Balance', balanceLabel(app.balance)),
-                  },
-                );
+                  KnobFunction.knobBrightness => _textRow(
+                    Icons.adjust_rounded,
+                    'Knob brightness',
+                    '${(app.knobBrightness * 100).round()}%',
+                  ),
+                });
               },
             ),
           ),
@@ -195,6 +247,17 @@ class _KnobControlState extends State<KnobControl> {
       ),
     );
   }
+
+  Widget _box(Widget child) => Container(
+    width: 380,
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    decoration: BoxDecoration(
+      color: HmiColors.surfaceHi,
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 16)],
+    ),
+    child: child,
+  );
 
   Widget _textRow(IconData icon, String label, String value) => Row(
     children: [
@@ -206,12 +269,12 @@ class _KnobControlState extends State<KnobControl> {
     ],
   );
 
-  Widget _volumeRow(bool inCall, double? v, Color accent) => Row(
+  Widget _volumeRow(bool inCall, double? v, Color accent, bool muted) => Row(
     children: [
       Icon(
         inCall
             ? Icons.phone_in_talk_rounded
-            : (v == null || v == 0
+            : (muted || v == null || v == 0
                   ? Icons.volume_off_rounded
                   : (v < 0.5 ? Icons.volume_down_rounded : Icons.volume_up_rounded)),
         size: 30,
@@ -236,7 +299,7 @@ class _KnobControlState extends State<KnobControl> {
             child: LinearProgressIndicator(
               value: v,
               minHeight: 12,
-              color: inCall ? HmiColors.ok : accent,
+              color: inCall ? HmiColors.ok : (muted ? HmiColors.textDim : accent),
               backgroundColor: HmiColors.outline,
             ),
           ),

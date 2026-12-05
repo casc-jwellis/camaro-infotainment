@@ -27,6 +27,12 @@ class PwEq implements EqOutput {
     }
   }
 
+  @override
+  Future<void> setMute(bool muted) async {
+    final r = await _run('wpctl', ['set-mute', '@DEFAULT_AUDIO_SINK@', muted ? '1' : '0']);
+    if (r.exitCode != 0) throw ProcessException('wpctl', ['set-mute'], '${r.stderr}'.trim(), r.exitCode);
+  }
+
   Future<int?> _findNode() async {
     final r = await _run('pw-dump', []);
     if (r.exitCode != 0) return null;

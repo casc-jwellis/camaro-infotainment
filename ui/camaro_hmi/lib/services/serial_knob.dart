@@ -23,6 +23,8 @@ class SerialKnob implements KnobService {
   String _volume = 'vol -';
   String? _accent;
   String _page = 'show volume';
+  String _muted = 'muted off';
+  String? _bright, _click;
 
   /// The knob's firmware version ("camaro-knob 1.1"), once it has answered.
   String? firmware;
@@ -88,6 +90,9 @@ class SerialKnob implements KnobService {
       if (_accent != null) _send(_accent!);
       _send(_volume);
       _send(_page);
+      _send(_muted);
+      if (_bright != null) _send(_bright!);
+      if (_click != null) _send(_click!);
       _send('mode ${_mode.name}');
       await cat.exitCode; // unplugged
       writer.kill();
@@ -130,6 +135,22 @@ class SerialKnob implements KnobService {
     final line = 'show $page';
     if (line == _page) return;
     _page = line;
+    _send(line);
+  }
+
+  @override
+  void setMuted(bool muted) => _set(muted ? 'muted on' : 'muted off', _muted, (l) => _muted = l);
+
+  @override
+  void setBrightness(double b) => _set('bright ${(b.clamp(0.1, 1.0) * 100).round()}', _bright, (l) => _bright = l);
+
+  @override
+  void setClick(bool on) => _set(on ? 'click on' : 'click off', _click, (l) => _click = l);
+
+  /// Sends [line] if it changed (and keeps it, to send again on connect).
+  void _set(String line, String? current, void Function(String) keep) {
+    if (line == current) return;
+    keep(line);
     _send(line);
   }
 

@@ -43,7 +43,8 @@ class CamaroHmi extends StatefulWidget {
   /// Where the remembered music and call volumes are kept (tests). Defaults to a file on Linux.
   final VolumeStore? volumeStore;
 
-  /// Where the EQ preset, balance and fade are kept (tests). Defaults to a file on Linux.
+  /// Where the settings (EQ, balance, fade, brightness, knob click) are kept (tests). Defaults
+  /// to a file on Linux.
   final VolumeStore? audioStore;
 
   @override
@@ -69,7 +70,11 @@ class _CamaroHmiState extends State<CamaroHmi> {
   void initState() {
     super.initState();
     // EQ preset, balance and fade: applied to the sound and kept on disk.
-    audio = AudioSettings(app: app, output: createEqOutput(), store: widget.audioStore ?? createVolumeStore('audio'));
+    audio = AudioSettings(
+      app: app,
+      output: createEqOutput(),
+      store: widget.audioStore ?? createVolumeStore('settings'),
+    );
   }
 
   @override
@@ -117,6 +122,19 @@ class _CamaroHmiState extends State<CamaroHmi> {
             ),
           },
           home: const ScaledCanvas(child: Shell()),
+          // Brightness: the HDMI screen's backlight can't be set from the Pi, so the app dims
+          // itself with a black layer on top (touches pass through).
+          builder: (context, child) => Stack(
+            children: [
+              child!,
+              if (app.brightness < 1)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ColoredBox(color: Colors.black.withValues(alpha: (1 - app.brightness) * 0.85)),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

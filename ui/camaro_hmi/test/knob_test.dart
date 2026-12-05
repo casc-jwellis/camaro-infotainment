@@ -19,6 +19,7 @@ void main() {
     expect(KnobEvent.parse('turn x'), isNull);
     expect(KnobEvent.parse('swipe up')!.action, KnobAction.swipeUp);
     expect(KnobEvent.parse('swipe down\r')!.action, KnobAction.swipeDown);
+    expect(KnobEvent.parse('tap')!.action, KnobAction.tap);
   });
 
   testWidgets('turn = volume with a volume bar, press = play/pause / answer / hang up, hold = hang up', (tester) async {
@@ -116,9 +117,23 @@ void main() {
     expect(find.text('15% L'), findsOneWidget);
 
     await send(const KnobEvent(KnobAction.swipeUp));
+    expect(knob.page, 'brightness 100');
+    final app = tester.state(find.byType(CamaroHmi)) as dynamic;
+    await send(const KnobEvent(KnobAction.turn, -4));
+    expect(knob.page, 'brightness 80');
+    expect(app.app.brightness, closeTo(0.8, 1e-9), reason: 'the Pi screen dims');
+    await send(const KnobEvent(KnobAction.turn, -100));
+    expect(app.app.brightness, closeTo(0.1, 1e-9), reason: 'never fully dark');
+
+    await send(const KnobEvent(KnobAction.swipeUp));
+    expect(knob.page, 'knob 80');
+    await send(const KnobEvent(KnobAction.turn, 2));
+    expect(knob.brightness, closeTo(0.9, 1e-9), reason: 'knob screen brightness');
+
+    await send(const KnobEvent(KnobAction.swipeUp));
     expect(knob.page, 'volume', reason: 'wraps round');
     await send(const KnobEvent(KnobAction.swipeDown));
-    expect(knob.page, 'balance -15');
+    expect(knob.page, 'knob 90');
 
     await tester.pump(const Duration(seconds: 11));
     expect(knob.page, 'volume', reason: 'back to volume after a while');
@@ -128,6 +143,54 @@ void main() {
     phone.answer();
     await send(const KnobEvent(KnobAction.swipeUp));
     expect(knob.page, 'volume');
+    phone.hangUp();
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('touch: tap mutes, swipe left / right changes track, swipe down declines a call', (tester) async {
+    tester.view.physicalSize = const Size(1024, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final knob = FakeKnob();
+    final media = MockMediaService();
+    final phone = MockPhoneService();
+    await tester.pumpWidget(CamaroHmi(media: media, phone: phone, camera: NoCameraService(), knob: knob));
+    await tester.pump();
+    Future<void> send(KnobEvent e) async {
+      knob.emit(e);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    expect(knob.click, isTrue);
+    await send(const KnobEvent(KnobAction.tap));
+    expect(knob.muted, isTrue, reason: 'music muted');
+    expect(find.text('Muted'), findsOneWidget);
+    await send(const KnobEvent(KnobAction.tap));
+    expect(knob.muted, isFalse);
+    await send(const KnobEvent(KnobAction.tap));
+    await send(const KnobEvent(KnobAction.turn, 1));
+    expect(knob.muted, isFalse, reason: 'turning the volume unmutes');
+
+    final track = media.current!.title;
+    await send(const KnobEvent(KnobAction.swipeLeft));
+    expect(media.current!.title, isNot(track), reason: 'next track');
+    await send(const KnobEvent(KnobAction.swipeRight));
+    expect(media.current!.title, track, reason: 'previous track');
+
+    phone.simulateIncoming();
+    await tester.pump();
+    await send(const KnobEvent(KnobAction.swipeDown));
+    expect(phone.state, CallState.idle, reason: 'swipe down declines');
+
+    phone.simulateIncoming();
+    phone.answer();
+    await tester.pump();
+    await send(const KnobEvent(KnobAction.tap));
+    expect(phone.muted, isTrue, reason: 'tap mutes the microphone in a call');
+    expect(knob.muted, isTrue);
+    await send(const KnobEvent(KnobAction.tap));
+    expect(phone.muted, isFalse);
     phone.hangUp();
     await tester.pump(const Duration(seconds: 2));
   });
@@ -159,25 +222,38 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(got, ['turn 1', 'turn -1', 'press', 'hold']);
-      expect(knob.firmware, 'camaro-knob 1.5');
-      expect(sent, ['ping', 'vol -', 'show volume', 'mode media'], reason: 'tells the knob its screen on connect');
+      expect(knob.firmware, 'camaro-knob 1.6');
+      expect(sent, [
+        'ping',
+        'vol -',
+        'show volume',
+        'muted off',
+        'mode media',
+      ], reason: 'tells the knob its screen on connect');
       knob.setVolume(0.5);
       knob.setVolume(0.5); // unchanged: not sent again
       knob.setAccent(0x3C82D0);
       knob.setPage('balance -15');
+      knob.setBrightness(0.5);
+      knob.setClick(false);
+      knob.setMuted(true);
       knob.setMode(KnobMode.ring);
       knob.setMode(KnobMode.call);
-      for (var i = 0; i < 100 && sent.length < 9; i++) {
+      for (var i = 0; i < 100 && sent.length < 13; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(sent, [
         'ping',
         'vol -',
         'show volume',
+        'muted off',
         'mode media',
         'vol 50',
         'accent 3c82d0',
         'show balance -15',
+        'bright 50',
+        'click off',
+        'muted on',
         'mode ring',
         'mode call',
       ]);

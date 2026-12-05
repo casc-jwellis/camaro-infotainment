@@ -1,7 +1,7 @@
 import 'dart:async';
 
 /// What the knob did. Turns arrive one per click; the app adds them up.
-enum KnobAction { turn, press, hold, swipeUp, swipeDown, swipeLeft, swipeRight }
+enum KnobAction { turn, press, hold, swipeUp, swipeDown, swipeLeft, swipeRight, tap }
 
 class KnobEvent {
   const KnobEvent(this.action, [this.steps = 0]);
@@ -11,7 +11,7 @@ class KnobEvent {
   final int steps;
 
   /// Parses a line from the knob firmware ("turn +1", "turn -1", "press", "hold",
-  /// "swipe up|down|left|right" on its touch screen).
+  /// "swipe up|down|left|right" and "tap" on its touch screen).
   static KnobEvent? parse(String line) {
     final l = line.trim();
     if (l == 'press') return const KnobEvent(KnobAction.press);
@@ -25,6 +25,8 @@ class KnobEvent {
         return const KnobEvent(KnobAction.swipeLeft);
       case 'swipe right':
         return const KnobEvent(KnobAction.swipeRight);
+      case 'tap':
+        return const KnobEvent(KnobAction.tap);
     }
     if (l.startsWith('turn ')) {
       final n = int.tryParse(l.substring(5).replaceFirst('+', ''));
@@ -63,8 +65,18 @@ abstract class KnobService {
   void setAccent(int rgb);
 
   /// What a turn adjusts outside calls, as the knob draws it: `volume`,
-  /// `eq PRESET COUNT GAIN,GAIN,GAIN,GAIN,GAIN NAME`, or `balance -100..100`.
+  /// `eq PRESET COUNT GAIN,GAIN,GAIN,GAIN,GAIN NAME`, `balance -100..100`, `brightness 0..100`
+  /// (the Pi's screen) or `knob 0..100` (the knob's own screen).
   void setPage(String page);
+
+  /// Music muted (media) / microphone muted (in a call), shown on the knob.
+  void setMuted(bool muted);
+
+  /// The knob screen's brightness (0.1..1).
+  void setBrightness(double brightness);
+
+  /// Whether the knob ticks on its buzzer for swipes and taps.
+  void setClick(bool on);
   void dispose();
 }
 
@@ -80,6 +92,12 @@ class NoKnob implements KnobService {
   void setAccent(int rgb) {}
   @override
   void setPage(String page) {}
+  @override
+  void setMuted(bool muted) {}
+  @override
+  void setBrightness(double brightness) {}
+  @override
+  void setClick(bool on) {}
   @override
   void dispose() {}
 }
@@ -105,6 +123,18 @@ class FakeKnob implements KnobService {
   String page = 'volume';
   @override
   void setPage(String page) => this.page = page;
+
+  bool muted = false;
+  @override
+  void setMuted(bool muted) => this.muted = muted;
+
+  double? brightness;
+  @override
+  void setBrightness(double brightness) => this.brightness = brightness;
+
+  bool? click;
+  @override
+  void setClick(bool on) => click = on;
   @override
   Stream<KnobEvent> get events => _events.stream;
   @override

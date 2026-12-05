@@ -4,7 +4,9 @@
 // The app tells the knob what a press will do ("mode media", "mode ring", "mode call"), the
 // volume ("vol 0".."vol 100", "vol -" for none) and its accent color ("accent RRGGBB"); the round
 // screen shows them (screen.cpp), and what a turn adjusts ("show volume", "show eq ...",
-// "show balance N"). Swipes on the touch screen are reported as "swipe up|down|left|right".
+// "show balance N", "show brightness N", "show knob N"), whether the music / microphone is
+// muted ("muted on|off"), its own brightness ("bright 10..100"), and whether touches click on
+// the buzzer ("click on|off"). Touches are reported as "swipe up|down|left|right" and "tap".
 // Optional keyboard mode (KEYBOARD below): turn = Tab / Shift+Tab, press = Enter, hold = Escape.
 #include <Arduino.h>
 #include <USB.h>
@@ -15,13 +17,14 @@
 #include "touch.h"
 
 // ---- Settings ----
-static const char *VERSION = "camaro-knob 1.5";
+static const char *VERSION = "camaro-knob 1.6";
 static const bool KEYBOARD = false;           // also send keys (focus navigation) as a USB keyboard
 static const bool REVERSE = false;            // turn direction backwards? flip this
 static const bool HALF_STEP = true;           // this knob rests at both 00 and 11: a click is half a cycle
 static const uint32_t HOLD_MS = 700;          // hold this long for Escape (Home)
 static const uint32_t DEBOUNCE_MS = 25;
 static const bool CLICK_SOUND = false;        // tick on the buzzer for each press / turn
+static bool touchClick = true;                // tick for swipes and taps (no physical click); app: "click on|off"
 
 USBHIDKeyboard Keyboard;
 
@@ -48,6 +51,14 @@ static void IRAM_ATTR onEncoder() {
 // ---- Buzzer ----
 static void tick(uint32_t hz = 4000, uint32_t ms = 4) {
   if (!CLICK_SOUND) return;
+  ledcWriteTone(0, hz);
+  delay(ms);
+  ledcWriteTone(0, 0);
+}
+
+static void touchTick() {
+  if (!touchClick) return;
+  const uint32_t hz = 3500, ms = 8;
   ledcWriteTone(0, hz);
   delay(ms);
   ledcWriteTone(0, 0);
@@ -82,6 +93,11 @@ static void handleLine(const String &cmd) {
   else if (cmd.startsWith("vol ")) screenVolume(cmd.substring(4).toInt());
   else if (cmd.startsWith("accent ") && cmd.length() == 13) screenAccent(strtoul(cmd.c_str() + 7, nullptr, 16));
   else if (cmd.startsWith("show ")) screenShow(cmd.c_str() + 5);
+  else if (cmd == "muted on") screenMuted(true);
+  else if (cmd == "muted off") screenMuted(false);
+  else if (cmd.startsWith("bright ")) screenBrightness(cmd.substring(7).toInt());
+  else if (cmd == "click on") touchClick = true;
+  else if (cmd == "click off") touchClick = false;
   // Anything else is ignored: a terminal that echoes our own output back must not start a loop.
 }
 
@@ -154,12 +170,18 @@ void loop() {
       line += c;
     }
   }
-  switch (touchLoop(down)) {
-    case Swipe::up: screenWake(); tick(3000, 6); Serial.println("swipe up"); break;
-    case Swipe::down: screenWake(); tick(3000, 6); Serial.println("swipe down"); break;
-    case Swipe::left: screenWake(); tick(3000, 6); Serial.println("swipe left"); break;
-    case Swipe::right: screenWake(); tick(3000, 6); Serial.println("swipe right"); break;
-    case Swipe::none: break;
+  const Swipe s = touchLoop(down, n != 0);
+  if (s != Swipe::none) {
+    screenWake();
+    touchTick();
+    switch (s) {
+      case Swipe::up: Serial.println("swipe up"); break;
+      case Swipe::down: Serial.println("swipe down"); break;
+      case Swipe::left: Serial.println("swipe left"); break;
+      case Swipe::right: Serial.println("swipe right"); break;
+      case Swipe::tap: Serial.println("tap"); break;
+      default: break;
+    }
   }
 
   screenLoop();

@@ -39,9 +39,22 @@ class SettingsPage extends StatelessWidget {
                   const SectionTitle('Display'),
                   _SliderRow(
                     icon: Icons.brightness_6_rounded,
-                    label: 'Brightness',
+                    label: 'Screen',
                     value: app.brightness,
+                    min: 0.1,
                     onChanged: (v) => app.update((s) => s.brightness = v),
+                  ),
+                  _SliderRow(
+                    icon: Icons.adjust_rounded,
+                    label: 'Knob',
+                    value: app.knobBrightness,
+                    min: 0.1,
+                    onChanged: (v) => app.update((s) => s.knobBrightness = v),
+                  ),
+                  _SwitchRow(
+                    label: 'Knob touch click',
+                    value: app.knobClick,
+                    onChanged: (v) => app.update((s) => s.knobClick = v),
                   ),
                   _SwitchRow(
                     label: '24-hour clock',
