@@ -144,8 +144,18 @@ Tap-to-unlock card, like a hotel key or Tesla key card. No battery, wallet-sized
 
 Stage 1 – controller, body bus, one window. **Ordered:** 2 ESP32-S3 boards (Lonely Binary,
 genuine ESP32-S3-WROOM-1U N16R8 module, external antenna included), SN65HVD230 CAN transceivers,
-optocoupler input board, rocker switches. **Still to buy:** H-bridge, bench supply, DC clamp meter,
-fuses/wire.
+optocoupler input board, rocker switches, 2 BTS7960 (IBT-2) H-bridges, fuse block + fuses,
+14 AWG wire. On hand: window kits (front + rear), Klein CL390 AC/DC clamp meter, signal wire,
+Wago connectors. Motor power on the bench: a **car battery** (the bench supply is too small for
+stall current), fused at the + terminal.
+
+Notes for wiring: IBT-2 logic VCC from the ESP32's **3.3 V** (not 5 V); its R_IS/L_IS current-sense
+pins need a divider before the ESP32 (they can reach ~5 V on a fault); optocoupler output side
+powered from 3.3 V; common ground between battery −, IBT-2 and ESP32.
+
+**First job when the parts arrive:** with each motor (one front, one rear) on the battery directly,
+measure running current up/down, stall current (1–2 s, 30 A fuse), full travel time and battery
+voltage. Then start the body controller firmware.
 
 | Item | Why |
 |---|---|
