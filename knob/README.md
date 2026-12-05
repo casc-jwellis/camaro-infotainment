@@ -51,11 +51,13 @@ it's unplugged/replugged or the power cycles).
 ## Check it
 
 ```bash
-lsusb | grep -i camaro
+grep -A1 -i 'camaro' /proc/bus/input/devices
 ```
 
-shows `Camaro HMI Camaro Knob`. Turn and press the knob while watching:
+shows `Camaro HMI Camaro Knob` as an input (keyboard) device. (Plain `lsusb` names devices from
+its own ID list, so it still says "Espressif".) To watch the knob's log, turn off the terminal's
+echo first, or it bounces the knob's output back to it:
 
 ```bash
-cat /dev/ttyACM0
+stty -F /dev/ttyACM0 raw -echo && cat /dev/ttyACM0
 ```

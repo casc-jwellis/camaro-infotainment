@@ -66,7 +66,7 @@ static String line;
 static void handleLine(const String &cmd) {
   if (cmd == "ping") Serial.printf("pong %s\n", VERSION);
   else if (cmd == "version") Serial.println(VERSION);
-  else if (cmd.length()) Serial.printf("? %s\n", cmd.c_str());
+  // Anything else is ignored: a terminal that echoes our own output back must not start a loop.
 }
 
 void setup() {
