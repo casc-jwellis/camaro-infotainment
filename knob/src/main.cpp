@@ -3,7 +3,8 @@
 //   turn = volume, press = play/pause / answer / hang up, hold = hang up.
 // The app tells the knob what a press will do ("mode media", "mode ring", "mode call"), the
 // volume ("vol 0".."vol 100", "vol -" for none) and its accent color ("accent RRGGBB"); the round
-// screen shows them (screen.cpp).
+// screen shows them (screen.cpp), and what a turn adjusts ("show volume", "show eq ...",
+// "show balance N"). Swipes on the touch screen are reported as "swipe up|down|left|right".
 // Optional keyboard mode (KEYBOARD below): turn = Tab / Shift+Tab, press = Enter, hold = Escape.
 #include <Arduino.h>
 #include <USB.h>
@@ -11,9 +12,10 @@
 
 #include "pins.h"
 #include "screen.h"
+#include "touch.h"
 
 // ---- Settings ----
-static const char *VERSION = "camaro-knob 1.4";
+static const char *VERSION = "camaro-knob 1.5";
 static const bool KEYBOARD = false;           // also send keys (focus navigation) as a USB keyboard
 static const bool REVERSE = false;            // turn direction backwards? flip this
 static const bool HALF_STEP = true;           // this knob rests at both 00 and 11: a click is half a cycle
@@ -79,6 +81,7 @@ static void handleLine(const String &cmd) {
   else if (cmd == "vol -") screenVolume(-1);
   else if (cmd.startsWith("vol ")) screenVolume(cmd.substring(4).toInt());
   else if (cmd.startsWith("accent ") && cmd.length() == 13) screenAccent(strtoul(cmd.c_str() + 7, nullptr, 16));
+  else if (cmd.startsWith("show ")) screenShow(cmd.c_str() + 5);
   // Anything else is ignored: a terminal that echoes our own output back must not start a loop.
 }
 
@@ -98,6 +101,7 @@ void setup() {
   Serial.begin(115200);
   USB.begin();
   screenBegin();
+  touchBegin();
 }
 
 void loop() {
@@ -150,6 +154,14 @@ void loop() {
       line += c;
     }
   }
+  switch (touchLoop(down)) {
+    case Swipe::up: screenWake(); tick(3000, 6); Serial.println("swipe up"); break;
+    case Swipe::down: screenWake(); tick(3000, 6); Serial.println("swipe down"); break;
+    case Swipe::left: screenWake(); tick(3000, 6); Serial.println("swipe left"); break;
+    case Swipe::right: screenWake(); tick(3000, 6); Serial.println("swipe right"); break;
+    case Swipe::none: break;
+  }
+
   screenLoop();
   delay(2);
 }

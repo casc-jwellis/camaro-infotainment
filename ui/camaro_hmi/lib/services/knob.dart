@@ -1,7 +1,7 @@
 import 'dart:async';
 
 /// What the knob did. Turns arrive one per click; the app adds them up.
-enum KnobAction { turn, press, hold }
+enum KnobAction { turn, press, hold, swipeUp, swipeDown, swipeLeft, swipeRight }
 
 class KnobEvent {
   const KnobEvent(this.action, [this.steps = 0]);
@@ -10,11 +10,22 @@ class KnobEvent {
   /// For turns: +1 per click clockwise, -1 counter-clockwise.
   final int steps;
 
-  /// Parses a line from the knob firmware ("turn +1", "turn -1", "press", "hold").
+  /// Parses a line from the knob firmware ("turn +1", "turn -1", "press", "hold",
+  /// "swipe up|down|left|right" on its touch screen).
   static KnobEvent? parse(String line) {
     final l = line.trim();
     if (l == 'press') return const KnobEvent(KnobAction.press);
     if (l == 'hold') return const KnobEvent(KnobAction.hold);
+    switch (l) {
+      case 'swipe up':
+        return const KnobEvent(KnobAction.swipeUp);
+      case 'swipe down':
+        return const KnobEvent(KnobAction.swipeDown);
+      case 'swipe left':
+        return const KnobEvent(KnobAction.swipeLeft);
+      case 'swipe right':
+        return const KnobEvent(KnobAction.swipeRight);
+    }
     if (l.startsWith('turn ')) {
       final n = int.tryParse(l.substring(5).replaceFirst('+', ''));
       if (n != null && n != 0) return KnobEvent(KnobAction.turn, n);
@@ -50,6 +61,10 @@ abstract class KnobService {
 
   /// The app's accent color (0xRRGGBB), for the knob's volume arc.
   void setAccent(int rgb);
+
+  /// What a turn adjusts outside calls, as the knob draws it: `volume`,
+  /// `eq PRESET COUNT GAIN,GAIN,GAIN,GAIN,GAIN NAME`, or `balance -100..100`.
+  void setPage(String page);
   void dispose();
 }
 
@@ -63,6 +78,8 @@ class NoKnob implements KnobService {
   void setVolume(double? volume) {}
   @override
   void setAccent(int rgb) {}
+  @override
+  void setPage(String page) {}
   @override
   void dispose() {}
 }
@@ -84,6 +101,10 @@ class FakeKnob implements KnobService {
   int? accent;
   @override
   void setAccent(int rgb) => accent = rgb;
+
+  String page = 'volume';
+  @override
+  void setPage(String page) => this.page = page;
   @override
   Stream<KnobEvent> get events => _events.stream;
   @override

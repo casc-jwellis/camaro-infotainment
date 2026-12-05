@@ -11,8 +11,7 @@ class AppState extends ChangeNotifier {
   double brightness = 0.8;
   double balance = 0; // -1 left .. 1 right
   double fade = 0; // -1 rear .. 1 front
-  double bass = 0; // -6 .. 6 dB
-  double treble = 0;
+  int eqPreset = 0; // index into eqPresets (services/audio.dart)
   bool use24h = false;
   bool guideLines = true;
   bool cameraMirror = true; // like a real backup camera: the picture matches the mirrors

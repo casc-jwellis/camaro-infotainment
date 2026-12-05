@@ -54,9 +54,18 @@ reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob
 
 | Knob | Action |
 |---|---|
+| Swipe up / down (knob screen) | Changes what a turn adjusts: volume → EQ preset → balance (and back). Goes back to volume after 10 s without use. Not during calls |
 | Turn | Volume of what's playing, with a volume bar on screen: during a call the call volume (16 steps: PipeWire `AudioGateway1.SpeakerVolume` / oFono `CallVolume`; where PipeWire has neither, e.g. Raspberry Pi OS, the volume of the call audio node itself via `pw-dump` + `wpctl`), otherwise the music (same as the Media slider) |
 | Press | Play/pause; answers an incoming call; hangs up during a call |
 | Hold | Hangs up / declines a call |
+
+**EQ presets and balance** (Settings > Audio, or the knob): Flat, Bass Boost, Rock, Pop, Vocal,
+Jazz, Classical, Loudness, Treble Boost; turning the knob on the EQ screen applies each preset as
+you pass it. Applied by PipeWire (`pi/pipewire/60-camaro-eq.conf`: five EQ bands and a level per
+channel, a WirePlumber 0.5 smart filter in front of the sound card) and saved with balance and
+fade in `~/.config/camaro-hmi/audio.json`. Install it once on the Pi with `pi/install-audio.sh`
+(restarts PipeWire; undo with `--remove`). Fade needs a sound card with separate front and rear
+outputs, so it's greyed out with the stereo Play! 3.
 
 The music volume and the call volume are remembered separately
 (`lib/services/volume_memory.dart`, saved in `~/.config/camaro-hmi/volume.json`, so they survive
@@ -67,7 +76,7 @@ the remembered value is put back if it drifts; turning the knob or moving the sl
 early, and from then on changes are remembered.
 
 The app keeps the knob's own screen showing what a press will do and the volume a turn changes
-(`mode media|ring|call`, `vol N`, `accent RRGGBB` over the same serial port; firmware 1.4): the
+(`mode media|ring|call`, `vol N`, `accent RRGGBB` over the same serial port; firmware 1.5): the
 speaker with a music volume arc in the accent color, the pulsing green Answer button while ringing,
 the red Hang up button during a call.
 

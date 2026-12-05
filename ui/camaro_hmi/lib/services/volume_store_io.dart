@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'volume_memory.dart';
 
-/// ~/.config/camaro-hmi/volume.json (in memory under `flutter test`).
-VolumeStore createVolumeStore() {
+/// ~/.config/camaro-hmi/`name`.json (in memory under `flutter test`).
+VolumeStore createVolumeStore([String name = 'volume']) {
   final env = Platform.environment;
   if (env['FLUTTER_TEST'] == 'true') return MemoryVolumeStore();
   final config = env['XDG_CONFIG_HOME'] ?? '${env['HOME'] ?? '.'}/.config';
-  return FileVolumeStore(File('$config/camaro-hmi/volume.json'));
+  return FileVolumeStore(File('$config/camaro-hmi/$name.json'));
 }
 
 class FileVolumeStore implements VolumeStore {

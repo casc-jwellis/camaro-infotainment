@@ -17,6 +17,8 @@ void main() {
     expect(KnobEvent.parse('hold')!.action, KnobAction.hold);
     expect(KnobEvent.parse('pong camaro-knob 1.1'), isNull);
     expect(KnobEvent.parse('turn x'), isNull);
+    expect(KnobEvent.parse('swipe up')!.action, KnobAction.swipeUp);
+    expect(KnobEvent.parse('swipe down\r')!.action, KnobAction.swipeDown);
   });
 
   testWidgets('turn = volume with a volume bar, press = play/pause / answer / hang up, hold = hang up', (tester) async {
@@ -82,6 +84,54 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('swipe up / down changes what a turn adjusts: volume, EQ preset, balance', (tester) async {
+    tester.view.physicalSize = const Size(1024, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final knob = FakeKnob();
+    final media = MockMediaService();
+    final phone = MockPhoneService();
+    await tester.pumpWidget(CamaroHmi(media: media, phone: phone, camera: NoCameraService(), knob: knob));
+    await tester.pump();
+    Future<void> send(KnobEvent e) async {
+      knob.emit(e);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    expect(knob.page, 'volume');
+    await send(const KnobEvent(KnobAction.swipeUp));
+    expect(knob.page, 'eq 0 9 0,0,0,0,0 Flat');
+    final volume = media.volume;
+    await send(const KnobEvent(KnobAction.turn, 2));
+    expect(knob.page, 'eq 2 9 4,1,-1,2,4 Rock');
+    expect(find.text('Rock'), findsOneWidget, reason: 'shown on the Pi too');
+    expect(media.volume, volume, reason: 'not the volume');
+    await send(const KnobEvent(KnobAction.turn, 100));
+    expect(knob.page, startsWith('eq 8 9 '), reason: 'stops at the last preset');
+
+    await send(const KnobEvent(KnobAction.swipeUp));
+    await send(const KnobEvent(KnobAction.turn, -3));
+    expect(knob.page, 'balance -15');
+    expect(find.text('15% L'), findsOneWidget);
+
+    await send(const KnobEvent(KnobAction.swipeUp));
+    expect(knob.page, 'volume', reason: 'wraps round');
+    await send(const KnobEvent(KnobAction.swipeDown));
+    expect(knob.page, 'balance -15');
+
+    await tester.pump(const Duration(seconds: 11));
+    expect(knob.page, 'volume', reason: 'back to volume after a while');
+
+    // In a call, turns are the call volume and swipes do nothing.
+    phone.simulateIncoming();
+    phone.answer();
+    await send(const KnobEvent(KnobAction.swipeUp));
+    expect(knob.page, 'volume');
+    phone.hangUp();
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   final hasPython = Process.runSync('which', ['python3']).exitCode == 0;
 
   test(
@@ -109,17 +159,28 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(got, ['turn 1', 'turn -1', 'press', 'hold']);
-      expect(knob.firmware, 'camaro-knob 1.4');
-      expect(sent, ['ping', 'vol -', 'mode media'], reason: 'tells the knob its screen on connect');
+      expect(knob.firmware, 'camaro-knob 1.5');
+      expect(sent, ['ping', 'vol -', 'show volume', 'mode media'], reason: 'tells the knob its screen on connect');
       knob.setVolume(0.5);
       knob.setVolume(0.5); // unchanged: not sent again
       knob.setAccent(0x3C82D0);
+      knob.setPage('balance -15');
       knob.setMode(KnobMode.ring);
       knob.setMode(KnobMode.call);
-      for (var i = 0; i < 100 && sent.length < 7; i++) {
+      for (var i = 0; i < 100 && sent.length < 9; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
-      expect(sent, ['ping', 'vol -', 'mode media', 'vol 50', 'accent 3c82d0', 'mode ring', 'mode call']);
+      expect(sent, [
+        'ping',
+        'vol -',
+        'show volume',
+        'mode media',
+        'vol 50',
+        'accent 3c82d0',
+        'show balance -15',
+        'mode ring',
+        'mode call',
+      ]);
       knob.dispose();
       helper.kill();
     },

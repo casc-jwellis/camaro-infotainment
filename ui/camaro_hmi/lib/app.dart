@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'services/app_state.dart';
+import 'services/audio.dart';
+import 'services/audio_factory.dart';
 import 'services/camera.dart';
 import 'services/camera_factory.dart';
 import 'services/hmi.dart';
@@ -24,7 +26,7 @@ class GoHomeIntent extends Intent {
 }
 
 class CamaroHmi extends StatefulWidget {
-  const CamaroHmi({super.key, this.media, this.phone, this.camera, this.knob, this.volumeStore});
+  const CamaroHmi({super.key, this.media, this.phone, this.camera, this.knob, this.volumeStore, this.audioStore});
 
   /// Override the media service (tests). Defaults to real Bluetooth on Linux.
   final MediaService? media;
@@ -40,6 +42,9 @@ class CamaroHmi extends StatefulWidget {
 
   /// Where the remembered music and call volumes are kept (tests). Defaults to a file on Linux.
   final VolumeStore? volumeStore;
+
+  /// Where the EQ preset, balance and fade are kept (tests). Defaults to a file on Linux.
+  final VolumeStore? audioStore;
 
   @override
   State<CamaroHmi> createState() => _CamaroHmiState();
@@ -58,10 +63,19 @@ class _CamaroHmiState extends State<CamaroHmi> {
     phone: phone,
     store: widget.volumeStore ?? createVolumeStore(),
   );
+  late final AudioSettings audio;
+
+  @override
+  void initState() {
+    super.initState();
+    // EQ preset, balance and fade: applied to the sound and kept on disk.
+    audio = AudioSettings(app: app, output: createEqOutput(), store: widget.audioStore ?? createVolumeStore('audio'));
+  }
 
   @override
   void dispose() {
     volumes.dispose();
+    audio.dispose();
     app.dispose();
     media.dispose();
     phone.dispose();

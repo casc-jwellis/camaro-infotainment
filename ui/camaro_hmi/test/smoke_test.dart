@@ -80,9 +80,11 @@ void main() {
     // Simulated reverse
     await tester.tap(find.text('Settings').first);
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.ensureVisible(find.byType(Switch).last);
+    final label = find.text('Simulate reverse gear');
+    await tester.scrollUntilVisible(label, 200, scrollable: find.byType(Scrollable).last);
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.byType(Switch).last);
+    final row = find.ancestor(of: label, matching: find.byType(Row)).first; // nearest
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('R'), findsOneWidget);
     await tester.tap(find.text('Exit simulated reverse'));

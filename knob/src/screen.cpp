@@ -4,6 +4,7 @@
 #include <Arduino_GFX_Library.h>
 #include <math.h>
 
+#include "font.h"
 #include "icons.h"
 #include "pins.h"
 
@@ -25,6 +26,11 @@ static bool ok = false;
 
 static ScreenMode mode = ScreenMode::media;
 static int volume = -1;
+enum class Page { volume, eq, balance };
+static Page page = Page::volume;
+static int eqIndex = 0, eqCount = 1, balance = 0;
+static int8_t eqGains[5] = {0, 0, 0, 0, 0};
+static char eqName[32] = "";
 static uint32_t lastUsed = 0, lastShift = 0, lastDraw = 0;
 static uint8_t shiftStep = 0;
 static bool dirty = true;
@@ -37,6 +43,7 @@ static uint16_t C_ACCENT = rgb(0xD0343B);  // Bolero Red, until the app says
 static const uint16_t C_OK = rgb(0x4CB77D);      // HmiColors.ok: answer
 static const uint16_t C_DANGER = rgb(0xE5484D);  // HmiColors.danger: hang up
 static const uint16_t C_TRACK = rgb(0x2B2F37);   // HmiColors.outline: empty part of a bar
+static const uint16_t C_GREY = rgb(0x959BA6);    // HmiColors.textDim
 
 static void brightness(uint8_t b) {
   if (b == level) return;
@@ -63,6 +70,31 @@ static void icon(const Icon &ic, int16_t cx, int16_t cy, uint16_t fg, uint16_t b
   }
 }
 
+// Text in the app's font, centred on cx, with its baseline at y.
+static int16_t textWidth(const char *s) {
+  int16_t w = 0;
+  for (; *s; s++) {
+    if (*s >= 32 && *s < 127) w += font_glyphs[*s - 32].advance;
+  }
+  return w;
+}
+
+static void text(const char *s, int16_t cx, int16_t y, uint16_t fg, uint16_t bg = 0) {
+  int16_t x = cx - textWidth(s) / 2;
+  for (; *s; s++) {
+    if (*s < 32 || *s >= 127) continue;
+    const Glyph &g = font_glyphs[*s - 32];
+    const uint8_t *p = font_alpha + g.offset;
+    for (int16_t j = 0; j < g.h; j++) {
+      for (int16_t i = 0; i < g.w; i++) {
+        const uint8_t a = *p++;
+        if (a) gfx->drawPixel(x + g.x + i, y + g.y + j, a == 255 ? fg : blend(fg, bg, a));
+      }
+    }
+    x += g.advance;
+  }
+}
+
 // A thick arc with round ends (angles in degrees, 0 = right, 90 = down).
 static void arc(float cx, float cy, float r, float t, float a0, float a1, uint16_t c) {
   const float step = max(0.5f, float((t / 5) / r * 180 / PI));
@@ -80,15 +112,57 @@ static void volumeArc(int16_t cx, int16_t cy, uint16_t c) {
   if (volume > 0) arc(cx, cy, R, T, start, start + sweep * volume / 100.0f, c);
 }
 
+// The EQ preset: its curve as five bars around a zero line, its name, and dots for where it is
+// in the list of presets.
+static void eqPage(int16_t cx, int16_t cy) {
+  const int16_t zero = cy - 40, spacing = 54, bw = 30, perDb = 9;
+  gfx->fillRect(cx - 140, zero - 1, 280, 3, C_TRACK);
+  for (int i = 0; i < 5; i++) {
+    const int16_t x = cx + (i - 2) * spacing - bw / 2, h = abs(eqGains[i]) * perDb;
+    if (h == 0) gfx->fillRoundRect(x, zero - 4, bw, 8, 4, C_ACCENT);
+    else gfx->fillRoundRect(x, eqGains[i] > 0 ? zero - h : zero, bw, h, 6, C_ACCENT);
+  }
+  text(eqName, cx, cy + 72, C_WHITE);
+  const int16_t gap = 20, x0 = cx - (eqCount - 1) * gap / 2;
+  for (int i = 0; i < eqCount; i++) {
+    gfx->fillCircle(x0 + i * gap, cy + 118, i == eqIndex ? 7 : 5, i == eqIndex ? C_ACCENT : C_TRACK);
+  }
+}
+
+// Balance: an arc across the top, filled from the centre towards the louder side, with a dot
+// at the balance point.
+static void balancePage(int16_t cx, int16_t cy) {
+  const float R = 150, T = 18, mid = 270, span = 70;
+  const float at = mid + span * balance / 100.0f;
+  arc(cx, cy, R, T, mid - span, mid + span, C_TRACK);
+  if (balance != 0) arc(cx, cy, R, T, min(mid, at), max(mid, at), C_ACCENT);
+  const float rad = at * DEG_TO_RAD;
+  gfx->fillCircle(cx + R * cosf(rad), cy + R * sinf(rad), 15, C_WHITE);
+  for (int s = -1; s <= 1; s += 2) {
+    const float e = (mid + s * (span + 12)) * DEG_TO_RAD;
+    text(s < 0 ? "L" : "R", cx + R * cosf(e), cy + R * sinf(e) + 52, C_GREY);
+  }
+  char label[16];
+  if (abs(balance) < 3) snprintf(label, sizeof label, "Center");
+  else snprintf(label, sizeof label, "%d%% %c", abs(balance), balance < 0 ? 'L' : 'R');
+  text(label, cx, cy + 34, C_WHITE);
+}
+
 static void draw() {
   static const int8_t shifts[][2] = {{0, 0}, {3, 0}, {3, 3}, {0, 3}, {-3, 3}, {-3, 0}, {-3, -3}, {0, -3}, {3, -3}};
   const int16_t cx = SCREEN_WIDTH / 2 + shifts[shiftStep][0], cy = SCREEN_HEIGHT / 2 + shifts[shiftStep][1];
   gfx->fillScreen(0);
   switch (mode) {
     case ScreenMode::media:
-      // Same icon as the app's volume bar.
-      icon(volume <= 0 ? ICON_VOLUME_OFF : (volume < 50 ? ICON_VOLUME_DOWN : ICON_VOLUME_UP), cx, cy, C_WHITE, 0);
-      volumeArc(cx, cy, C_ACCENT);
+      if (page == Page::eq) {
+        eqPage(cx, cy);
+      } else if (page == Page::balance) {
+        balancePage(cx, cy);
+      } else {
+        // Same icon as the app's volume bar.
+        icon(volume <= 0 ? ICON_VOLUME_OFF : (volume < 50 ? ICON_VOLUME_DOWN : ICON_VOLUME_UP), cx, cy, C_WHITE, 0);
+        volumeArc(cx, cy, C_ACCENT);
+      }
       break;
     case ScreenMode::ring:
       // The app's Answer button.
@@ -139,6 +213,29 @@ void screenAccent(uint32_t c) {
   const uint16_t c565 = rgb(c);
   if (c565 == C_ACCENT) return;
   C_ACCENT = c565;
+  dirty = true;
+}
+
+void screenShow(const char *spec) {
+  lastUsed = millis();
+  if (strcmp(spec, "volume") == 0) {
+    page = Page::volume;
+  } else if (strncmp(spec, "balance ", 8) == 0) {
+    page = Page::balance;
+    balance = constrain(atoi(spec + 8), -100, 100);
+  } else if (strncmp(spec, "eq ", 3) == 0) {
+    int g[5] = {0}, n = 0;
+    if (sscanf(spec + 3, "%d %d %d,%d,%d,%d,%d %n", &eqIndex, &eqCount, &g[0], &g[1], &g[2], &g[3], &g[4], &n) < 7) {
+      return;
+    }
+    eqCount = constrain(eqCount, 1, 12);
+    eqIndex = constrain(eqIndex, 0, eqCount - 1);
+    for (int i = 0; i < 5; i++) eqGains[i] = constrain(g[i], -6, 6);
+    strlcpy(eqName, spec + 3 + n, sizeof eqName);
+    page = Page::eq;
+  } else {
+    return;
+  }
   dirty = true;
 }
 

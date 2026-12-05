@@ -1,3 +1,3 @@
 import 'volume_memory.dart';
 
-VolumeStore createVolumeStore() => MemoryVolumeStore();
+VolumeStore createVolumeStore([String name = 'volume']) => MemoryVolumeStore();

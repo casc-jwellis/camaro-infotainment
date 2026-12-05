@@ -22,4 +22,4 @@ while True:
             line = line.strip().decode()
             print("got " + line, flush=True)
             if line == "ping":
-                os.write(m, b"pong camaro-knob 1.4\r\n")
+                os.write(m, b"pong camaro-knob 1.5\r\n")

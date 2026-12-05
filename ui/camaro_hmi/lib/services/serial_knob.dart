@@ -22,6 +22,7 @@ class SerialKnob implements KnobService {
   KnobMode _mode = KnobMode.media;
   String _volume = 'vol -';
   String? _accent;
+  String _page = 'show volume';
 
   /// The knob's firmware version ("camaro-knob 1.1"), once it has answered.
   String? firmware;
@@ -68,7 +69,11 @@ class SerialKnob implements KnobService {
           return;
         }
         final e = KnobEvent.parse(line);
-        if (e != null) _events.add(e);
+        if (e != null) {
+          _events.add(e);
+        } else if (line.startsWith('touch:') || line.startsWith('screen:')) {
+          debugPrint('Knob: $line'); // what the knob found at start-up
+        }
       });
       cat.stderr.drain<void>();
       // Lines to the knob go through one long-running writer, so a fast turn's volume updates
@@ -82,6 +87,7 @@ class SerialKnob implements KnobService {
       _send('ping');
       if (_accent != null) _send(_accent!);
       _send(_volume);
+      _send(_page);
       _send('mode ${_mode.name}');
       await cat.exitCode; // unplugged
       writer.kill();
@@ -116,6 +122,14 @@ class SerialKnob implements KnobService {
     final line = 'accent ${(rgb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
     if (line == _accent) return;
     _accent = line;
+    _send(line);
+  }
+
+  @override
+  void setPage(String page) {
+    final line = 'show $page';
+    if (line == _page) return;
+    _page = line;
     _send(line);
   }
 

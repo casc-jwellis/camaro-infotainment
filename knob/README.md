@@ -22,8 +22,18 @@ state, `vol 0`..`vol 100` (or `vol -`: no volume control) when the volume change
 | `ring` (phone ringing) | The app's green Answer button, pulsing | Answer |
 | `call` (dialing or in a call) | The app's red Hang up button | Hang up |
 
-The icons are Flutter's Material icons, rendered into `src/icons.h` by `tools/make_icons.py`
-(needs Pillow; pass the path to Flutter's `MaterialIcons-Regular.otf`) to change or add one.
+**Touch screen:** swipes are sent as `swipe up|down|left|right` (a press also touches the screen,
+so taps aren't used; a touch during a press is ignored). The app uses swipe up / down to change
+what a turn adjusts, and sends `show volume`, `show eq PRESET COUNT G1,G2,G3,G4,G5 NAME` or
+`show balance -100..100` for the knob to draw: the volume screen above; the EQ preset as five bars
+(its curve), its name and dots for its place in the list; balance as an arc across the top with a
+dot and "Center" / "20% L". At start-up the knob reports its touch chip (`touch: CST816`, logged
+by the app as `Knob: touch: ...`); the early boards' CHSC5816 isn't supported yet. Touch settings
+(minimum swipe length, `ROTATION`) are at the top of `src/touch.cpp`.
+
+The icons are Flutter's Material icons, rendered into `src/icons.h` (and the app's font,
+Roboto Medium, into `src/font.h`) by `tools/make_icons.py` (needs Pillow; pass the path to
+Flutter's `bin/cache/artifacts/material_fonts`) to change or add one.
 
 AMOLED screens burn in, so the speaker screen dims to a low glow after 10 s without the knob
 being touched (the call screen dims part way), and the picture moves a few pixels every minute.

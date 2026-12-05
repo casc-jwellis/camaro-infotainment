@@ -34,6 +34,8 @@
    - [x] Knob firmware step 1 (`knob/`): T-Encoder-Pro reports turn/press/hold over USB serial; the app uses it as a contextual volume knob (call volume during calls, else music; press = play/pause or answer, hold = hang up). Firmware 1.1 on the knob: music volume, call volume (via the call audio stream), press = answer, hold = hang up confirmed on the Pi
    - [x] Knob firmware 1.2: round screen shows what a press does (from `mode` lines the app sends), dimming and pixel shift against burn-in; press = hang up during a call. Confirmed on the knob
    - [x] Separate remembered music and call volumes, put back when switching modes and after restarts (saved on the Pi). Confirmed on the Pi
+   - [ ] EQ presets and balance applied by PipeWire (filter chain, `pi/install-audio.sh`), saved across restarts; knob firmware 1.5: swipe up / down on the knob screen picks volume / EQ / balance, turning applies it. Not yet confirmed on the Pi. For the AGL build: add the EQ config to `meta-camaro`. Fade: needs a 4-channel sound card
+   - [ ] Interior lights on the knob, once the body controller exists
    - [x] Knob firmware 1.4: the app's own icons (no text) and a music volume arc in the accent color (none around the Hang up button). Confirmed on the knob
    - [ ] Real services: KUKSA.val (vehicle), MPD/GStreamer (library, video)
    - [ ] Package into our AGL image (meta-flutter recipe) at step 4

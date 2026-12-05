@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../platform/platform.dart' as platform;
+import '../services/audio.dart';
 import '../services/hmi.dart';
 import '../services/phone.dart';
 import '../theme.dart';
@@ -64,7 +65,7 @@ class SettingsPage extends StatelessWidget {
                     value: app.balance,
                     min: -1,
                     max: 1,
-                    display: _lr(app.balance, 'L', 'R'),
+                    display: balanceLabel(app.balance),
                     onChanged: (v) => app.update((s) => s.balance = v),
                   ),
                   _SliderRow(
@@ -73,26 +74,36 @@ class SettingsPage extends StatelessWidget {
                     value: app.fade,
                     min: -1,
                     max: 1,
-                    display: _lr(app.fade, 'Rear', 'Front'),
-                    onChanged: (v) => app.update((s) => s.fade = v),
+                    display: 'n/a',
+                    // Front and rear get the same signal from a stereo sound card.
+                    onChanged: null,
                   ),
-                  _SliderRow(
-                    icon: Icons.graphic_eq_rounded,
-                    label: 'Bass',
-                    value: app.bass,
-                    min: -6,
-                    max: 6,
-                    display: '${app.bass.round()} dB',
-                    onChanged: (v) => app.update((s) => s.bass = v.roundToDouble()),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 38, bottom: 8),
+                    child: Text(
+                      'Fade needs a sound card with separate front and rear outputs',
+                      style: TextStyle(fontSize: 14, color: HmiColors.textDim),
+                    ),
                   ),
-                  _SliderRow(
-                    icon: Icons.graphic_eq_rounded,
-                    label: 'Treble',
-                    value: app.treble,
-                    min: -6,
-                    max: 6,
-                    display: '${app.treble.round()} dB',
-                    onChanged: (v) => app.update((s) => s.treble = v.roundToDouble()),
+                  const Row(
+                    children: [
+                      Icon(Icons.graphic_eq_rounded, color: HmiColors.textDim, size: 26),
+                      SizedBox(width: 12),
+                      Text('EQ', style: TextStyle(fontSize: 17)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (var i = 0; i < eqPresets.length; i++)
+                        ChoiceChip(
+                          label: Text(eqPresets[i].name, style: const TextStyle(fontSize: 16)),
+                          selected: app.eqPreset == i,
+                          onSelected: (_) => app.update((s) => s.eqPreset = i),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   const SectionTitle('Bluetooth'),
@@ -148,11 +159,6 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-
-  static String _lr(double v, String neg, String pos) {
-    if (v.abs() < 0.05) return 'Center';
-    return '${(v.abs() * 100).round()}% ${v < 0 ? neg : pos}';
-  }
 }
 
 class _Swatch extends StatelessWidget {
@@ -200,7 +206,7 @@ class _SliderRow extends StatelessWidget {
   final double min;
   final double max;
   final String? display;
-  final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChanged;
 
   @override
   Widget build(BuildContext context) => SizedBox(
