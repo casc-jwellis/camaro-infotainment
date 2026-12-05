@@ -50,11 +50,11 @@ the real versions can be dropped in without touching the screens:
 
 The LILYGO T-Encoder-Pro (firmware in `knob/`) reports over its USB serial port, which the app
 reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob*`, or set
-`CAMARO_KNOB`; reconnects when re-plugged):
+`CAMARO_KNOB`; reconnects when re-plugged; logs the knob's firmware version as `Knob: firmware ...`):
 
 | Knob | Action |
 |---|---|
-| Turn | Volume of what's playing, with a volume bar on screen: during a call the call volume (hands-free speaker gain, 16 levels: PipeWire `AudioGateway1.SpeakerVolume` / oFono `CallVolume`), otherwise the music (same as the Media slider) |
+| Turn | Volume of what's playing, with a volume bar on screen: during a call the call volume (16 steps: PipeWire `AudioGateway1.SpeakerVolume` / oFono `CallVolume`; where PipeWire has neither, e.g. Raspberry Pi OS, the volume of the call audio node itself via `pw-dump` + `wpctl`), otherwise the music (same as the Media slider) |
 | Press | Play/pause; answers an incoming call |
 | Hold | Hangs up / declines a call |
 

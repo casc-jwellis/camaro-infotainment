@@ -72,23 +72,15 @@ void main() {
   test(
     'SerialKnob reads the knob\'s lines from a serial port (pseudo-terminal)',
     () async {
-      // A pseudo-terminal stands in for the knob: the helper prints the port name, then writes
-      // what we send to its stdin.
-      final helper = await Process.start('python3', [
-        '-c',
-        'import os,sys,tty\n'
-            'm,s=os.openpty()\n'
-            'print(os.ttyname(s),flush=True)\n'
-            'for line in sys.stdin:\n'
-            '    os.write(m,line.encode())\n',
-      ]);
+      // A pseudo-terminal stands in for the knob (test/fixtures/fake_knob_tty.py): it forwards
+      // what we write to its stdin, and answers the app's "ping".
+      final helper = await Process.start('python3', ['test/fixtures/fake_knob_tty.py']);
       final lines = helper.stdout.transform(const SystemEncoding().decoder).asBroadcastStream();
       final port = (await lines.first).trim();
       final knob = SerialKnob(findPort: () async => port, retryEvery: const Duration(milliseconds: 100));
       final got = <String>[];
       knob.events.listen((e) => got.add('$e'));
       await Future<void>.delayed(const Duration(milliseconds: 500));
-      helper.stdin.writeln('pong camaro-knob 1.1');
       helper.stdin.writeln('turn +1');
       helper.stdin.writeln('turn -1');
       helper.stdin.writeln('press');
@@ -98,6 +90,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(got, ['turn 1', 'turn -1', 'press', 'hold']);
+      expect(knob.firmware, 'camaro-knob 1.1');
       knob.dispose();
       helper.kill();
     },

@@ -56,6 +56,12 @@ abstract class PhoneService extends ChangeNotifier {
   /// Sets the call volume (the hands-free link has 16 levels, so it moves in steps of 1/15).
   void setCallVolume(double v) {}
 
+  /// Turns the call volume up (+) or down (-) by knob clicks, 1/15 each.
+  void stepCallVolume(int clicks) {
+    final v = callVolume;
+    if (v != null) setCallVolume((v + clicks / 15).clamp(0.0, 1.0));
+  }
+
   void dial(Contact c);
   void answer();
   void hangUp();

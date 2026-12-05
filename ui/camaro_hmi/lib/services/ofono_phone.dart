@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import 'bluez_devices.dart';
 import 'pbap.dart';
+import 'pw_call_volume.dart';
 import 'phone.dart';
 
 /// Where to find the oFono-style telephony API.
@@ -40,12 +41,14 @@ class OfonoPhoneService extends PhoneService {
     required List<TelephonyEndpoint> endpoints,
     BluezDevices? devices,
     PhoneBook? phoneBook,
+    PwCallVolume? callAudioVolume,
     Future<void> Function(bool muted)? setMicMute,
     Duration retryEvery = const Duration(seconds: 5),
     Duration handsFreeCheckEvery = const Duration(seconds: 10),
   }) : _endpoints = endpoints,
        _devices = devices,
        _book = phoneBook,
+       _pwVolume = callAudioVolume ?? PwCallVolume(),
        _setMicMute = setMicMute ?? _wpctlMute,
        _retryEvery = retryEvery {
     _devices?.addListener(_devicesChanged);
@@ -201,13 +204,50 @@ class OfonoPhoneService extends PhoneService {
   bool _speakerBusy = false;
   int get _speakerMax => _native ? 15 : 100;
 
+  // Fallback when the telephony service has no speaker volume (older PipeWire): the loudness of
+  // the call audio stream itself.
+  final PwCallVolume _pwVolume;
+
   @override
-  double? get callVolume => _modem == null || _speaker == null ? null : _speaker! / _speakerMax;
+  double? get callVolume {
+    if (_modem == null) return null;
+    if (_speaker != null) return _speaker! / _speakerMax;
+    return _calls.isEmpty ? null : _pwVolume.volume;
+  }
+
+  Future<void> _refreshCallAudio() async {
+    if (_speaker != null || _calls.isEmpty) return;
+    await _pwVolume.refresh(phoneAddress: _devices?.phoneAddress);
+    notifyListeners();
+  }
+
+  @override
+  void stepCallVolume(int clicks) {
+    if (_modem == null || _calls.isEmpty) return;
+    if (_speaker != null) return super.stepCallVolume(clicks);
+    unawaited(() async {
+      if (_pwVolume.volume == null) await _pwVolume.refresh(phoneAddress: _devices?.phoneAddress);
+      final v = _pwVolume.volume;
+      if (v == null) {
+        debugPrint('Call volume: no call audio found');
+        notifyListeners();
+        return;
+      }
+      await _pwVolume.set((v + clicks / 15).clamp(0.0, 1.0), phoneAddress: _devices?.phoneAddress);
+      notifyListeners();
+    }());
+  }
 
   @override
   void setCallVolume(double v) {
     final modem = _modem;
-    if (modem == null || _speaker == null) return;
+    if (modem == null) return;
+    if (_speaker == null) {
+      if (_calls.isEmpty) return;
+      unawaited(_pwVolume.set(v, phoneAddress: _devices?.phoneAddress).then((_) => notifyListeners()));
+      notifyListeners();
+      return;
+    }
     final n = (v.clamp(0.0, 1.0) * _speakerMax).round();
     if (n == _speaker) return;
     _speaker = n;
@@ -577,6 +617,9 @@ class OfonoPhoneService extends PhoneService {
     }
     _calls[path] = _Call(path, props);
     showCallScreen = true; // every new call brings the call screen up
+    // The call audio may connect a moment later (on answer): look for it now and again shortly.
+    unawaited(_refreshCallAudio());
+    Timer(const Duration(seconds: 2), () => unawaited(_refreshCallAudio()));
   }
 
   void _removeCall(DBusObjectPath path) {
@@ -592,6 +635,7 @@ class OfonoPhoneService extends PhoneService {
 
   void _callsEnded() {
     showCallScreen = false;
+    _pwVolume.reset();
     // The phone writes its call log a moment after the call ends.
     _historyRefresh?.cancel();
     _historyRefresh = Timer(const Duration(seconds: 3), () => _book?.refreshHistory());

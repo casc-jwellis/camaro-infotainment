@@ -18,6 +18,9 @@ class SerialKnob implements KnobService {
   final Duration retryEvery;
   final _events = StreamController<KnobEvent>.broadcast();
   Process? _cat;
+
+  /// The knob's firmware version ("camaro-knob 1.1"), once it has answered.
+  String? firmware;
   Timer? _retry;
   bool _disposed = false;
 
@@ -52,10 +55,26 @@ class SerialKnob implements KnobService {
       _cat = cat;
       debugPrint('Knob: connected on $port');
       cat.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
+        if (line.startsWith('pong ')) {
+          firmware = line.substring(5).trim();
+          debugPrint('Knob: firmware $firmware');
+          if (firmware == 'camaro-knob 1.0') {
+            debugPrint('Knob: old firmware (also types Tab/Enter): flash knob/ again');
+          }
+          return;
+        }
         final e = KnobEvent.parse(line);
         if (e != null) _events.add(e);
       });
       cat.stderr.drain<void>();
+      // Ask which firmware it runs (logged, for checking an update took).
+      try {
+        // (Through the shell: dart:io's file writes try to seek or truncate, which a tty refuses.)
+        final r = await Process.run('sh', ['-c', 'printf "ping\\n" > "\$1"', 'sh', port]);
+        if (r.exitCode != 0) throw ProcessException('sh', [port], '${r.stderr}', r.exitCode);
+      } catch (e) {
+        debugPrint('Knob: ping failed: $e');
+      }
       await cat.exitCode; // unplugged
       if (_cat == cat) {
         _cat = null;

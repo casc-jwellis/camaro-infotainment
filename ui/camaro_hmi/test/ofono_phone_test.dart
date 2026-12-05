@@ -5,8 +5,11 @@ import 'dart:io';
 import 'package:camaro_hmi/services/bluez_devices.dart';
 import 'package:camaro_hmi/services/ofono_phone.dart';
 import 'package:camaro_hmi/services/phone.dart';
+import 'package:camaro_hmi/services/pw_call_volume.dart';
 import 'package:dbus/dbus.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'pw_call_volume_test.dart' show FakePw;
 
 /// Runs OfonoPhoneService against fake telephony services on a private D-Bus daemon:
 /// PipeWire's (Raspberry Pi OS) and oFono's (AGL). Skipped where dbus-daemon isn't installed.
@@ -133,6 +136,31 @@ void main() {
     expect(phone.other!.name, 'Garage');
     phone.hangUp();
     await until(() => phone.state == CallState.idle, 'hung up');
+    phone.dispose();
+    await fake.close();
+  }, skip: skip);
+
+  test('Older PipeWire without SpeakerVolume: the knob sets the call audio volume instead', () async {
+    final fake = await _FakeTelephony.start(address, 'org.pipewire.Telephony', '/org/pipewire/Telephony');
+    fake.ag.hasSpeaker = false;
+    final pw = FakePw();
+    final phone = OfonoPhoneService(
+      endpoints: [endpoint('org.pipewire.Telephony', '/org/pipewire/Telephony')],
+      callAudioVolume: PwCallVolume(run: pw.run),
+      setMicMute: (_) async {},
+      retryEvery: const Duration(milliseconds: 100),
+    );
+    await until(() => phone.connected, 'connects');
+    expect(phone.callVolume, isNull, reason: 'no call, no call volume');
+    await fake.ag.addCall('active', '5550101967', name: 'Home');
+    await until(() => phone.callVolume == 0.40, 'reads the call audio volume');
+    phone.stepCallVolume(3);
+    await until(() => pw.sets.isNotEmpty, 'sets it');
+    expect(pw.sets.single, '42=${(0.40 + 3 / 15).toStringAsFixed(3)}');
+    expect(phone.callVolume, closeTo(0.6, 1e-9));
+    phone.hangUp();
+    await until(() => phone.state == CallState.idle);
+    expect(phone.callVolume, isNull);
     phone.dispose();
     await fake.close();
   }, skip: skip);
@@ -341,6 +369,7 @@ class _Ag extends DBusObject {
   String dialed = '';
   int holdAndAnswer = 0;
   int speaker = 9; // HFP gain 0..15 (oFono: 0..100)
+  bool hasSpeaker = true; // older PipeWire: no SpeakerVolume
   final speakerSets = <int>[];
 
   /// The volume changed on the phone itself.
@@ -379,7 +408,7 @@ class _Ag extends DBusObject {
           'Powered': DBusBoolean(powered),
           'Online': DBusBoolean(online),
         }
-      : {'Address': const DBusString('04:00:6E:89:73:26'), 'SpeakerVolume': DBusByte(speaker)};
+      : {'Address': const DBusString('04:00:6E:89:73:26'), if (hasSpeaker) 'SpeakerVolume': DBusByte(speaker)};
 
   Future<_CallObj> addCall(String state, String number, {String name = ''}) async {
     final c = _CallObj(this, DBusObjectPath('${path.value}/call${_n++}'), state, number, name);

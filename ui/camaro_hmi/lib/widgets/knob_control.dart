@@ -16,9 +16,6 @@ class KnobControl extends StatefulWidget {
   /// Music volume change per knob click (0..1 scale): about 33 clicks from silent to full.
   static const step = 0.03;
 
-  /// Call volume change per click: one of the hands-free link's 16 levels.
-  static const callStep = 1 / 15;
-
   @override
   State<KnobControl> createState() => _KnobControlState();
 }
@@ -45,9 +42,8 @@ class _KnobControlState extends State<KnobControl> {
     final media = hmi.media, phone = hmi.phone;
     switch (e.action) {
       case KnobAction.turn:
-        final cv = phone.callVolume;
         if (phone.state != CallState.idle) {
-          if (cv != null) phone.setCallVolume((cv + e.steps * KnobControl.callStep).clamp(0.0, 1.0));
+          phone.stepCallVolume(e.steps);
         } else if (media.hasVolume) {
           media.setVolume((media.volume + e.steps * KnobControl.step).clamp(0.0, 1.0));
         }
