@@ -1,0 +1,144 @@
+// Camaro knob firmware, step 1: the knob is a USB keyboard for the Camaro HMI.
+//   turn right = Tab, turn left = Shift+Tab (move focus), press = Enter, hold = Escape (Home).
+// It's also a USB serial port (/dev/ttyACM0 on the Pi) that logs events and answers "ping";
+// step 2 uses it to send now-playing / caller info to the round screen.
+#include <Arduino.h>
+#include <USB.h>
+#include <USBHIDKeyboard.h>
+
+#include "pins.h"
+
+// ---- Settings ----
+static const char *VERSION = "camaro-knob 1.0";
+static const bool REVERSE = false;            // turn direction backwards? flip this
+static const bool HALF_STEP = false;          // one click moves two places? leave; half as many? set true
+static const uint32_t HOLD_MS = 700;          // hold this long for Escape (Home)
+static const uint32_t DEBOUNCE_MS = 25;
+static const bool CLICK_SOUND = false;        // tick on the buzzer for each press / turn
+
+USBHIDKeyboard Keyboard;
+
+// ---- Rotary encoder (interrupt-driven quadrature decode) ----
+// Each valid A/B transition is +1 / -1; a detent is counted when the encoder settles back at
+// its rest position, so contact bounce and missed edges can't add up to extra clicks.
+static volatile int32_t detents = 0;
+static volatile int8_t partial = 0;
+static volatile uint8_t lastAB = 0;
+
+static void IRAM_ATTR onEncoder() {
+  static const int8_t step[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
+  const uint8_t ab = (digitalRead(KNOB_DATA_A) << 1) | digitalRead(KNOB_DATA_B);
+  partial += step[(lastAB << 2) | ab];
+  lastAB = ab;
+  const bool rest = ab == 0b11 || (HALF_STEP && ab == 0b00);
+  if (rest) {
+    if (partial >= 2) detents++;
+    else if (partial <= -2) detents--;
+    partial = 0;
+  }
+}
+
+// ---- Buzzer ----
+static void tick(uint32_t hz = 4000, uint32_t ms = 4) {
+  if (!CLICK_SOUND) return;
+  ledcWriteTone(0, hz);
+  delay(ms);
+  ledcWriteTone(0, 0);
+}
+
+// ---- Key presses ----
+static void sendTab(bool back) {
+  if (back) Keyboard.press(KEY_LEFT_SHIFT);
+  Keyboard.press(KEY_TAB);
+  delay(4);
+  Keyboard.releaseAll();
+}
+
+static void sendKey(uint8_t key) {
+  Keyboard.press(key);
+  delay(4);
+  Keyboard.releaseAll();
+}
+
+// ---- Serial commands from the Pi ----
+static String line;
+
+static void handleLine(const String &cmd) {
+  if (cmd == "ping") Serial.printf("pong %s\n", VERSION);
+  else if (cmd == "version") Serial.println(VERSION);
+  else if (cmd.length()) Serial.printf("? %s\n", cmd.c_str());
+}
+
+void setup() {
+  // The round screen stays off until step 2 drives it.
+  pinMode(SCREEN_EN, OUTPUT);
+  digitalWrite(SCREEN_EN, LOW);
+
+  pinMode(KNOB_DATA_A, INPUT_PULLUP);
+  pinMode(KNOB_DATA_B, INPUT_PULLUP);
+  pinMode(KNOB_KEY, INPUT_PULLUP);
+  lastAB = (digitalRead(KNOB_DATA_A) << 1) | digitalRead(KNOB_DATA_B);
+  attachInterrupt(KNOB_DATA_A, onEncoder, CHANGE);
+  attachInterrupt(KNOB_DATA_B, onEncoder, CHANGE);
+
+  ledcSetup(0, 4000, 8);
+  ledcAttachPin(BUZZER_DATA, 0);
+  ledcWriteTone(0, 0);
+
+  USB.productName("Camaro Knob");
+  USB.manufacturerName("Camaro HMI");
+  Keyboard.begin();
+  Serial.begin(115200);
+  USB.begin();
+}
+
+void loop() {
+  static uint32_t pressedAt = 0;
+  static bool down = false, held = false;
+  static uint32_t lastChange = 0;
+
+  // Turns: send one key per detent, in order.
+  noInterrupts();
+  const int32_t n = detents;
+  detents = 0;
+  interrupts();
+  for (int32_t i = 0; i < abs(n); i++) {
+    const bool right = (n > 0) != REVERSE;
+    sendTab(!right);
+    tick(3000, 2);
+    Serial.println(right ? "turn +1" : "turn -1");
+  }
+
+  // Press: Enter on release, Escape once held long enough.
+  const bool now = digitalRead(KNOB_KEY) == LOW;
+  const uint32_t t = millis();
+  if (now != down && t - lastChange > DEBOUNCE_MS) {
+    lastChange = t;
+    down = now;
+    if (down) {
+      pressedAt = t;
+      held = false;
+      tick();
+    } else if (!held) {
+      sendKey(KEY_RETURN);
+      Serial.println("press");
+    }
+  }
+  if (down && !held && t - pressedAt >= HOLD_MS) {
+    held = true;
+    sendKey(KEY_ESC);
+    tick(2000, 30);
+    Serial.println("hold");
+  }
+
+  while (Serial.available()) {
+    const char c = Serial.read();
+    if (c == '\n' || c == '\r') {
+      handleLine(line);
+      line = "";
+    } else if (line.length() < 200) {
+      line += c;
+    }
+  }
+  delay(2);
+}

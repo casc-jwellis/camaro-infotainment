@@ -48,7 +48,7 @@ the real versions can be dropped in without touching the screens:
 
 ## Rotary knob
 
-The LILYGO T-Encoder-Pro will act as a USB keyboard: turn = Tab / Shift+Tab (moves focus),
+The LILYGO T-Encoder-Pro acts as a USB keyboard (firmware in `knob/`): turn = Tab / Shift+Tab (moves focus),
 press = Enter, long press = Escape (back to Home). The UI already handles these keys.
 
 ## Run it
