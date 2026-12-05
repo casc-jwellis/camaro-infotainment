@@ -13,7 +13,7 @@
 #include "screen.h"
 
 // ---- Settings ----
-static const char *VERSION = "camaro-knob 1.3";
+static const char *VERSION = "camaro-knob 1.4";
 static const bool KEYBOARD = false;           // also send keys (focus navigation) as a USB keyboard
 static const bool REVERSE = false;            // turn direction backwards? flip this
 static const bool HALF_STEP = true;           // this knob rests at both 00 and 11: a click is half a cycle

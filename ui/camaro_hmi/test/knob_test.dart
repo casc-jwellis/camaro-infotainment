@@ -109,7 +109,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
       expect(got, ['turn 1', 'turn -1', 'press', 'hold']);
-      expect(knob.firmware, 'camaro-knob 1.3');
+      expect(knob.firmware, 'camaro-knob 1.4');
       expect(sent, ['ping', 'vol -', 'mode media'], reason: 'tells the knob its screen on connect');
       knob.setVolume(0.5);
       knob.setVolume(0.5); // unchanged: not sent again

@@ -30,19 +30,25 @@ class HomePage extends StatelessWidget {
                     builder: (context, now) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              fmtTime(now, use24h: hmi.app.use24h),
-                              style: const TextStyle(fontSize: 84, fontWeight: FontWeight.w300, height: 1.05),
-                            ),
-                            if (!hmi.app.use24h) ...[
-                              const SizedBox(width: 8),
-                              Text(amPm(now), style: const TextStyle(fontSize: 26, color: HmiColors.textDim)),
+                        // Shrinks to fit for the widest times ("12:58 PM").
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                fmtTime(now, use24h: hmi.app.use24h),
+                                style: const TextStyle(fontSize: 84, fontWeight: FontWeight.w300, height: 1.05),
+                              ),
+                              if (!hmi.app.use24h) ...[
+                                const SizedBox(width: 8),
+                                Text(amPm(now), style: const TextStyle(fontSize: 26, color: HmiColors.textDim)),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                         Text(fmtDate(now), style: const TextStyle(fontSize: 20, color: HmiColors.textDim)),
                       ],

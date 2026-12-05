@@ -34,7 +34,7 @@ static uint16_t rgb(uint32_t c) { return ((c >> 8) & 0xF800) | ((c >> 5) & 0x07E
 // The app's colors (lib/theme.dart).
 static const uint16_t C_WHITE = 0xFFFF;
 static uint16_t C_ACCENT = rgb(0xD0343B);  // Bolero Red, until the app says
-static const uint16_t C_OK = rgb(0x4CB77D);      // HmiColors.ok: answer, call volume
+static const uint16_t C_OK = rgb(0x4CB77D);      // HmiColors.ok: answer
 static const uint16_t C_DANGER = rgb(0xE5484D);  // HmiColors.danger: hang up
 static const uint16_t C_TRACK = rgb(0x2B2F37);   // HmiColors.outline: empty part of a bar
 
@@ -72,7 +72,7 @@ static void arc(float cx, float cy, float r, float t, float a0, float a1, uint16
   }
 }
 
-// The volume around the edge: 270 degrees, open at the bottom, filling clockwise.
+// The music volume around the edge: 270 degrees, open at the bottom, filling clockwise.
 static void volumeArc(int16_t cx, int16_t cy, uint16_t c) {
   if (volume < 0) return;
   const float R = 176, T = 18, start = 135, sweep = 270;
@@ -96,10 +96,9 @@ static void draw() {
       icon(ICON_CALL, cx, cy, C_WHITE, C_OK);
       break;
     case ScreenMode::call:
-      // The app's Hang up button, inside the call volume.
+      // The app's Hang up button.
       gfx->fillCircle(cx, cy, 145, C_DANGER);
       icon(ICON_CALL_END, cx, cy, C_WHITE, C_DANGER);
-      volumeArc(cx, cy, C_OK);
       break;
   }
   gfx->flush();

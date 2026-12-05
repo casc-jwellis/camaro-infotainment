@@ -2,7 +2,7 @@
 // The knob's round AMOLED: shows what a press will do, with the Camaro HMI's own icons.
 //   media: speaker (volume up / down / off) and a volume arc   (press = play/pause)
 //   ring:  green circle with the answer phone, pulsing          (press = answer)
-//   call:  red circle with the hang-up phone and a call volume arc (press = hang up)
+//   call:  red circle with the hang-up phone                   (press = hang up)
 #include <stdint.h>
 
 enum class ScreenMode { media, ring, call };
