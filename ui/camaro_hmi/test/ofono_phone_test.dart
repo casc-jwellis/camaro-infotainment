@@ -50,6 +50,13 @@ void main() {
     expect(phone.state, CallState.idle);
     expect(fake.ag.getModemsCalled, isFalse, reason: 'PipeWire is discovered with its own API');
 
+    // Call volume: HFP gain 0..15.
+    expect(phone.callVolume, closeTo(9 / 15, 1e-9));
+    phone.setCallVolume(12 / 15);
+    await until(() => fake.ag.speakerSets.contains(12), 'sets SpeakerVolume');
+    await fake.ag.phoneSetsSpeaker(4);
+    await until(() => phone.callVolume == 4 / 15, 'follows the phone');
+
     // Incoming call, answered.
     await fake.ag.addCall('incoming', '+15550101967', name: 'Garage');
     await until(() => phone.state == CallState.incoming, 'rings');
@@ -181,6 +188,13 @@ void main() {
     await until(() => phone.connected, 'modem online');
     expect(fake.ag.getModemsCalled, isTrue);
     expect(fake.ag.setProps, containsAll(['Powered', 'Online']));
+    // Call volume: oFono CallVolume 0..100.
+    await until(() => phone.callVolume != null, 'reads CallVolume');
+    expect(phone.callVolume, closeTo(0.09, 1e-9));
+    phone.setCallVolume(0.5);
+    await until(() => fake.ag.speakerSets.contains(50), 'sets CallVolume');
+    await fake.ag.phoneSetsSpeaker(30);
+    await until(() => phone.callVolume == 0.3, 'follows the phone');
     await fake.ag.addCall('incoming', '5550104411', name: 'Mom');
     await until(() => phone.state == CallState.incoming);
     expect(phone.other!.name, 'Mom');
@@ -326,6 +340,32 @@ class _Ag extends DBusObject {
   String tones = '';
   String dialed = '';
   int holdAndAnswer = 0;
+  int speaker = 9; // HFP gain 0..15 (oFono: 0..100)
+  final speakerSets = <int>[];
+
+  /// The volume changed on the phone itself.
+  Future<void> phoneSetsSpeaker(int v) async {
+    speaker = v;
+    if (ofono) {
+      await emitSignal('org.ofono.CallVolume', 'PropertyChanged', [
+        const DBusString('SpeakerVolume'),
+        DBusVariant(DBusByte(v)),
+      ]);
+    } else {
+      await emitPropertiesChanged(_pwAg, changedProperties: {'SpeakerVolume': DBusByte(v)});
+    }
+  }
+
+  @override
+  Future<DBusMethodResponse> setProperty(String interface, String name, DBusValue value) async {
+    if (!ofono && interface == _pwAg && name == 'SpeakerVolume') {
+      speaker = (value as DBusByte).value;
+      speakerSets.add(speaker);
+      return DBusMethodSuccessResponse();
+    }
+    return DBusMethodErrorResponse.propertyReadOnly();
+  }
+
   int _n = 0;
 
   List<String> get _ifaceList => online ? ['org.ofono.VoiceCallManager'] : [];
@@ -339,7 +379,7 @@ class _Ag extends DBusObject {
           'Powered': DBusBoolean(powered),
           'Online': DBusBoolean(online),
         }
-      : {'Address': const DBusString('04:00:6E:89:73:26')};
+      : {'Address': const DBusString('04:00:6E:89:73:26'), 'SpeakerVolume': DBusByte(speaker)};
 
   Future<_CallObj> addCall(String state, String number, {String name = ''}) async {
     final c = _CallObj(this, DBusObjectPath('${path.value}/call${_n++}'), state, number, name);
@@ -395,6 +435,16 @@ class _Ag extends DBusObject {
     }
     if (mine && call.name == 'SendTones') {
       tones += call.values[0].asString();
+      return DBusMethodSuccessResponse();
+    }
+    if (ofono && call.interface == 'org.ofono.CallVolume' && call.name == 'GetProperties') {
+      return DBusMethodSuccessResponse([
+        DBusDict.stringVariant({'SpeakerVolume': DBusByte(speaker), 'Muted': const DBusBoolean(false)}),
+      ]);
+    }
+    if (ofono && call.interface == 'org.ofono.CallVolume' && call.name == 'SetProperty') {
+      speaker = call.values[1].asVariant().asByte();
+      speakerSets.add(speaker);
       return DBusMethodSuccessResponse();
     }
     if (mine && call.name == 'HoldAndAnswer') {

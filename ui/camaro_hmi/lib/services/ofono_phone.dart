@@ -71,6 +71,7 @@ class OfonoPhoneService extends PhoneService {
   static const _propsIf = 'org.freedesktop.DBus.Properties';
   static const _pwAgIf = 'org.pipewire.Telephony.AudioGateway1';
   static const _pwCallIf = 'org.pipewire.Telephony.Call1';
+  static const _callVolIf = 'org.ofono.CallVolume';
 
   bool get _native => _endpoint?.native ?? false;
   String get _agIface => _native ? _pwAgIf : _vcmIf;
@@ -192,6 +193,72 @@ class OfonoPhoneService extends PhoneService {
 
   @override
   DateTime? get callStarted => _primary?.activeSince;
+
+  // ---- call volume: PipeWire AudioGateway1.SpeakerVolume (HFP gain 0..15), oFono CallVolume (0..100)
+
+  int? _speaker;
+  int? _speakerPending;
+  bool _speakerBusy = false;
+  int get _speakerMax => _native ? 15 : 100;
+
+  @override
+  double? get callVolume => _modem == null || _speaker == null ? null : _speaker! / _speakerMax;
+
+  @override
+  void setCallVolume(double v) {
+    final modem = _modem;
+    if (modem == null || _speaker == null) return;
+    final n = (v.clamp(0.0, 1.0) * _speakerMax).round();
+    if (n == _speaker) return;
+    _speaker = n;
+    _speakerPending = n;
+    notifyListeners();
+    if (!_speakerBusy) unawaited(_sendSpeaker(modem));
+  }
+
+  // Knob turns come fast: one request in flight, the latest value wins.
+  Future<void> _sendSpeaker(DBusObjectPath modem) async {
+    _speakerBusy = true;
+    while (_speakerPending != null && _modem == modem) {
+      final n = _speakerPending!;
+      _speakerPending = null;
+      await _safe(
+        () => _native
+            ? _call(modem, _propsIf, 'Set', [
+                const DBusString(_pwAgIf),
+                const DBusString('SpeakerVolume'),
+                DBusVariant(DBusByte(n)),
+              ])
+            : _call(modem, _callVolIf, 'SetProperty', [const DBusString('SpeakerVolume'), DBusVariant(DBusByte(n))]),
+      );
+    }
+    _speakerBusy = false;
+  }
+
+  static int? _int(DBusValue? v) {
+    if (v is DBusVariant) v = v.value;
+    return switch (v) {
+      DBusByte b => b.value,
+      DBusUint16 b => b.value,
+      DBusInt16 b => b.value,
+      DBusUint32 b => b.value,
+      DBusInt32 b => b.value,
+      _ => null,
+    };
+  }
+
+  Future<void> _readSpeaker(DBusObjectPath modem) async {
+    if (_native) {
+      _speaker = _int(_modems[modem]?['SpeakerVolume']);
+      return;
+    }
+    try {
+      final r = await _call(modem, _callVolIf, 'GetProperties');
+      _speaker = _int(r.returnValues[0].asStringVariantDict()['SpeakerVolume']);
+    } catch (_) {
+      _speaker = null; // no CallVolume on this modem
+    }
+  }
 
   @override
   void dial(Contact c) => unawaited(_dial(c.number));
@@ -374,7 +441,9 @@ class OfonoPhoneService extends PhoneService {
     }
     _modem = pick;
     _calls.clear();
+    _speaker = null;
     if (pick != null) {
+      await _readSpeaker(pick);
       try {
         if (_native) {
           final objs = await _managedObjects(_bus!, _endpoint!.service, pick);
@@ -441,6 +510,15 @@ class OfonoPhoneService extends PhoneService {
         _removeCall(path);
         notifyListeners();
       }
+    } else if (iface == _propsIf && name == 'PropertiesChanged' && s.values[0].asString() == _pwAgIf) {
+      final props = _modems[s.path];
+      if (props == null) return;
+      props.addAll(s.values[1].asStringVariantDict());
+      final v = _int(props['SpeakerVolume']);
+      if (s.path == _modem && v != null && _speakerPending == null && !_speakerBusy) {
+        _speaker = v; // changed on the phone
+        notifyListeners();
+      }
     } else if (iface == _propsIf && name == 'PropertiesChanged') {
       if (s.values[0].asString() != _pwCallIf) return;
       final c = _calls[s.path];
@@ -465,6 +543,13 @@ class OfonoPhoneService extends PhoneService {
     } else if (iface == _vcmIf && name == 'CallRemoved' && s.path == _modem && !_native) {
       _removeCall(s.values[0].asObjectPath());
       notifyListeners();
+    } else if (iface == _callVolIf && name == 'PropertyChanged' && s.path == _modem && !_native) {
+      if (s.values[0].asString() != 'SpeakerVolume') return;
+      final v = _int(s.values[1]);
+      if (v != null && _speakerPending == null && !_speakerBusy) {
+        _speaker = v;
+        notifyListeners();
+      }
     } else if (iface == _callIf && name == 'PropertyChanged' && !_native) {
       final c = _calls[s.path];
       if (c == null) return;

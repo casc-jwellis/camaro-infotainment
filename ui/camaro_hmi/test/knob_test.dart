@@ -53,6 +53,14 @@ void main() {
     await tester.pump();
     expect(phone.state, CallState.active, reason: 'press answers');
     expect(media.playing, !playing, reason: 'and does not touch the music');
+    // In a call the knob is the call volume, one hands-free level per click.
+    final callStart = phone.callVolume!;
+    knob.emit(const KnobEvent(KnobAction.turn, 2));
+    await tester.pump();
+    await tester.pump();
+    expect(phone.callVolume, closeTo(callStart + 2 / 15, 1e-9));
+    expect(media.volume, 0, reason: 'music volume untouched');
+    expect(find.text('Call'), findsOneWidget);
     knob.emit(const KnobEvent(KnobAction.hold));
     await tester.pump();
     expect(phone.state, CallState.idle, reason: 'hold hangs up');

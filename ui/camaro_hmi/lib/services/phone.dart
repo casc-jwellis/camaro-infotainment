@@ -50,6 +50,12 @@ abstract class PhoneService extends ChangeNotifier {
   /// Why calling isn't available although a phone may be connected (shown on the Phone page).
   String? get unavailableReason => null;
 
+  /// Call (speaker) volume 0..1 while a phone is connected for calls; null if unknown.
+  double? get callVolume => null;
+
+  /// Sets the call volume (the hands-free link has 16 levels, so it moves in steps of 1/15).
+  void setCallVolume(double v) {}
+
   void dial(Contact c);
   void answer();
   void hangUp();
@@ -141,6 +147,15 @@ class MockPhoneService extends PhoneService {
     other = null;
     callStarted = null;
     showCallScreen = false;
+    notifyListeners();
+  }
+
+  @override
+  double? callVolume = 0.6;
+
+  @override
+  void setCallVolume(double v) {
+    callVolume = (v.clamp(0.0, 1.0) * 15).round() / 15;
     notifyListeners();
   }
 

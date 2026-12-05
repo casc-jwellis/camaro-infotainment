@@ -7,13 +7,17 @@ import '../services/knob.dart';
 import '../services/phone.dart';
 import '../theme.dart';
 
-/// Acts on the control knob: turn = volume (with a volume bar on screen), press = play/pause or
-/// answer an incoming call, hold = hang up / decline. Sits in the shell's top Stack.
+/// Acts on the control knob: turn = volume of what's playing (the call during a call, else the
+/// music) with a volume bar on screen; press = play/pause or answer an incoming call;
+/// hold = hang up / decline. Sits in the shell's top Stack.
 class KnobControl extends StatefulWidget {
   const KnobControl({super.key});
 
-  /// Volume change per knob click (0..1 scale): about 33 clicks from silent to full.
+  /// Music volume change per knob click (0..1 scale): about 33 clicks from silent to full.
   static const step = 0.03;
+
+  /// Call volume change per click: one of the hands-free link's 16 levels.
+  static const callStep = 1 / 15;
 
   @override
   State<KnobControl> createState() => _KnobControlState();
@@ -41,7 +45,12 @@ class _KnobControlState extends State<KnobControl> {
     final media = hmi.media, phone = hmi.phone;
     switch (e.action) {
       case KnobAction.turn:
-        if (media.hasVolume) media.setVolume((media.volume + e.steps * KnobControl.step).clamp(0.0, 1.0));
+        final cv = phone.callVolume;
+        if (phone.state != CallState.idle) {
+          if (cv != null) phone.setCallVolume((cv + e.steps * KnobControl.callStep).clamp(0.0, 1.0));
+        } else if (media.hasVolume) {
+          media.setVolume((media.volume + e.steps * KnobControl.step).clamp(0.0, 1.0));
+        }
         _hide?.cancel();
         _hide = Timer(const Duration(milliseconds: 1500), () {
           if (mounted) setState(() => _show = false);
@@ -67,7 +76,8 @@ class _KnobControlState extends State<KnobControl> {
 
   @override
   Widget build(BuildContext context) {
-    final media = Hmi.of(context).media;
+    final hmi = Hmi.of(context);
+    final media = hmi.media, phone = hmi.phone;
     final accent = Theme.of(context).colorScheme.primary;
     return Positioned(
       top: 72,
@@ -79,61 +89,65 @@ class _KnobControlState extends State<KnobControl> {
             opacity: _show ? 1 : 0,
             duration: const Duration(milliseconds: 150),
             child: ListenableBuilder(
-              listenable: media,
+              listenable: Listenable.merge([media, phone]),
               builder: (context, _) {
-                final v = media.volume;
+                final inCall = phone.state != CallState.idle;
+                final v = inCall ? phone.callVolume : (media.hasVolume ? media.volume : null);
                 return Container(
-                  width: 360,
+                  width: 380,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   decoration: BoxDecoration(
                     color: HmiColors.surfaceHi,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 16)],
                   ),
-                  child: media.hasVolume
-                      ? Row(
-                          children: [
-                            Icon(
-                              v == 0
+                  child: Row(
+                    children: [
+                      Icon(
+                        inCall
+                            ? Icons.phone_in_talk_rounded
+                            : (v == null || v == 0
                                   ? Icons.volume_off_rounded
-                                  : (v < 0.5 ? Icons.volume_down_rounded : Icons.volume_up_rounded),
-                              size: 30,
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: LinearProgressIndicator(
-                                  value: v,
-                                  minHeight: 12,
-                                  color: accent,
-                                  backgroundColor: HmiColors.outline,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            SizedBox(
-                              width: 48,
-                              child: Text(
-                                '${(v * 100).round()}',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                          ],
+                                  : (v < 0.5 ? Icons.volume_down_rounded : Icons.volume_up_rounded)),
+                        size: 30,
+                        color: v == null ? HmiColors.textDim : null,
+                      ),
+                      const SizedBox(width: 14),
+                      if (v == null)
+                        Expanded(
+                          child: Text(
+                            inCall ? 'No call volume control' : 'No volume control for this source',
+                            style: const TextStyle(fontSize: 17, color: HmiColors.textDim),
+                          ),
                         )
-                      : const Row(
-                          children: [
-                            Icon(Icons.volume_off_rounded, size: 30, color: HmiColors.textDim),
-                            SizedBox(width: 14),
-                            Expanded(
-                              child: Text(
-                                'No volume control for this source',
-                                style: TextStyle(fontSize: 17, color: HmiColors.textDim),
-                              ),
+                      else ...[
+                        if (inCall) ...[
+                          const Text('Call', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                          const SizedBox(width: 12),
+                        ],
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: v,
+                              minHeight: 12,
+                              color: inCall ? HmiColors.ok : accent,
+                              backgroundColor: HmiColors.outline,
                             ),
-                          ],
+                          ),
                         ),
+                        const SizedBox(width: 14),
+                        SizedBox(
+                          width: 48,
+                          child: Text(
+                            '${(v * 100).round()}',
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 );
               },
             ),

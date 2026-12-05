@@ -54,7 +54,7 @@ reads (`lib/services/serial_knob.dart`, found as `/dev/serial/by-id/*Camaro_Knob
 
 | Knob | Action |
 |---|---|
-| Turn | Volume (same as the Media volume slider), with a volume bar on screen |
+| Turn | Volume of what's playing, with a volume bar on screen: during a call the call volume (hands-free speaker gain, 16 levels: PipeWire `AudioGateway1.SpeakerVolume` / oFono `CallVolume`), otherwise the music (same as the Media slider) |
 | Press | Play/pause; answers an incoming call |
 | Hold | Hangs up / declines a call |
 
