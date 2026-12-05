@@ -69,6 +69,28 @@ void main() {
     await until(() => player.title == 'Midnight Cruise');
     expect(player.positionMs, 0);
 
+    // 1:30 into the song: "previous" restarts it, and the phone doesn't say so.
+    fakePlayer.position = 90000;
+    await fakePlayer.emitPropertiesChanged(
+      'org.bluez.MediaPlayer1',
+      changedProperties: {'Position': const DBusUint32(90000)},
+    );
+    await until(() => player.positionMs >= 90000);
+    await player.previous();
+    expect(player.positionMs, lessThan(1000), reason: 'progress bar back to the start');
+    expect(player.title, 'Midnight Cruise');
+    await player.setVolume(90); // other changes from BlueZ must not bring the old position back
+    await until(() => fakeTransport.volume == 90);
+    expect(player.positionMs, lessThan(2000));
+    // When the phone does report a position, that wins.
+    fakePlayer.position = 15000;
+    await fakePlayer.emitPropertiesChanged(
+      'org.bluez.MediaPlayer1',
+      changedProperties: {'Position': const DBusUint32(15000)},
+    );
+    await until(() => player.positionMs >= 15000);
+    fakePlayer.position = 0;
+
     await player.setVolume(100);
     await until(() => fakeTransport.volume == 100);
 
@@ -113,6 +135,8 @@ class _FakePlayer extends DBusObject {
   final calls = <String>[];
   String status = 'playing';
   int trackNo = 0;
+  int position = 0;
+  bool reportRestart = false; // many phones don't report going back to the start of a song
   static const _tracks = [
     ('Open Road', 'The Small Blocks', 'Four on the Floor', 221000),
     ('Midnight Cruise', 'Bolero', 'Night Moves', 252000),
@@ -122,7 +146,7 @@ class _FakePlayer extends DBusObject {
     final (title, artist, album, ms) = _tracks[trackNo % _tracks.length];
     return {
       'Status': DBusString(status),
-      'Position': const DBusUint32(0),
+      'Position': DBusUint32(position),
       'Device': DBusObjectPath(_dev),
       'Track': DBusDict.stringVariant({
         'Title': DBusString(title),
@@ -148,7 +172,12 @@ class _FakePlayer extends DBusObject {
       case 'Next':
         trackNo++;
       case 'Previous':
-        trackNo--;
+        if (position > 3000) {
+          if (!reportRestart) return DBusMethodSuccessResponse(); // restarted, nothing reported
+          position = 0;
+        } else {
+          trackNo--;
+        }
       default:
         return DBusMethodErrorResponse.unknownMethod();
     }

@@ -37,6 +37,10 @@ class BluezPlayer extends ChangeNotifier {
   int durationMs = 0;
   int _positionMs = 0;
   DateTime _positionAt = DateTime.now();
+
+  // Set when "previous" restarted the song: phones often don't report the jump back to 0, so
+  // BlueZ keeps the old position. Holds until BlueZ reports a different position or track.
+  ({int staleMs, String title})? _restarted;
   int? volume; // 0..127, null if the transport doesn't report it
 
   bool get available => playerPath != null;
@@ -88,7 +92,7 @@ class BluezPlayer extends ChangeNotifier {
       if (props == null) return;
       props.addAll(s.changedProperties);
       if (s.propertiesInterface == _playerIf && s.changedProperties.containsKey('Position')) {
-        _positionAt = DateTime.now();
+        _positionSignal = true; // the phone reported its position: trust it, even if unchanged
       }
     } else {
       return;
@@ -112,8 +116,8 @@ class BluezPlayer extends ChangeNotifier {
       }
     }
 
-    final prevPos = _positionMs;
     final prevStatus = status;
+    final prevTitle = title, prevDuration = durationMs;
     playerPath = best;
     if (best == null) {
       deviceName = _connectedDeviceName();
@@ -135,8 +139,24 @@ class BluezPlayer extends ChangeNotifier {
     artist = _str(track['Artist']);
     album = _str(track['Album']);
     durationMs = _int(track['Duration']);
-    _positionMs = _int(p['Position']);
-    if (_positionMs != prevPos || status != prevStatus) _positionAt = DateTime.now();
+    final reported = _int(p['Position']);
+    final r = _restarted;
+    if (r != null && !_positionSignal && reported == r.staleMs && title == r.title) {
+      if (status != prevStatus) {
+        // Keep our own count across play/pause.
+        if (prevStatus == 'playing') _positionMs += DateTime.now().difference(_positionAt).inMilliseconds;
+        _positionAt = DateTime.now();
+      }
+    } else {
+      _restarted = null;
+      final changed = _positionSignal || reported != _reported || title != prevTitle || durationMs != prevDuration;
+      if (changed || status != prevStatus) {
+        _positionMs = reported;
+        _positionAt = DateTime.now();
+      }
+    }
+    _reported = reported;
+    _positionSignal = false;
 
     // The A2DP transport for the same phone carries the volume. A phone can have several
     // transports (music, calls); prefer the one that's streaming and has a volume.
@@ -213,7 +233,24 @@ class BluezPlayer extends ChangeNotifier {
   Future<void> play() => _call('Play');
   Future<void> pause() => _call('Pause');
   Future<void> next() => _call('Next');
-  Future<void> previous() => _call('Previous');
+
+  /// Previous track, or (like the phone does after the first few seconds) back to the start of
+  /// this one. The progress bar is reset straight away, as the phone may not report the restart.
+  Future<void> previous() async {
+    if (positionMs > _restartAfterMs && title.isNotEmpty) {
+      _restarted = (staleMs: _reported, title: title);
+      _positionMs = 0;
+      _positionAt = DateTime.now();
+      notifyListeners();
+    }
+    await _call('Previous');
+  }
+
+  /// Phones go back to the start of the song when past this; before it, to the previous track
+  /// (which reports its own position).
+  static const _restartAfterMs = 3000;
+  int _reported = 0; // the position BlueZ last reported
+  bool _positionSignal = false;
 
   int? _pendingVolume;
   bool _volumeBusy = false;
