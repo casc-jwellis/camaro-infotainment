@@ -90,8 +90,14 @@ Fan fuses (maxi): size to the fans, typically 30–40 A each.
 - [ ] Fuel pump: current draw (sets F8).
 - [ ] Battery location (front or trunk): sets the main feed length and fuse location.
 - [ ] Mounting spot for the engine box near the ECM.
-- [ ] Pick the exact RTMR part number from Eaton's datasheet: 5 micro relays, 10 mini fuses,
-      fuses **not** bussed, relay/fuse cover.
+- [ ] RTMR part number: likely **15303-6-6-4** (relays bussed on one battery stud, fuses not
+      bussed, relay/fuse cover). Confirm it takes 5 micro relays before ordering.
+      15303-4-0-4 (nothing bussed) also works, with a jumper wire to each relay input.
+
+Part number format, as far as distributors show it (no official Eaton table found):
+`15303-A-B-C`. **A** = base layout and bussing (-1, -2, -3, -5 have a fuse bus; -2, -3, -6 have
+a relay bus; -4 has none). **B** = bus stud nut option (0 = none, for unbussed boxes).
+**C** = cover (0 none, 3 fuse cover, 4 relay/fuse cover).
 - [ ] Bench-check whether ECM X1-52 (starter) drives high or low (only if the tune cranks the
       engine).
 
