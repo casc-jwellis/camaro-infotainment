@@ -86,20 +86,9 @@ coolant temp, oil pressure, alternator, cam phaser, front O2s). **Keep it all**,
 
 ## New engine relay and fuse box
 
-Replaces the donor underhood fuse box. A sealed box (Bussmann RTMR style, or a ready-made LS
-relay module) near the ECM. Fuse sizes follow the factory ones.
-
-| Relay | Coil driven by | Feeds (fuse) |
-|---|---|---|
-| **Powertrain** | ECM X1-59 (ground) | Injectors/coils 1,3,5,7 (20 A, F10U); injectors/coils 2,4,6,8 (20 A, F9U); ECM X1-47 (15 A, F5U); front O2 heaters (10 A, F7U). Rear O2 fuse F8U not needed |
-| **Key-on (run)** | Ignition switch (or body controller) | ECM X1-19 (15 A, F20U); 6L80 ignition (20 A, F19U); MAF (7.5 A, F14U; in the donor car this fuse also fed the AFM valley plate); ECM X1-18 wake-up |
-| **Fuel pump** | ECM X1-50 (12 V) | Fuel pump (size to pump, usually 20 A) |
-| **Starter** | See **Starting** | Starter solenoid (30 A) |
-| **Fan low** | ECM X1-58 (ground) | Fans, low speed (size to fans) |
-| **Fan high** | ECM X1-17 (ground) | Fans, high speed |
-| **A/C clutch** | ECM X1-63 (ground), option B only | Compressor clutch (10 A). With option A, Vintage Air's own wiring switches the clutch instead |
-
-Constant-battery fuses: ECM X1-20 (10–15 A) and the 6L80 (15 A, F2U).
+Replaces the donor underhood fuse box. Full design in **`relay-box.md`**: a sealed Bussmann RTMR
+module with the powertrain, key-on, fuel pump, starter and (spare) A/C relays and their fuses,
+plus separate fan relays. It follows the factory split and fuse sizes.
 
 Rules from the factory design and the swap guides:
 
@@ -199,7 +188,7 @@ Options for the switches:
 
 - [ ] For the tuner: the engine build list in `vehicle.md`, and what tune is on the ECM now (seller says VATS is off).
 - [ ] Confirm the 2012 harness matches these 2010 pin lists (colours and circuit numbers).
-- [ ] Choose the relay box (Bussmann RTMR style or ready-made module).
+- [x] Relay box: Bussmann RTMR build, see `relay-box.md` (its own open items list the rest).
 - [ ] Ask the tuner: cranking without the BCM, idle with A/C, tap-shift support.
 - [ ] Confirm the Vintage Air kit; A/C option A or B.
 - [ ] Choose the shifter; measure its tap-shift resistor values.
