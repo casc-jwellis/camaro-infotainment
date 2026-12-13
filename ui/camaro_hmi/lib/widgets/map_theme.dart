@@ -13,7 +13,6 @@ const _major = '#6d737e';
 const _highway = '#8c93a0';
 const _casing = '#0e0f11';
 const _water = '#1b3247';
-const _green = '#1a271e';
 
 const _minorWidth = [
   'interpolate', ['exponential', 1.6], ['zoom'], //
@@ -27,11 +26,6 @@ final Map<String, Map<String, Object>> _paint = {
   'water': {'fill-color': _water},
   'water_stream': {'line-color': _water},
   'water_river': {'line-color': _water},
-  'landuse_park': {'fill-color': _green},
-  'landuse_wood': {'fill-color': _green},
-  'landuse_scrub': {'fill-color': '#1b221d'},
-  'landuse_urban_green': {'fill-color': _green},
-  'buildings': {'fill-color': '#23262b', 'fill-opacity': 0.9},
   'roads_minor': {'line-color': _minor, 'line-width': _minorWidth},
   'roads_minor_service': {'line-color': '#41454d'},
   'roads_other': {'line-color': '#3c4047'},
@@ -67,6 +61,9 @@ const Map<String, int> _labelMinZoom = {'roads_labels_minor': 14};
 /// The map style for the car.
 Theme buildMapTheme() {
   final layers = (jsonDecode(jsonEncode(v4.themeDark)) as List).cast<Map<String, Object?>>();
+  // No coloured areas (parks, woods, fields, schools, buildings...): on the Pi they showed up
+  // as blocks that hid roads. Land, water and roads only.
+  layers.removeWhere((l) => '${l['id']}'.startsWith('landuse_') || l['id'] == 'buildings');
   for (final layer in layers) {
     final id = '${layer['id']}';
     if (layer['type'] == 'symbol') {
