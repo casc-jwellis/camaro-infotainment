@@ -124,4 +124,5 @@ Battery on a charger. With IGN on:
 - OBD-II port (donor or new) and HP Tuners interface with credits for the E38 and the 6L80.
 - Mechanical oil pressure gauge and tee.
 - Wire (10–20 AWG per `relay-box.md`), heat-shrink, loom, labels.
-- Fuel system: pump, filter-regulator (58 psi), lines and fittings for the '67 tank.
+- Fuel system: Holley 12-300 module (58 psi regulator built in), inline EFI filter, 3/8 in or
+  -6 AN feed line, LS rail adapter (see `engine-wiring.md` → Fuel system).

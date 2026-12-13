@@ -12,7 +12,7 @@ Decisions behind this plan:
 | ECM | Donor E38, VATS already off. AFM parts are removed from the engine but **probably still on in the ECM**: the tune must turn it off |
 | Harness | Rework the donor engine harness (no bought standalone harness) |
 | Fuse box | **Not** the donor underhood box. New compact engine relay/fuse box + separate body fuse panel |
-| Fuel pump | Fixed-speed pump on a relay, 58 psi filter-regulator (no Camaro fuel pump controller) |
+| Fuel pump | **Holley 12-300** in-tank module (255 LPH, 58 psi regulator built in) in an OEM-style '67 tank. Fixed speed on a relay, no Camaro fuel pump controller. See **Fuel system** |
 | A/C | **Vintage Air** kit (likely). Its controls and pressure switch run the compressor |
 | Tap-shift | **Kept** |
 | Emissions | Rear O2s and EVAP removed (tune turns them off). Front O2s kept |
@@ -156,6 +156,22 @@ Options for the switches:
 | Aftermarket 6L80 shifter with +/− (e.g. Lokar, Speartech) | Speartech supplies a standalone tap up/down feed; their instructions say the ECM and transmission tune must be changed for tap-shift |
 | Wheel or console buttons | Wire them in place of the shifter's switches with the same resistor values. (The Classic Instruments tap-shift module is for the later 10-speed, not the 6L80) |
 
+## Fuel system
+
+| Part | Choice | Notes |
+|---|---|---|
+| Pump module | **Holley 12-300** (OE-style EFI module for 1967–69 Camaro/Firebird) | Drops into the factory-style tank in place of the original sender and pickup. 255 LPH pump, **58 psi regulator inside the module**, fuel level sender for the factory gauge. Rated to about 550 hp: enough for this engine |
+| Regulator | None extra | Already in the module. **Don't** add a C5 Corvette filter-regulator too |
+| Filter | Inline EFI filter (10 micron) after the tank | Any quality EFI filter with the right fittings |
+| Line | One feed line to the engine, 3/8 in hard line or -6 AN | No return line to the engine (the L99 rail is returnless). LS rail quick-connect adapter at the engine |
+| Tank | OEM-style '67 tank | Check the module's instructions for any changes to a stock tank. A stock tank has no baffle, so low fuel and hard corners can uncover the pickup; keep it above about a quarter tank on spirited drives, or use an EFI tank (Holley 19-100/19-101 complete tank kits for 1967–68 include the pump) |
+
+Wiring: ECM X1-50 drives the engine box's fuel pump relay (R3) → F8 → pump. A 255 LPH pump at
+58 psi typically draws 10–15 A: F8 at 20 A, 12 AWG to the tank, good ground at the tank.
+Sender to the gauges (check the sender's ohm range against the gauges).
+
+The tune runs the pump at fixed speed and fixed 58 psi (see the checklist below).
+
 ## Tune checklist (for the tuner)
 
 - **First, read the ECM and save a copy of the tune that's on it now** (E38, hardware 12639269,
@@ -177,7 +193,7 @@ Options for the switches:
   (likely rpm). Well inside the limiter's range. **The same values go in both the Low Baro and
   High Baro tables** (near sea level the ECM uses mostly High Baro).
 - Rear O2s off, EVAP off, brake booster vacuum sensor off.
-- Fuel pump: fixed-speed relay control (no fuel pump controller).
+- Fuel pump: fixed-speed relay control (no fuel pump controller), fixed 58 psi fuel pressure.
 - Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
   controller.
 - Cranking without the BCM (if option 1 under Starting).
@@ -195,7 +211,7 @@ Options for the switches:
 - [ ] Ask the tuner: cranking without the BCM, idle with A/C, tap-shift support.
 - [ ] Confirm the Vintage Air kit; A/C option A or B.
 - [ ] Choose the shifter; measure its tap-shift resistor values.
-- [ ] Fuel pump and filter-regulator for the '67 tank.
+- [ ] Order the Holley 12-300 module, filter, line and fittings; check fit in the OEM-style tank.
 
 ## Sources
 
