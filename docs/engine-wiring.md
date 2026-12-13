@@ -45,8 +45,8 @@ Only used pins are listed.
 | 8 | 0.35 L-GN | 5007 | Backup lamp switch (manual only) | Not used on the automatic |
 | 9 | 0.5 L-BU/WH | 6311 | Brake pedal switch | **Keep**. 12 V when pedal **released**, open when pressed |
 | 10, 11, 49, 69 | | 1668–1671 | Rear O2 sensor signals | **Cut** |
-| 12 | 0.5 OG/BK | 380 | A/C pressure sensor signal | Keep only if the A/C lines get a GM pressure sensor (see **A/C**); otherwise **cut** |
-| 13 | 0.5 TN | 5514 | A/C pressure sensor low ref | Keep only if the A/C lines get a GM pressure sensor (see **A/C**); otherwise **cut** |
+| 12 | 0.5 OG/BK | 380 | A/C pressure sensor signal | Unused with A/C option A. Leave long and labelled for option B (see **A/C**) |
+| 13 | 0.5 TN | 5514 | A/C pressure sensor low ref | Unused with A/C option A. Leave long and labelled for option B (see **A/C**) |
 | 16, 70 | 0.5 D-BU / L-BU | 1936, 1937 | Fuel level sensors | **Cut** (the '67 sender goes to the gauges, not the ECM) |
 | 17 | 0.5 D-BU | 473 | High-speed fan relay control | **Keep** |
 | 18 | 0.35 D-BU | 5985 | Serial data wake-up (key-on 12 V) | **Keep**. Feed from key-on; the 6L80 may need it |
@@ -58,7 +58,7 @@ Only used pins are listed.
 | 26, 42, 54 | | 6109–6111 | Clutch pedal (manual only) | Not used |
 | 27 | 0.5 TN | 2501 | High-speed CAN − | **Keep**. To 6L80, OBD port, Pi, gauges |
 | 28 | 0.5 TN/BK | 2500 | High-speed CAN + | **Keep**. Same |
-| 34 | 0.5 GY | 2700 | A/C pressure sensor 5 V | Keep only if the A/C lines get a GM pressure sensor (see **A/C**); otherwise **cut** |
+| 34 | 0.5 GY | 2700 | A/C pressure sensor 5 V | Unused with A/C option A. Leave long and labelled for option B (see **A/C**) |
 | 37, 38, 41 | | 6289, 2760, 492 | IAT, MAF | **Keep** |
 | 47 | 0.8 PK/BK | 5290 | Ignition voltage (from powertrain relay) | **Keep** |
 | 48 | | | Empty | **Add** a terminal for a tach output if the gauges need a wire (tune turns it on). Not needed if the gauges read CAN |
@@ -67,7 +67,7 @@ Only used pins are listed.
 | 58 | 0.5 D-GN | 335 | Low-speed fan relay control | **Keep** |
 | 59 | 0.5 YE | 5991 | Powertrain relay control | **Keep**. Grounds the new powertrain relay coil |
 | 61 | 0.5 WH | 1310 | EVAP vent solenoid | **Cut** |
-| 63 | 0.5 D-GN/WH | 459 | A/C compressor clutch relay control | Depends on the A/C option (see **A/C**) |
+| 63 | 0.5 D-GN/WH | 459 | A/C compressor clutch relay control | Unused with A/C option A. Leave long and labelled for option B (see **A/C**) |
 | 64, 65 | | 3223, 3122 | Rear O2 heaters | **Cut** |
 | 66, 71, 72 | | | Manual trans only | Not used |
 | 68 | 0.5 BN/WH | 419 | Check engine light | **Keep**. To a dash light or the gauges |
@@ -132,7 +132,7 @@ the fans. With Vintage Air there are two ways to wire it:
 
 | Option | How | Notes |
 |---|---|---|
-| **A. Vintage Air on its own** (simplest) | Vintage Air's compressor output → its pressure switch → clutch, as in its instructions. ECM X1-12, 13, 34 and 63 are cut | The ECM doesn't know the A/C is on. The tune raises idle airflow a little so the idle doesn't sag when the compressor kicks in. Fans with A/C: a trinary switch, or Vintage Air's compressor output, grounds the fan relay through a diode (the lt1swap fan page shows this splice) |
+| **A. Vintage Air on its own** (simplest) | Vintage Air's compressor output → its pressure switch → clutch, as in its instructions. ECM X1-12, 13, 34 and 63 unused | The ECM doesn't know the A/C is on. The tune raises idle airflow a little so the idle doesn't sag when the compressor kicks in. Fans with A/C: a trinary switch, or Vintage Air's compressor output, grounds the fan relay through a diode (the lt1swap fan page shows this splice) |
 | **B. ECM in the loop** | Vintage Air's compressor output → a CAN A/C request module (e.g. RPM Extreme) → ECM. The ECM drives the clutch relay (X1-63); Vintage Air's pressure switch stays in series with the clutch | ECM raises idle, cuts the compressor at full throttle and high coolant temperature, and runs the fans. Costs the module, and the ECM also wants its pressure sensor (X1-12, 13, 34): add a GM pressure sensor port to the high side line |
 
 Start with **A**: it's what Vintage Air documents and it works without the tuner. B can be added
