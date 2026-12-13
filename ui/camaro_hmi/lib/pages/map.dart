@@ -155,6 +155,9 @@ class _MapPageState extends State<MapPage> {
                         // The tiles come from a file on the Pi already, so the cache is only for this
                         // run: it's emptied at start-up, and a new map file shows after a restart.
                         fileCacheTtl: Duration.zero,
+                        // Draw the map shapes directly. The default (draw each tile to a picture
+                        // first) left blocks of land colour over roads on the real US map.
+                        layerMode: VectorTileLayerMode.vector,
                         fileCacheMaximumSizeInBytes: 64 << 20,
                       ),
                     if (route != null)
