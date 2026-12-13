@@ -23,6 +23,7 @@
 9. **Navigation** – USB GPS (gpsd), offline maps for the whole US, search and turn-by-turn (`nav/`).
    - [x] App: Map page, search with on-screen keyboard, places nearby, route preview, turn-by-turn, re-routing, arrival, recent destinations, demo drive. Tested on a computer with a made-up town and real Valhalla/search services
    - [x] Map build (`nav/build-maps.sh`, on a PC) and Pi install (`nav/install-nav.sh`: gpsd, clock from GPS, Valhalla and search services)
+   - [x] Oklahoma test maps on the Pi: map with street and town names, search and directions working. Confirmed on the Pi
    - [ ] GPS receiver bought and fitted; first drive with real GPS
    - [ ] US maps built and copied to the Pi
    - [ ] Knob on the map page (zoom), spoken directions, next turn on the Home screen
