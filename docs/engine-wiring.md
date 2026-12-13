@@ -13,7 +13,7 @@ Decisions behind this plan:
 | Harness | Rework the donor engine harness (no bought standalone harness) |
 | Fuse box | **Not** the donor underhood box. New compact engine relay/fuse box + separate body fuse panel |
 | Fuel pump | Fixed-speed pump on a relay, 58 psi filter-regulator (no Camaro fuel pump controller) |
-| A/C | **Kept** |
+| A/C | **Vintage Air** kit (likely). Its controls and pressure switch run the compressor |
 | Tap-shift | **Kept** |
 | Emissions | Rear O2s and EVAP removed (tune turns them off). Front O2s kept |
 
@@ -45,8 +45,8 @@ Only used pins are listed.
 | 8 | 0.35 L-GN | 5007 | Backup lamp switch (manual only) | Not used on the automatic |
 | 9 | 0.5 L-BU/WH | 6311 | Brake pedal switch | **Keep**. 12 V when pedal **released**, open when pressed |
 | 10, 11, 49, 69 | | 1668–1671 | Rear O2 sensor signals | **Cut** |
-| 12 | 0.5 OG/BK | 380 | A/C pressure sensor signal | **Keep** |
-| 13 | 0.5 TN | 5514 | A/C pressure sensor low ref | **Keep** |
+| 12 | 0.5 OG/BK | 380 | A/C pressure sensor signal | Keep only if the A/C lines get a GM pressure sensor (see **A/C**); otherwise **cut** |
+| 13 | 0.5 TN | 5514 | A/C pressure sensor low ref | Keep only if the A/C lines get a GM pressure sensor (see **A/C**); otherwise **cut** |
 | 16, 70 | 0.5 D-BU / L-BU | 1936, 1937 | Fuel level sensors | **Cut** (the '67 sender goes to the gauges, not the ECM) |
 | 17 | 0.5 D-BU | 473 | High-speed fan relay control | **Keep** |
 | 18 | 0.35 D-BU | 5985 | Serial data wake-up (key-on 12 V) | **Keep**. Feed from key-on; the 6L80 may need it |
@@ -58,7 +58,7 @@ Only used pins are listed.
 | 26, 42, 54 | | 6109–6111 | Clutch pedal (manual only) | Not used |
 | 27 | 0.5 TN | 2501 | High-speed CAN − | **Keep**. To 6L80, OBD port, Pi, gauges |
 | 28 | 0.5 TN/BK | 2500 | High-speed CAN + | **Keep**. Same |
-| 34 | 0.5 GY | 2700 | A/C pressure sensor 5 V | **Keep** |
+| 34 | 0.5 GY | 2700 | A/C pressure sensor 5 V | Keep only if the A/C lines get a GM pressure sensor (see **A/C**); otherwise **cut** |
 | 37, 38, 41 | | 6289, 2760, 492 | IAT, MAF | **Keep** |
 | 47 | 0.8 PK/BK | 5290 | Ignition voltage (from powertrain relay) | **Keep** |
 | 48 | | | Empty | **Add** a terminal for a tach output if the gauges need a wire (tune turns it on). Not needed if the gauges read CAN |
@@ -67,7 +67,7 @@ Only used pins are listed.
 | 58 | 0.5 D-GN | 335 | Low-speed fan relay control | **Keep** |
 | 59 | 0.5 YE | 5991 | Powertrain relay control | **Keep**. Grounds the new powertrain relay coil |
 | 61 | 0.5 WH | 1310 | EVAP vent solenoid | **Cut** |
-| 63 | 0.5 D-GN/WH | 459 | A/C compressor clutch relay control | **Keep** |
+| 63 | 0.5 D-GN/WH | 459 | A/C compressor clutch relay control | Depends on the A/C option (see **A/C**) |
 | 64, 65 | | 3223, 3122 | Rear O2 heaters | **Cut** |
 | 66, 71, 72 | | | Manual trans only | Not used |
 | 68 | 0.5 BN/WH | 419 | Check engine light | **Keep**. To a dash light or the gauges |
@@ -97,7 +97,7 @@ relay module) near the ECM. Fuse sizes follow the factory ones.
 | **Starter** | See **Starting** | Starter solenoid (30 A) |
 | **Fan low** | ECM X1-58 (ground) | Fans, low speed (size to fans) |
 | **Fan high** | ECM X1-17 (ground) | Fans, high speed |
-| **A/C clutch** | ECM X1-63 (ground) | Compressor clutch (10 A) |
+| **A/C clutch** | ECM X1-63 (ground), option B only | Compressor clutch (10 A). With option A, Vintage Air's own wiring switches the clutch instead |
 
 Constant-battery fuses: ECM X1-20 (10–15 A) and the 6L80 (15 A, F2U).
 
@@ -121,18 +121,23 @@ There is no crank request wire. Without the BCM, choose one:
    coil. X1-52 is left unused. Simple and reliable; the body controller can take this over for
    push-button start later (phase 3 in `body-controller.md`).
 
-## A/C
+## A/C (Vintage Air)
 
-The E38 reads the A/C pressure sensor and drives the compressor clutch relay itself, but the
-**A/C request (driver turned A/C on) only comes over CAN** from the factory climate control.
-There is no request wire. Options:
+A Vintage Air kit has its own controls and a binary (or trinary) pressure switch, and switches
+the compressor clutch itself. The donor A/C lines and their GM pressure sensor are replaced.
+
+The E38 normally learns the A/C is on from the factory climate control over CAN (there is **no
+request wire**), and uses that to raise the idle, cut the compressor at full throttle and run
+the fans. With Vintage Air there are two ways to wire it:
 
 | Option | How | Notes |
 |---|---|---|
-| **CAN A/C request module** (preferred) | A small module (e.g. RPM Extreme A/C request) takes a 12 V request from the '67's A/C controls and sends the CAN message | ECM keeps full control: idle bump, clutch cut at wide open throttle and high coolant temp, fans with A/C |
-| Climate system controls the clutch | The A/C kit (e.g. Vintage Air) switches the clutch through its own pressure switch | Simple, but the ECM doesn't know the A/C is on: no idle bump, no clutch cut at wide open throttle. Tune idle up to cope |
+| **A. Vintage Air on its own** (simplest) | Vintage Air's compressor output → its pressure switch → clutch, as in its instructions. ECM X1-12, 13, 34 and 63 are cut | The ECM doesn't know the A/C is on. The tune raises idle airflow a little so the idle doesn't sag when the compressor kicks in. Fans with A/C: a trinary switch, or Vintage Air's compressor output, grounds the fan relay through a diode (the lt1swap fan page shows this splice) |
+| **B. ECM in the loop** | Vintage Air's compressor output → a CAN A/C request module (e.g. RPM Extreme) → ECM. The ECM drives the clutch relay (X1-63); Vintage Air's pressure switch stays in series with the clutch | ECM raises idle, cuts the compressor at full throttle and high coolant temperature, and runs the fans. Costs the module, and the ECM also wants its pressure sensor (X1-12, 13, 34): add a GM pressure sensor port to the high side line |
 
-Keep the A/C pressure sensor (X1-12, 13, 34) either way: it also turns the fans on.
+Start with **A**: it's what Vintage Air documents and it works without the tuner. B can be added
+later without rewiring the engine harness, as long as X1-12, 13, 34 and 63 are left long and
+labelled instead of cut out.
 
 ## 6L80 and tap-shift
 
@@ -167,7 +172,7 @@ Options for the switches:
 - Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
   controller.
 - Cranking without the BCM (if option 1 under Starting).
-- A/C request: as chosen above.
+- A/C: option A, raise idle airflow when the compressor runs (or option B: A/C request module).
 - Tap-shift enabled; transmission codes for the missing modules off.
 - Tire size and axle ratio for the '67 (speed on CAN and any speed output).
 - Tach output on X1-48 if needed.
@@ -177,8 +182,8 @@ Options for the switches:
 
 - [ ] Confirm the 2012 harness matches these 2010 pin lists (colours and circuit numbers).
 - [ ] Choose the relay box (Bussmann RTMR style or ready-made module).
-- [ ] Ask the tuner: cranking without the BCM, A/C request option, tap-shift support.
-- [ ] Choose the A/C system for the '67 and the A/C request method.
+- [ ] Ask the tuner: cranking without the BCM, idle with A/C, tap-shift support.
+- [ ] Confirm the Vintage Air kit; A/C option A or B.
 - [ ] Choose the shifter; measure its tap-shift resistor values.
 - [ ] Fuel pump and filter-regulator for the '67 tank.
 
