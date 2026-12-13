@@ -1,0 +1,200 @@
+# Engine wiring (2012 L99 + 6L80 into the '67)
+
+Status: **plan**, nothing cut yet. Built from the donor engine harness and E38 ECM; the donor
+BCM and underhood fuse box are not used. Pin data is from lt1swap.com's 2010 Camaro L99 pages
+(see Sources). The 2012 harness should match, but **check each wire colour and circuit number
+against the harness on the bench before cutting**.
+
+Decisions behind this plan:
+
+| Item | Choice |
+|---|---|
+| ECM | Donor E38, VATS already off, AFM already off |
+| Harness | Rework the donor engine harness (no bought standalone harness) |
+| Fuse box | **Not** the donor underhood box. New compact engine relay/fuse box + separate body fuse panel |
+| Fuel pump | Fixed-speed pump on a relay, 58 psi filter-regulator (no Camaro fuel pump controller) |
+| A/C | **Kept** |
+| Tap-shift | **Kept** |
+| Emissions | Rear O2s and EVAP removed (tune turns them off). Front O2s kept |
+
+## The donor harnesses
+
+| Harness | Keep? |
+|---|---|
+| Engine harness (ECM X1/X2 to engine and transmission) | **Keep**, trimmed as below |
+| Forward lamp harness (with the underhood fuse box) | Remove. Keep the fuse box only as a source of relays, terminals and colours |
+| Instrument panel / body harnesses | Remove, except the **gas pedal**, **OBD port** and **brake switch** connectors and pigtails |
+| Rear harness (fuel pump module, fuel pump controller, EVAP vent) | Remove |
+
+The engine harness meets the rest of the car at two plugs, which become the edges of the new
+wiring:
+
+- **X102**: engine harness to forward lamp harness (40 pins). Carries the pedal, brake switch,
+  check engine light, fuel pump relay drive, fuel tank sensors, A/C sensor, CAN bus and battery
+  feed. Cut it off and land the wires you keep on the new connections below.
+- **X3 (X50A)**: engine harness into the bottom of the underhood fuse box (50 pins, about 15
+  used). Replaced by the new relay box.
+
+## ECM X1 (black, 73 pins): keep, cut, add
+
+Only used pins are listed.
+
+| Pin | Wire | Circuit | Function | Action |
+|---|---|---|---|---|
+| 1 | 0.5 OG/BK | 1786 | Park/Neutral signal | **Keep**. From the 6L80 range switch |
+| 8 | 0.35 L-GN | 5007 | Backup lamp switch (manual only) | Not used on the automatic |
+| 9 | 0.5 L-BU/WH | 6311 | Brake pedal switch | **Keep**. 12 V when pedal **released**, open when pressed |
+| 10, 11, 49, 69 | | 1668–1671 | Rear O2 sensor signals | **Cut** |
+| 12 | 0.5 OG/BK | 380 | A/C pressure sensor signal | **Keep** |
+| 13 | 0.5 TN | 5514 | A/C pressure sensor low ref | **Keep** |
+| 16, 70 | 0.5 D-BU / L-BU | 1936, 1937 | Fuel level sensors | **Cut** (the '67 sender goes to the gauges, not the ECM) |
+| 17 | 0.5 D-BU | 473 | High-speed fan relay control | **Keep** |
+| 18 | 0.35 D-BU | 5985 | Serial data wake-up (key-on 12 V) | **Keep**. Feed from key-on; the 6L80 may need it |
+| 19 | 0.5 PK | 439 | Ignition voltage | **Keep**. From the new key-on relay, 15 A |
+| 20 | 0.8 RD/WH | 440 | Battery, constant | **Keep**. Constant 12 V, fused |
+| 21, 22, 53 | | 6030–6032 | Brake booster vacuum sensor | **Cut** (unless the '67 keeps a vacuum booster and you want it; tune it off) |
+| 23, 29, 30, 32, 36, 56 | | 1161, 1162, 1164, 1271, 1272, 1274 | Gas pedal (6 wires) | **Keep**. To the donor pedal |
+| 24, 31, 33 | | 890, 6281, 2709 | Fuel tank pressure sensor (EVAP) | **Cut** |
+| 26, 42, 54 | | 6109–6111 | Clutch pedal (manual only) | Not used |
+| 27 | 0.5 TN | 2501 | High-speed CAN − | **Keep**. To 6L80, OBD port, Pi, gauges |
+| 28 | 0.5 TN/BK | 2500 | High-speed CAN + | **Keep**. Same |
+| 34 | 0.5 GY | 2700 | A/C pressure sensor 5 V | **Keep** |
+| 37, 38, 41 | | 6289, 2760, 492 | IAT, MAF | **Keep** |
+| 47 | 0.8 PK/BK | 5290 | Ignition voltage (from powertrain relay) | **Keep** |
+| 48 | | | Empty | **Add** a terminal for a tach output if the gauges need a wire (tune turns it on). Not needed if the gauges read CAN |
+| 50 | 0.5 D-GN/WH | 465 | Fuel pump relay control | **Keep**. To the new fuel pump relay (12 V drive) |
+| 52 | 0.5 PU/WH | 6386 | Starter relay control | See **Starting** |
+| 58 | 0.5 D-GN | 335 | Low-speed fan relay control | **Keep** |
+| 59 | 0.5 YE | 5991 | Powertrain relay control | **Keep**. Grounds the new powertrain relay coil |
+| 61 | 0.5 WH | 1310 | EVAP vent solenoid | **Cut** |
+| 63 | 0.5 D-GN/WH | 459 | A/C compressor clutch relay control | **Keep** |
+| 64, 65 | | 3223, 3122 | Rear O2 heaters | **Cut** |
+| 66, 71, 72 | | | Manual trans only | Not used |
+| 68 | 0.5 BN/WH | 419 | Check engine light | **Keep**. To a dash light or the gauges |
+| 73 | 2 BK/WH | 451 | Ground | **Keep** |
+
+## ECM X2 (gray, 80 pins)
+
+Almost all of X2 is the engine itself (injectors, coils, crank, cam, knock, throttle body, MAP,
+coolant temp, oil pressure, alternator, cam phaser, front O2s). **Keep it all**, except:
+
+| Pin | Circuit | Function | Action |
+|---|---|---|---|
+| 8 | 428 | EVAP purge solenoid | **Cut** (tune off) |
+| 9, 10, 11, 14 | 5491–5494 | AFM lifter solenoids (cyl 1, 4, 6, 7) | **Cut** (AFM deleted) |
+| 33 | 1174 | Oil level switch | Optional. Keep if the oil pan has the sensor |
+
+## New engine relay and fuse box
+
+Replaces the donor underhood fuse box. A sealed box (Bussmann RTMR style, or a ready-made LS
+relay module) near the ECM. Fuse sizes follow the factory ones.
+
+| Relay | Coil driven by | Feeds (fuse) |
+|---|---|---|
+| **Powertrain** | ECM X1-59 (ground) | Injectors/coils 1,3,5,7 (20 A, F10U); injectors/coils 2,4,6,8 (20 A, F9U); ECM X1-47 (15 A, F5U); front O2 heaters (10 A, F7U). Rear O2 fuse F8U not needed |
+| **Key-on (run)** | Ignition switch (or body controller) | ECM X1-19 (15 A, F20U); 6L80 ignition (20 A, F19U); MAF (7.5 A, F14U); ECM X1-18 wake-up |
+| **Fuel pump** | ECM X1-50 (12 V) | Fuel pump (size to pump, usually 20 A) |
+| **Starter** | See **Starting** | Starter solenoid (30 A) |
+| **Fan low** | ECM X1-58 (ground) | Fans, low speed (size to fans) |
+| **Fan high** | ECM X1-17 (ground) | Fans, high speed |
+| **A/C clutch** | ECM X1-63 (ground) | Compressor clutch (10 A) |
+
+Constant-battery fuses: ECM X1-20 (10–15 A) and the 6L80 (15 A, F2U).
+
+Rules from the factory design and the swap guides:
+
+- Key-on power to the ECM, transmission, injectors and coils must **stay on while cranking**.
+- The ECM and the 6L80 should not drop power at different times. A forum report blamed CAN
+  errors on both being switched by one relay in a bad order; keep the factory split (key-on
+  relay and powertrain relay) and they come up the way GM designed.
+- Good grounds: engine block to battery negative, engine to body, ECM ground (X1-73) to the
+  engine.
+
+## Starting
+
+The E38 in this car **drives the starter relay itself** (X1-52) when the BCM asks over CAN.
+There is no crank request wire. Without the BCM, choose one:
+
+1. **Tune change** (preferred if the tuner can do it): the ECM cranks on its own request, and
+   still blocks cranking when the engine is running. Ask the tuner.
+2. **Direct wiring**: key (or start button) → neutral safety (Park/Neutral) → starter relay
+   coil. X1-52 is left unused. Simple and reliable; the body controller can take this over for
+   push-button start later (phase 3 in `body-controller.md`).
+
+## A/C
+
+The E38 reads the A/C pressure sensor and drives the compressor clutch relay itself, but the
+**A/C request (driver turned A/C on) only comes over CAN** from the factory climate control.
+There is no request wire. Options:
+
+| Option | How | Notes |
+|---|---|---|
+| **CAN A/C request module** (preferred) | A small module (e.g. RPM Extreme A/C request) takes a 12 V request from the '67's A/C controls and sends the CAN message | ECM keeps full control: idle bump, clutch cut at wide open throttle and high coolant temp, fans with A/C |
+| Climate system controls the clutch | The A/C kit (e.g. Vintage Air) switches the clutch through its own pressure switch | Simple, but the ECM doesn't know the A/C is on: no idle bump, no clutch cut at wide open throttle. Tune idle up to cope |
+
+Keep the A/C pressure sensor (X1-12, 13, 34) either way: it also turns the fans on.
+
+## 6L80 and tap-shift
+
+The 6L80's controller is inside the transmission and talks to the ECM over CAN. It needs:
+
+- Constant battery (15 A), key-on (20 A) and ground.
+- CAN to the ECM (the same pair as X1-27/28).
+- The Park/Neutral signal to ECM X1-1, and a reverse light output for the backup lights.
+
+**Tap-shift** needs two things:
+
+- **Shifter switches:** the shifter's manual mode, up and down switches feed the transmission
+  controller as a resistor ladder (Corvette-style values, to be confirmed on the donor shifter).
+  Wheel buttons in the 5th gen go through the BCM, so they won't work without it.
+- **Transmission and ECM tune:** tap-shift must be enabled, and **no stored trouble codes** in
+  the transmission controller, or it refuses manual mode. A swap without the BCM, ABS and
+  cluster sets lost-communication codes, so those must be turned off in the tune.
+
+Options for the switches:
+
+| Option | Notes |
+|---|---|
+| Donor shifter (if it fits the '67 console) | Factory wiring; check the resistor values on the bench |
+| Aftermarket 6L80 shifter with +/− (e.g. Lokar, Speartech) | Speartech supplies a standalone tap up/down feed; their instructions say the ECM and transmission tune must be changed for tap-shift |
+| Wheel or console buttons | Wire them in place of the shifter's switches with the same resistor values. (The Classic Instruments tap-shift module is for the later 10-speed, not the 6L80) |
+
+## Tune checklist (for the tuner)
+
+- VATS off (done), AFM off (done).
+- Rear O2s off, EVAP off, brake booster vacuum sensor off.
+- Fuel pump: fixed-speed relay control (no fuel pump controller).
+- Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
+  controller.
+- Cranking without the BCM (if option 1 under Starting).
+- A/C request: as chosen above.
+- Tap-shift enabled; transmission codes for the missing modules off.
+- Tire size and axle ratio for the '67 (speed on CAN and any speed output).
+- Tach output on X1-48 if needed.
+- Fans: on temperatures to suit the '67's radiator.
+
+## Open items
+
+- [ ] Confirm the 2012 harness matches these 2010 pin lists (colours and circuit numbers).
+- [ ] Choose the relay box (Bussmann RTMR style or ready-made module).
+- [ ] Ask the tuner: cranking without the BCM, A/C request option, tap-shift support.
+- [ ] Choose the A/C system for the '67 and the A/C request method.
+- [ ] Choose the shifter; measure its tap-shift resistor values.
+- [ ] Fuel pump and filter-regulator for the '67 tank.
+
+## Sources
+
+- [lt1swap.com: 2010 Camaro L99/LS3](https://lt1swap.com/2010camaro.htm)
+- [lt1swap.com: ECM X1/X2 pinouts](https://lt1swap.com/2010camaro_ecm_pinouts.htm)
+- [lt1swap.com: underhood fuse block X3](https://lt1swap.com/2010camaro_underhood_x3.htm)
+- [lt1swap.com: X102 engine to forward lamp harness](https://lt1swap.com/2010camaro_x102.htm)
+- [lt1swap.com: general harness notes (brake switch, fans, fuel pump)](https://lt1swap.com/wiringharness.htm)
+- [PSI 2010–14 L99/6L80 standalone harness](https://www.psiconversion.com/hotrod/HAR-1079.html)
+- [ls1tech: E38 A/C wiring](https://ls1tech.com/forums/conversions-swaps/1793907-08-e38-ac-wiring.html)
+- [ls1tech: RPM Extreme A/C request module](https://ls1tech.com/forums/conversions-swaps/1931123-rpm-extreme-ac-request-module.html)
+- [67-72 Chevy Trucks: E38 A/C pressure sensor without BCM](https://www.67-72chevytrucks.com/vboard/showthread.php?p=8466406)
+- [HP Tuners: 6L80 tap-shift thread](https://forum.hptuners.com/showthread.php?p=364258)
+- [Speartech 6L80 harness instructions (tap up/down)](https://classicinstruments.com/userfiles/files/Manuals/Speartech%20Parts/TSSB0317%20Instructions.pdf)
+- [Classic Instruments tap-shift switch module](https://shop.classicinstruments.com/tap-shift-switch-module)
+- [ls1tech: 6L80 tap up/down shifting](https://ls1tech.com/forums/generation-iv-external-engine/1765411-6l80-tap-up-down-shifting.html)
+- [HP Academy: fuel pump controller bypass](https://www.hpacademy.com/forum/build-threads/show/ls3-fpcm-bypass)
