@@ -173,6 +173,14 @@ Options for the switches:
   spark, and the cam phaser (VVT) tables. Texas Speed's L99 VVT cams need a phaser limiter, so
   the tune must not command more cam phasing than the limiter allows. Installed: **COMP Cams
   5456** limiter (about 22° per retailers; confirm with COMP). Full parts list in `vehicle.md`.
+- **Cam phaser table from Texas Speed:** `tune/tsp-vvt-1.2-intake-cam-position.txt` (copied from
+  HP Tuners, "Intake Cam Position - Low Baro", 33×33). Every row is the same: 0° across the
+  first 18 columns, then rising to 7.1° and 6.6° in the last column, so the cam sits at its
+  ground position (107° intake centreline) most of the time and advances up to about 7° in
+  one end of the range. The axis labels weren't copied; check which axis the columns are
+  (likely rpm). Well inside the limiter's range. **Put the same values in the High Baro table
+  too**: near sea level (eastern Oklahoma) the ECM uses mostly the High Baro table, so changing
+  only Low Baro would leave the stock phasing in place.
 - Rear O2s off, EVAP off, brake booster vacuum sensor off.
 - Fuel pump: fixed-speed relay control (no fuel pump controller).
 - Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
