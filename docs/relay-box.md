@@ -33,7 +33,7 @@ One main feed from the battery to the engine box: **60 A** fuse or breaker at th
 | Relay | Coil + | Coil − | Contacts switch | Feeds |
 |---|---|---|---|---|
 | **R1 Powertrain** | Battery (via F13) | **ECM X1-59** (ECM grounds it) | Battery → | F1, F2, F3, F4 |
-| **R2 Key-on (run)** | Ignition switch RUN (on in run **and** crank) | Ground | Battery → | F5, F6, F7 |
+| **R2 Key-on (run)** | Under-dash IGN relay (latching, on in run **and** crank; see `body-power.md`) | Ground | Battery → | F5, F6, F7 |
 | **R3 Fuel pump** | **ECM X1-50** (ECM supplies 12 V) | Ground | Battery → | F8 |
 | **R4 Starter** | Start signal (see below) | Ground (see below) | Battery → | F9 → starter solenoid |
 | **R5 A/C clutch** (spare) | Battery | **ECM X1-63** (ECM grounds it) | Battery → | F10 → compressor clutch. Only used with A/C option B |
@@ -49,7 +49,8 @@ damage the ECM's driver.
 - *Tune change:* the coil is driven by **ECM X1-52**. Check on the bench whether X1-52 supplies
   12 V or grounds the coil before wiring it (the factory diagram for the 2012 fuse box will
   show it).
-- *Direct wiring:* key START (or start button) → Park/Neutral switch → coil +, coil − to ground.
+- *Direct wiring:* body controller start output → Park/Neutral switch → brake switch → coil +,
+  coil − to ground. The hidden override start button joins before the Park/Neutral switch.
 
 ## Fuses
 
