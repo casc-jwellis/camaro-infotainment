@@ -134,7 +134,8 @@ The 6L80's controller is inside the transmission and talks to the ECM over CAN. 
 
 - Constant battery (15 A), key-on (20 A) and ground.
 - CAN to the ECM (the same pair as X1-27/28).
-- The Park/Neutral signal to ECM X1-1, and a reverse light output for the backup lights.
+- The Park/Neutral signal to ECM X1-1. Backup lights need a reverse switch: in the 2012 car the BCM
+  ran them from CAN (see `body-power.md`, Open items).
 
 **Tap-shift** needs two things:
 
