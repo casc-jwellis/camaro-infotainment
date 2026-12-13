@@ -8,7 +8,7 @@ Status: **design draft**, nothing built yet. The 2012 Camaro BCM is not used.
 |---|---|
 | 1. Body | Power windows (front + rear quarters), power locks, trunk release, interior/courtesy lights with fade, accessory power, status to the head unit |
 | 2. Keyless entry | Phone unlock/lock (NFC card as backup): BLE for secure challenge-response + **UWB ranging** (in the initial build) to block relay attacks; walk-away lock |
-| 3. Keyless start | Push-button start with hardware interlocks (see Safety). May instead signal an aftermarket start system |
+| 3. Keyless start | Push-button start with hardware interlocks (see Safety). **Required: the car has no physical key**, so this must work before the car can drive. Power mode relays and override in `body-power.md` |
 
 ## Architecture
 
@@ -137,7 +137,9 @@ Tap-to-unlock card, like a hotel key or Tesla key card. No battery, wallet-sized
   reset or brownout must never cut ignition while driving. Shutting off requires a deliberate,
   valid request (vehicle stopped).
 - Hardware watchdog; defined safe states for every output on reset.
-- Hidden mechanical override so a dead controller can't strand the car.
+- Hidden override (switch to set IGN + start button through the same interlocks) so a dead
+  controller can't strand the car. IGN is a **latching relay** so a reset can't drop it. See
+  `body-power.md` → Power modes.
 - Anti-pinch on any auto-up window.
 
 ## Bench development kit

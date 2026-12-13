@@ -106,9 +106,8 @@ There is no crank request wire. Without the BCM, choose one:
 
 1. **Tune change** (preferred if the tuner can do it): the ECM cranks on its own request, and
    still blocks cranking when the engine is running. Ask the tuner.
-2. **Direct wiring**: key (or start button) → neutral safety (Park/Neutral) → starter relay
-   coil. X1-52 is left unused. Simple and reliable; the body controller can take this over for
-   push-button start later (phase 3 in `body-controller.md`).
+2. **Direct wiring**: body controller start output → Park/Neutral switch → brake switch →
+   starter relay coil. X1-52 is left unused. There's no key: see `body-power.md` → Power modes.
 
 ## A/C (Vintage Air)
 

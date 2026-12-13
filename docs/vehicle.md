@@ -11,6 +11,7 @@
 | Wiring | Donor 2012 engine harness, reworked; new engine relay box (see engine-wiring.md) |
 | Body control module | 2012 BCM **not used**; custom ESP32 body controller planned (see body-controller.md) |
 | Gauges | Considering Dakota Digital cluster for the '67 (reads GM CAN); fully digital is an option |
+| Ignition | **No physical key.** Start/stop button and phone/NFC key via the body controller (see body-power.md) |
 | Antenna | Fender mast deleted; roof shark fin planned |
 
 ## Engine build (installed by the owner, parts from Texas Speed, 2017)

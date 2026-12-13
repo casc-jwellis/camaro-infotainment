@@ -14,17 +14,31 @@ owner** (no chassis harness kit).
 | **Body controller outputs** | Windows, locks, trunk release, courtesy lights, retained accessory | At the controller (see `body-controller.md`) |
 
 The body controller does **not** run the exterior lights, horn or wipers. Those stay on plain
-switches, so the car is legal and drivable with the controller dead.
+switches. It **does** set the power mode (there's no key), with a hidden override for when it's dead.
 
-## Key switch → relays
+## Power modes (no key)
 
-The '67 key switch only signals; it doesn't carry the load. It drives:
+There is **no key switch**. A **start/stop button** on the dash (where the '67's key was)
+and the **body controller** set the power mode, through relays in the under-dash box:
 
-| Relay | Coil from key | Powers |
+| Relay | Driven by | Powers |
 |---|---|---|
-| **ACC** | Accessory (ACC and RUN, off while cranking) | The under-dash box's accessory fuses |
-| **IGN** | Run (RUN **and** crank) | The under-dash box's ignition fuses, and the engine box's key-on relay (R2) |
-| Start signal | Start | Through the Park/Neutral switch to the engine box's starter relay (R4), unless the tune cranks |
+| **ACC** | Body controller | The under-dash box's accessory fuses |
+| **IGN** | Body controller, **latching** (see below) | The under-dash box's ignition fuses, and the engine box's key-on relay (R2) |
+| **Start** | Body controller, through hardware interlocks | The engine box's starter relay (R4) |
+
+Rules (from `body-controller.md` → Safety), enforced in **wiring**, not only firmware:
+
+- **IGN is a latching relay** (two coils: set and reset; it stays where it was put with no
+  power). A controller crash, reset or brownout can't turn the engine off while driving.
+  Firmware only pulses *reset* on a deliberate stop request with the car stopped in Park.
+- **Start** only reaches the starter relay through the **Park/Neutral switch and the brake
+  switch in series**. Firmware can't crank in gear or without the brake pressed.
+- **Hidden override**: a hidden switch that sets IGN directly and a hidden momentary start
+  button wired through the same Park/Neutral + brake interlock, so a dead controller can't
+  strand the car. Hidden well, because the controller is the car's only anti-theft (VATS is
+  off in the ECM).
+- ACC can be a plain relay: losing it while driving only turns off the radio.
 
 ## Under-dash box: circuits
 
@@ -54,11 +68,12 @@ Sizes are starting points; check each against the actual bulbs, motors and manua
 | 19 | Display | Pi switched 12 V | 5 A | If it needs its own 12 V |
 | 20 | Amplifier remote turn-on | Pi switched 12 V | 2 A | Amp turns off after the Pi shuts down |
 | 21 | USB-C phone charging | Accessory | 10 A | |
-| 22 | Start signal | Key START | 5 A | To the Park/Neutral switch → engine box R4 |
-| 23–28 | Spares | 2 per group | | |
+| 22 | Start signal | Constant | 5 A | Body controller start output → Park/Neutral + brake switches → engine box R4 |
+| 23 | Power mode relays (ACC, IGN set/reset) | Constant | 5 A | Coil feed for the relays the body controller drives |
+| 24–29 | Spares | 2 per group | | |
 
-**Totals: about 28 fuses** (22 used + 6 spare) and **5 relays** (ACC, IGN, headlight low,
-headlight high, horn) plus 2 flashers.
+**Totals: about 29 fuses** (23 used + 6 spare) and **6 relays** (ACC, IGN latching, start,
+headlight low, headlight high, horn) plus 2 flashers.
 
 ### Box options
 
@@ -103,6 +118,9 @@ A **battery disconnect** for long storage is still worth fitting.
 
 ## Open items
 
+- [ ] Latching relay for IGN (12 V automotive, two-coil, rated for the ignition load) and the
+      start/stop button.
+- [ ] Where to hide the override switch and start button.
 - [ ] Choose the under-dash box (RTMR panels or blade fuse blocks + relays).
 - [ ] **Reverse signal** for the backup lights, the camera and the Park/Neutral logic. In the
       2012 car the BCM ran the backup lights from the transmission's CAN messages, so without it
