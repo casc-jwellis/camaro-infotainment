@@ -1,5 +1,5 @@
 // The Protomaps dark map style, with more contrast for a car screen: streets lighter and wider,
-// water blue, parks green, labels brighter. Protomaps styles are public domain.
+// water blue, parks, woods and fields faintly shaded, labels brighter. Protomaps styles are public domain.
 //
 // ignore_for_file: implementation_imports
 import 'dart:convert';
@@ -13,6 +13,9 @@ const _major = '#6d737e';
 const _highway = '#8c93a0';
 const _casing = '#0e0f11';
 const _water = '#1b3247';
+const _park = '#1c2720';
+const _wood = '#1b241e';
+const _field = '#22221b';
 
 const _minorWidth = [
   'interpolate', ['exponential', 1.6], ['zoom'], //
@@ -26,6 +29,12 @@ final Map<String, Map<String, Object>> _paint = {
   'water': {'fill-color': _water},
   'water_stream': {'line-color': _water},
   'water_river': {'line-color': _water},
+  // Parks, woods and fields as faint shading, just off the land colour.
+  'landuse_park': {'fill-color': _park},
+  'landuse_urban_green': {'fill-color': _park, 'fill-opacity': 1},
+  'landuse_wood': {'fill-color': _wood},
+  'landuse_scrub': {'fill-color': _field},
+  'landuse_fields': {'fill-color': _field},
   'roads_minor': {'line-color': _minor, 'line-width': _minorWidth},
   'roads_minor_service': {'line-color': '#41454d'},
   'roads_other': {'line-color': '#3c4047'},
@@ -61,9 +70,20 @@ const Map<String, int> _labelMinZoom = {'roads_labels_minor': 14};
 /// The map style for the car.
 Theme buildMapTheme() {
   final layers = (jsonDecode(jsonEncode(v4.themeDark)) as List).cast<Map<String, Object?>>();
-  // No coloured areas (parks, woods, fields, schools, buildings...): on the Pi they showed up
-  // as blocks that hid roads. Land, water and roads only.
-  layers.removeWhere((l) => '${l['id']}'.startsWith('landuse_') || l['id'] == 'buildings');
+  // Of the coloured areas, only parks, woods and fields (faintly): schools, hospitals, industry,
+  // buildings and the rest just add clutter at a glance.
+  const shaded = {'landuse_park', 'landuse_urban_green', 'landuse_wood', 'landuse_scrub'};
+  layers.removeWhere((l) =>
+      ('${l['id']}'.startsWith('landuse_') && !shaded.contains(l['id'])) || l['id'] == 'buildings');
+  // Protomaps' style doesn't shade farmland or meadows, which is most of the countryside.
+  layers.insert(layers.indexWhere((l) => l['id'] == 'earth') + 1, {
+    'id': 'landuse_fields',
+    'type': 'fill',
+    'source': 'protomaps',
+    'source-layer': 'landuse',
+    'filter': ['in', 'kind', 'farmland', 'meadow', 'orchard', 'vineyard'],
+    'paint': <String, Object?>{},
+  });
   for (final layer in layers) {
     final id = '${layer['id']}';
     if (layer['type'] == 'symbol') {
