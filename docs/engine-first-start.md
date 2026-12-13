@@ -31,6 +31,29 @@ Power modes), so it isn't throwaway: it later moves under the dash and gets hidd
       constant fuses F11–F13. Fan low and high relays, sized to the fans.
 - [ ] Re-wrap, loom and seal connectors.
 
+## 2b. 6L80 reseal (it sat for years)
+
+While the transmission is out of the car is the only easy time for the front seal.
+
+| Seal | Replace? | Notes |
+|---|---|---|
+| Front (torque converter) seal | **Yes** | Cheap; only reachable with the transmission out. GM's own fix for a front leak also replaces the converter's fluid seal |
+| Output (tailshaft) seal | **Yes** | The '67 driveshaft yoke rides on it. GM bulletins for output-area leaks sometimes call for the whole extension housing: check where it's wet first |
+| Pan gasket + filter | **Yes** | Remove the old filter's neck seal from the case if it stays behind; one seal only |
+| Electrical connector sleeve (pass-through) | **Yes** | Its O-rings are a common 6L80 leak; cheap while the pan is off |
+| Cooler line fittings | **Yes** | New lines or adapters for the '67 radiator anyway |
+| Fill/check plug | **Yes** | New O-ring/washer |
+| Manual shift shaft seal | Only if wet | |
+| Front pump / stator support gasket, internal seals | No, unless it leaks or shifts badly | Internal seals usually swell back once fluid circulates. Fresh fluid first |
+
+- **Fluid:** drain what's in it; fill with fresh **Dexron VI**. No dipstick: final level at the
+  check plug, engine idling, fluid at GM's check temperature (HP Tuners shows the transmission
+  temperature).
+- **Torque converter:** make sure it's fully seated (it drops in three steps) before bolting the
+  transmission to the engine.
+- **After the first drives:** the transmission's learned shift settings will relearn; the tuner
+  may reset them.
+
 ## 3. Temporary start panel
 
 A small box on a fly lead into the cab (or on the fender for bench runs).
