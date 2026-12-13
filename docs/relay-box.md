@@ -1,8 +1,8 @@
 # Engine relay and fuse box
 
 Status: **design**, nothing bought yet. Replaces the donor 2012 underhood fuse box for the
-engine and transmission only. Body circuits (lights, body controller, Pi, audio) get their own
-fuse panel. Pin numbers refer to `engine-wiring.md`.
+engine and transmission only. Body circuits (lights, body controller, Pi, audio) are in
+`body-power.md`. Pin numbers refer to `engine-wiring.md`.
 
 ## Choice
 
