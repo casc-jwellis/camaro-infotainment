@@ -178,9 +178,8 @@ Options for the switches:
   first 18 columns, then rising to 7.1° and 6.6° in the last column, so the cam sits at its
   ground position (107° intake centreline) most of the time and advances up to about 7° in
   one end of the range. The axis labels weren't copied; check which axis the columns are
-  (likely rpm). Well inside the limiter's range. **Put the same values in the High Baro table
-  too**: near sea level (eastern Oklahoma) the ECM uses mostly the High Baro table, so changing
-  only Low Baro would leave the stock phasing in place.
+  (likely rpm). Well inside the limiter's range. **The same values go in both the Low Baro and
+  High Baro tables** (near sea level the ECM uses mostly High Baro).
 - Rear O2s off, EVAP off, brake booster vacuum sensor off.
 - Fuel pump: fixed-speed relay control (no fuel pump controller).
 - Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
