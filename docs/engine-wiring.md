@@ -81,7 +81,7 @@ coolant temp, oil pressure, alternator, cam phaser, front O2s). **Keep it all**,
 | Pin | Circuit | Function | Action |
 |---|---|---|---|
 | 8 | 428 | EVAP purge solenoid | **Cut** (tune off) |
-| 9, 10, 11, 14 | 5491–5494 | AFM lifter solenoids (cyl 1, 4, 6, 7) | **Cut** (AFM parts removed). Turn AFM off in the tune first, or the ECM sets open-circuit codes for these solenoids |
+| 9, 10, 11, 14 | 5491–5494 | AFM lifter solenoids (cyl 1, 4, 6, 7) | **Cut**, with the whole valley-plate connector: the delete kit's valley cover has no solenoids. Turn AFM off in the tune, or the ECM sets open-circuit codes for these solenoids |
 | 33 | 1174 | Oil level switch | Optional. Keep if the oil pan has the sensor |
 
 ## New engine relay and fuse box
@@ -171,8 +171,8 @@ Options for the switches:
 - **Cam: Texas Speed 25-TSPL99VVT-1.2** (223°/233°, .629"/.629", 114° LSA). Needs a full custom
   tune, not a stock file with VATS and AFM off: idle airflow and speed, fuel (MAF and VE),
   spark, and the cam phaser (VVT) tables. Texas Speed's L99 VVT cams need a phaser limiter, so
-  the tune must not command more cam phasing than the limiter allows. Ask the seller which
-  limiter (and valve springs) went in with the cam.
+  the tune must not command more cam phasing than the limiter allows. The AFM delete kit
+  (25-DODdeleteKit) doesn't include one, so note which limiter and valve springs went in.
 - Rear O2s off, EVAP off, brake booster vacuum sensor off.
 - Fuel pump: fixed-speed relay control (no fuel pump controller).
 - Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
@@ -186,7 +186,7 @@ Options for the switches:
 
 ## Open items
 
-- [ ] Ask the seller: cam card, phaser limiter, valve springs, and what tune (if any) is on the ECM now.
+- [ ] For the tuner: cam card, which phaser limiter and valve springs are installed, and what tune is on the ECM now (seller says VATS is off).
 - [ ] Confirm the 2012 harness matches these 2010 pin lists (colours and circuit numbers).
 - [ ] Choose the relay box (Bussmann RTMR style or ready-made module).
 - [ ] Ask the tuner: cranking without the BCM, idle with A/C, tap-shift support.

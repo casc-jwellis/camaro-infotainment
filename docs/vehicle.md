@@ -4,7 +4,7 @@
 
 | Item | Detail |
 |---|---|
-| Engine | L99 6.2L (2012 Camaro SS, automatic), **AFM parts removed** (still to be turned off in the tune) |
+| Engine | L99 6.2L (2012 Camaro SS, automatic), **AFM parts removed** with a Texas Speed **25-DODdeleteKit** (non-AFM lifters and guides, LS3/LS7-style valley cover); still to be turned off in the tune |
 | Camshaft | Texas Speed **25-TSPL99VVT-1.2** (Stage 1 VVT L99): 223°/233° at .050", .629"/.629" lift, 114° LSA (dealer listing; check the cam card). Uses the factory cam phaser, which needs a phaser limiter |
 | Transmission | 6L80 6-speed automatic (controller built into the transmission, on GMLAN) |
 | Engine controller | 2012 ECM, **VATS disabled** in the tune; AFM probably still on in the ECM |
