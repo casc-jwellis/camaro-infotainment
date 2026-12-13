@@ -15,7 +15,6 @@ import sqlite3
 import sys
 import time
 
-import osmium
 
 # Towns and neighbourhoods people search for, with how much each counts when names tie.
 PLACE_RANK = {'city': 5, 'town': 4, 'village': 3, 'suburb': 2, 'hamlet': 2, 'neighbourhood': 1, 'quarter': 1}
@@ -152,7 +151,7 @@ class Collector:
         self.flush()
 
 
-def where(obj):
+def where(obj, osmium):
     """A point for the object: the node itself, or the middle of a way."""
     if obj.is_node():
         return (obj.location.lat, obj.location.lon) if obj.location.valid() else None
@@ -202,6 +201,9 @@ class TownGrid:
 
 
 def build(pbf, out, cache=None):
+    # Only building needs osmium; the Pi's search service imports this file without it.
+    import osmium
+
     started = time.time()
     tmp = out + '.tmp'
     if os.path.exists(tmp):
@@ -226,7 +228,7 @@ def build(pbf, out, cache=None):
         if n % 1_000_000 == 0:
             print(f'  {n // 1_000_000}M objects, {c.counts} ({time.time() - started:.0f}s)', flush=True)
         try:
-            pt = where(obj)
+            pt = where(obj, osmium)
         except osmium.InvalidLocationError:
             pt = None
         if pt:
