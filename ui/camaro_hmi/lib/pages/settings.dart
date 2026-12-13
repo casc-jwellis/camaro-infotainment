@@ -15,7 +15,7 @@ class SettingsPage extends StatelessWidget {
     final hmi = Hmi.of(context);
     final app = hmi.app;
     return ListenableBuilder(
-      listenable: Listenable.merge([app, hmi.vehicle, hmi.phone]),
+      listenable: Listenable.merge([app, hmi.vehicle, hmi.phone, hmi.nav]),
       builder: (context, _) => Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -137,6 +137,11 @@ class SettingsPage extends StatelessWidget {
                     label: 'Simulate reverse gear',
                     value: hmi.vehicle.reverse,
                     onChanged: hmi.vehicle.simulateReverse,
+                  ),
+                  _SwitchRow(
+                    label: 'Demo drive: Go drives the route without a GPS',
+                    value: hmi.nav.simulate,
+                    onChanged: (on) => hmi.nav.simulate = on,
                   ),
                   const SizedBox(height: 8),
                   if (hmi.phone is MockPhoneService)

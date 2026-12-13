@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'camera.dart';
 import 'knob.dart';
 import 'media.dart';
+import 'navigation.dart';
 import 'phone.dart';
 import 'vehicle.dart';
 import 'volume_memory.dart';
@@ -19,6 +20,7 @@ class Hmi extends InheritedWidget {
     required this.camera,
     required this.knob,
     required this.volumes,
+    required this.nav,
     required super.child,
   });
 
@@ -29,6 +31,9 @@ class Hmi extends InheritedWidget {
   final CameraService camera;
   final KnobService knob;
   final VolumeMemory volumes;
+
+  /// Directions (and the GPS: nav.gps).
+  final NavService nav;
 
   static Hmi of(BuildContext context) {
     final hmi = context.dependOnInheritedWidgetOfExactType<Hmi>();
@@ -44,5 +49,6 @@ class Hmi extends InheritedWidget {
       vehicle != old.vehicle ||
       camera != old.camera ||
       knob != old.knob ||
-      volumes != old.volumes;
+      volumes != old.volumes ||
+      nav != old.nav;
 }

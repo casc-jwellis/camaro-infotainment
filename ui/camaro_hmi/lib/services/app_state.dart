@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../theme.dart';
 
-enum HmiPage { home, media, phone, vehicle, camera, settings }
+enum HmiPage { home, map, media, phone, vehicle, camera, settings }
 
 /// UI-level settings and navigation. Persistence comes later (AGL build).
 class AppState extends ChangeNotifier {

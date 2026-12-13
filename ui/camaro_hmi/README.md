@@ -11,6 +11,7 @@ Screenshots: [`docs/ui/`](../../docs/ui/).
 | Page | What's there |
 |---|---|
 | Home | Big clock, now playing, engine summary (speed, rpm, gear, coolant, oil, battery), call back the last call, phone, camera |
+| Map | Offline US map, search (addresses, towns, streets, places; gas/food/… nearby; recent destinations), route preview, turn-by-turn with re-routing, demo drive. Needs the maps and services from `nav/` (see nav/README.md) |
 | Media | Phone (Bluetooth) / Library / Video sources, now playing, up-next list, volume. Video pauses above 3 mph |
 | Phone | Recents/Favorites/Contacts, contact search (A–Z keyboard: word starts, accents ignored; digits search numbers), keypad, call screen (answer/decline, mute, minimise to a status-bar pill) |
 | Vehicle | 7 gauges + gear for the L99/6L80, trouble codes |

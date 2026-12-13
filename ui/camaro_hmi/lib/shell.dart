@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'pages/camera.dart';
 import 'pages/home.dart';
+import 'pages/map.dart';
 import 'pages/media.dart';
 import 'pages/phone.dart';
 import 'pages/settings.dart';
@@ -42,6 +43,7 @@ class Shell extends StatelessWidget {
                               key: ValueKey(hmi.app.page),
                               child: switch (hmi.app.page) {
                                 HmiPage.home => const HomePage(),
+                                HmiPage.map => const MapPage(),
                                 HmiPage.media => const MediaPage(),
                                 HmiPage.phone => const PhonePage(),
                                 HmiPage.vehicle => const VehiclePage(),

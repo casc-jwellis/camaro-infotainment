@@ -19,7 +19,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
 
-    for (final label in ['Media', 'Phone', 'Vehicle', 'Camera', 'Settings', 'Home']) {
+    for (final label in ['Map', 'Media', 'Phone', 'Vehicle', 'Camera', 'Settings', 'Home']) {
       await tester.tap(find.text(label).first);
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull, reason: 'page $label');

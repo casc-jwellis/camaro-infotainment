@@ -13,6 +13,8 @@ import 'services/knob.dart';
 import 'services/knob_factory.dart';
 import 'services/media.dart';
 import 'services/media_factory.dart';
+import 'services/nav_factory.dart';
+import 'services/navigation.dart';
 import 'services/phone.dart';
 import 'services/phone_factory.dart';
 import 'services/vehicle.dart';
@@ -26,7 +28,7 @@ class GoHomeIntent extends Intent {
 }
 
 class CamaroHmi extends StatefulWidget {
-  const CamaroHmi({super.key, this.media, this.phone, this.camera, this.knob, this.volumeStore, this.audioStore});
+  const CamaroHmi({super.key, this.media, this.phone, this.camera, this.knob, this.volumeStore, this.audioStore, this.nav});
 
   /// Override the media service (tests). Defaults to real Bluetooth on Linux.
   final MediaService? media;
@@ -47,6 +49,9 @@ class CamaroHmi extends StatefulWidget {
   /// to a file on Linux.
   final VolumeStore? audioStore;
 
+  /// Override directions and the GPS (tests). Defaults to gpsd and the Pi's map services.
+  final NavService? nav;
+
   @override
   State<CamaroHmi> createState() => _CamaroHmiState();
 }
@@ -65,6 +70,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
     store: widget.volumeStore ?? createVolumeStore(),
   );
   late final AudioSettings audio;
+  late final NavService nav = widget.nav ?? createNavService(createGps());
 
   @override
   void initState() {
@@ -87,6 +93,8 @@ class _CamaroHmiState extends State<CamaroHmi> {
     vehicle.dispose();
     camera.dispose();
     knob.dispose();
+    nav.dispose();
+    if (widget.nav == null) nav.gps.dispose();
     super.dispose();
   }
 
@@ -100,6 +108,7 @@ class _CamaroHmiState extends State<CamaroHmi> {
       camera: camera,
       knob: knob,
       volumes: volumes,
+      nav: nav,
       child: ListenableBuilder(
         listenable: app,
         builder: (context, _) => MaterialApp(

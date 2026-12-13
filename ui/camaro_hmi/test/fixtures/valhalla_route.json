@@ -1,0 +1,190 @@
+{
+ "trip": {
+  "locations": [
+   {
+    "type": "break",
+    "lat": 35.0001,
+    "lon": -96.9999,
+    "side_of_street": "left",
+    "original_index": 0
+   },
+   {
+    "type": "break",
+    "lat": 35.005,
+    "lon": -96.5898,
+    "original_index": 1
+   }
+  ],
+  "legs": [
+   {
+    "maneuvers": [
+     {
+      "type": 3,
+      "instruction": "Drive south on West Avenue.",
+      "verbal_succinct_transition_instruction": "Drive south. Then Turn left onto 1st Street.",
+      "verbal_pre_transition_instruction": "Drive south on West Avenue. Then Turn left onto 1st Street.",
+      "verbal_post_transition_instruction": "Continue for 40 feet.",
+      "street_names": [
+       "West Avenue"
+      ],
+      "bearing_after": 180,
+      "time": 1.145,
+      "length": 0.0069,
+      "cost": 1.001,
+      "begin_shape_index": 0,
+      "end_shape_index": 1,
+      "verbal_multi_cue": true,
+      "travel_mode": "drive",
+      "travel_type": "car"
+     },
+     {
+      "type": 15,
+      "instruction": "Turn left onto 1st Street.",
+      "verbal_transition_alert_instruction": "Turn left onto 1st Street.",
+      "verbal_succinct_transition_instruction": "Turn left.",
+      "verbal_pre_transition_instruction": "Turn left onto 1st Street.",
+      "verbal_post_transition_instruction": "Continue for a half mile.",
+      "street_names": [
+       "1st Street"
+      ],
+      "bearing_before": 180,
+      "bearing_after": 90,
+      "time": 93.823,
+      "length": 0.5666,
+      "cost": 88.579,
+      "begin_shape_index": 1,
+      "end_shape_index": 3,
+      "travel_mode": "drive",
+      "travel_type": "car"
+     },
+     {
+      "type": 15,
+      "instruction": "Turn left onto Main Street.",
+      "verbal_transition_alert_instruction": "Turn left onto Main Street.",
+      "verbal_succinct_transition_instruction": "Turn left.",
+      "verbal_pre_transition_instruction": "Turn left onto Main Street.",
+      "verbal_post_transition_instruction": "Continue for a half mile.",
+      "street_names": [
+       "Main Street"
+      ],
+      "bearing_before": 90,
+      "bearing_after": 0,
+      "time": 68.962,
+      "length": 0.6922,
+      "cost": 70.156,
+      "begin_shape_index": 3,
+      "end_shape_index": 5,
+      "travel_mode": "drive",
+      "travel_type": "car"
+     },
+     {
+      "type": 10,
+      "instruction": "Turn right onto 3rd Street.",
+      "verbal_transition_alert_instruction": "Turn right onto 3rd Street.",
+      "verbal_succinct_transition_instruction": "Turn right.",
+      "verbal_pre_transition_instruction": "Turn right onto 3rd Street.",
+      "verbal_post_transition_instruction": "Continue for 23 miles.",
+      "street_names": [
+       "3rd Street"
+      ],
+      "bearing_before": 0,
+      "bearing_after": 90,
+      "time": 1881.165,
+      "length": 22.662,
+      "cost": 1737.114,
+      "begin_shape_index": 5,
+      "end_shape_index": 18,
+      "travel_mode": "drive",
+      "travel_type": "car"
+     },
+     {
+      "type": 10,
+      "instruction": "Turn right onto Main Street.",
+      "verbal_transition_alert_instruction": "Turn right onto Main Street.",
+      "verbal_succinct_transition_instruction": "Turn right.",
+      "verbal_pre_transition_instruction": "Turn right onto Main Street.",
+      "verbal_post_transition_instruction": "Continue for a quarter mile.",
+      "street_names": [
+       "Main Street"
+      ],
+      "bearing_before": 90,
+      "bearing_after": 180,
+      "time": 38.814,
+      "length": 0.3461,
+      "cost": 50.078,
+      "begin_shape_index": 18,
+      "end_shape_index": 19,
+      "travel_mode": "drive",
+      "travel_type": "car"
+     },
+     {
+      "type": 15,
+      "instruction": "Turn left onto B Street.",
+      "verbal_transition_alert_instruction": "Turn left onto B Street.",
+      "verbal_succinct_transition_instruction": "Turn left. Then You will arrive at your destination.",
+      "verbal_pre_transition_instruction": "Turn left onto B Street. Then You will arrive at your destination.",
+      "verbal_post_transition_instruction": "Continue for 60 feet.",
+      "street_names": [
+       "B Street"
+      ],
+      "bearing_before": 180,
+      "bearing_after": 90,
+      "time": 3.98,
+      "length": 0.0113,
+      "cost": 9.688,
+      "begin_shape_index": 19,
+      "end_shape_index": 20,
+      "verbal_multi_cue": true,
+      "travel_mode": "drive",
+      "travel_type": "car"
+     },
+     {
+      "type": 4,
+      "instruction": "You have arrived at your destination.",
+      "verbal_transition_alert_instruction": "You will arrive at your destination.",
+      "verbal_pre_transition_instruction": "You have arrived at your destination.",
+      "bearing_before": 90,
+      "time": 0.0,
+      "length": 0.0,
+      "cost": 0.0,
+      "begin_shape_index": 20,
+      "end_shape_index": 20,
+      "travel_mode": "drive",
+      "travel_type": "car"
+     }
+    ],
+    "summary": {
+     "has_time_restrictions": false,
+     "has_toll": false,
+     "has_highway": false,
+     "has_ferry": false,
+     "min_lat": 35.0,
+     "min_lon": -97.0,
+     "max_lat": 35.01,
+     "max_lon": -96.5898,
+     "time": 2087.892,
+     "length": 24.2852,
+     "cost": 1956.618
+    },
+    "shape": "gqfwaA~bl_xDfE??owH?owHowH?owH??owH?owH?owH?owH?_t`B?_t`B?_t`B?_t`B?_t`B?_t`B?_vgC?owH?owHnwH??oK"
+   }
+  ],
+  "summary": {
+   "has_time_restrictions": false,
+   "has_toll": false,
+   "has_highway": false,
+   "has_ferry": false,
+   "min_lat": 35.0,
+   "min_lon": -97.0,
+   "max_lat": 35.01,
+   "max_lon": -96.5898,
+   "time": 2087.892,
+   "length": 24.2852,
+   "cost": 1956.618
+  },
+  "status_message": "Found route between points",
+  "status": 0,
+  "units": "miles",
+  "language": "en-US"
+ }
+}

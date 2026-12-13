@@ -20,8 +20,15 @@
 6. **Car power** – ignition sense, clean shutdown, boot time tuning.
 7. **Backup camera** – UVC camera view (USB webcam via ffmpeg in the app now; GStreamer on AGL if ffmpeg isn't there), mirrored, with parking guide lines; auto-switch on the reverse-light signal via GPIO.
 8. **Vehicle data** – CAN HAT on GMLAN (listen-only), decode ECM/TCM messages into AGL's vehicle data service (KUKSA.val); gauge/trip/diagnostic screens, trouble codes.
-9. **Install** – fascia, wiring, noise fixes.
-10. **Look and feel** – Camaro-themed UI.
+9. **Navigation** – USB GPS (gpsd), offline maps for the whole US, search and turn-by-turn (`nav/`).
+   - [x] App: Map page, search with on-screen keyboard, places nearby, route preview, turn-by-turn, re-routing, arrival, recent destinations, demo drive. Tested on a computer with a made-up town and real Valhalla/search services
+   - [x] Map build (`nav/build-maps.sh`, on a PC) and Pi install (`nav/install-nav.sh`: gpsd, clock from GPS, Valhalla and search services)
+   - [ ] GPS receiver bought and fitted; first drive with real GPS
+   - [ ] US maps built and copied to the Pi
+   - [ ] Knob on the map page (zoom), spoken directions, next turn on the Home screen
+   - [ ] For the AGL build: the services and gpsd in `meta-camaro`
+10. **Install** – fascia, wiring, noise fixes.
+11. **Look and feel** – Camaro-themed UI.
    - [x] First landscape UI (`ui/camaro_hmi`, Flutter 3.38.3 to match AGL Vimba): Home, Media,
      Phone, Vehicle, Camera, Settings, call screen, auto reverse view; 1967 paint colors as
      accent; mock data behind service interfaces; knob = Tab/Enter/Escape

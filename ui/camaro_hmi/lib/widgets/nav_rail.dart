@@ -9,6 +9,7 @@ class NavRail extends StatelessWidget {
 
   static const _items = [
     (HmiPage.home, Icons.home_rounded, 'Home'),
+    (HmiPage.map, Icons.map_rounded, 'Map'),
     (HmiPage.media, Icons.music_note_rounded, 'Media'),
     (HmiPage.phone, Icons.phone_rounded, 'Phone'),
     (HmiPage.vehicle, Icons.speed_rounded, 'Vehicle'),
