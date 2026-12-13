@@ -171,8 +171,8 @@ Options for the switches:
 - **Cam: Texas Speed 25-TSPL99VVT-1.2** (223°/233°, .629"/.629", 114° LSA). Needs a full custom
   tune, not a stock file with VATS and AFM off: idle airflow and speed, fuel (MAF and VE),
   spark, and the cam phaser (VVT) tables. Texas Speed's L99 VVT cams need a phaser limiter, so
-  the tune must not command more cam phasing than the limiter allows. The AFM delete kit
-  (25-DODdeleteKit) doesn't include one, so note which limiter and valve springs went in.
+  the tune must not command more cam phasing than the limiter allows. Installed: **COMP Cams
+  5456** limiter (about 22° per retailers; confirm with COMP). Full parts list in `vehicle.md`.
 - Rear O2s off, EVAP off, brake booster vacuum sensor off.
 - Fuel pump: fixed-speed relay control (no fuel pump controller).
 - Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
@@ -186,7 +186,7 @@ Options for the switches:
 
 ## Open items
 
-- [ ] For the tuner: cam card, which phaser limiter and valve springs are installed, and what tune is on the ECM now (seller says VATS is off).
+- [ ] For the tuner: the engine build list in `vehicle.md`, and what tune is on the ECM now (seller says VATS is off).
 - [ ] Confirm the 2012 harness matches these 2010 pin lists (colours and circuit numbers).
 - [ ] Choose the relay box (Bussmann RTMR style or ready-made module).
 - [ ] Ask the tuner: cranking without the BCM, idle with A/C, tap-shift support.
