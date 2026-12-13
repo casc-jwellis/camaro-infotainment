@@ -7,7 +7,7 @@
 | Engine | L99 6.2L (2012 Camaro SS, automatic), **AFM parts removed** with a Texas Speed **25-DODdeleteKit** (non-AFM lifters and guides, LS3/LS7-style valley cover); still to be turned off in the tune |
 | Camshaft | Texas Speed **25-TSPL99VVT-1.2** (Stage 1 VVT L99): 223°/233° at .050", .629"/.629" lift, 114° LSA (dealer listing; check the cam card). Uses the factory cam phaser, which needs a phaser limiter |
 | Transmission | 6L80 6-speed automatic (controller built into the transmission, on GMLAN) |
-| Engine controller | ACDelco **E38**, hardware 12639269, service no. 12633238, broadcast code AAR2, date code 1094. **VATS disabled** in the tune (per seller); AFM probably still on |
+| Engine controller | ACDelco **E38**, hardware 12639269, service no. 12633238, broadcast code AAR2, date code 1094. Marked "48K" on the case, likely the donor car's mileage. **VATS disabled** in the tune (per seller); AFM probably still on |
 | Wiring | Donor 2012 engine harness, reworked; new engine relay box (see engine-wiring.md) |
 | Body control module | 2012 BCM **not used**; custom ESP32 body controller planned (see body-controller.md) |
 | Gauges | Considering Dakota Digital cluster for the '67 (reads GM CAN); fully digital is an option |
