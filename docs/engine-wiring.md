@@ -17,6 +17,9 @@ Decisions behind this plan:
 | Tap-shift | **Kept** |
 | Emissions | Rear O2s and EVAP removed (tune turns them off). Front O2s kept |
 
+Build order: engine first, on a temporary start panel, before any body wiring. Steps in
+**`engine-first-start.md`**.
+
 ## The donor harnesses
 
 | Harness | Keep? |
