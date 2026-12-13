@@ -166,6 +166,10 @@ Options for the switches:
 
 ## Tune checklist (for the tuner)
 
+- **First, read the ECM and save a copy of the tune that's on it now** (E38, hardware 12639269,
+  broadcast code AAR2). It shows what the seller's tune already changed, and is the way back if
+  anything goes wrong.
+
 - VATS off (done).
 - **AFM off** (engine parts are removed, the ECM probably still has it on). Turn off its trouble codes too.
 - **Cam: Texas Speed 25-TSPL99VVT-1.2** (223°/233°, .629"/.629", 114° LSA). Needs a full custom
