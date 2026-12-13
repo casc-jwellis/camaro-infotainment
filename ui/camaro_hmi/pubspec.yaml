@@ -17,6 +17,11 @@ dependencies:
   http: ^1.7.0
   vector_tile_renderer: ^6.1.0
 
+# Patched copy of vector_map_tiles: see third_party/vector_map_tiles/CAMARO.md.
+dependency_overrides:
+  vector_map_tiles:
+    path: third_party/vector_map_tiles
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
