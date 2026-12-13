@@ -9,7 +9,7 @@ Decisions behind this plan:
 
 | Item | Choice |
 |---|---|
-| ECM | Donor E38, VATS already off, AFM already off |
+| ECM | Donor E38, VATS already off. AFM parts are removed from the engine but **probably still on in the ECM**: the tune must turn it off |
 | Harness | Rework the donor engine harness (no bought standalone harness) |
 | Fuse box | **Not** the donor underhood box. New compact engine relay/fuse box + separate body fuse panel |
 | Fuel pump | Fixed-speed pump on a relay, 58 psi filter-regulator (no Camaro fuel pump controller) |
@@ -81,7 +81,7 @@ coolant temp, oil pressure, alternator, cam phaser, front O2s). **Keep it all**,
 | Pin | Circuit | Function | Action |
 |---|---|---|---|
 | 8 | 428 | EVAP purge solenoid | **Cut** (tune off) |
-| 9, 10, 11, 14 | 5491–5494 | AFM lifter solenoids (cyl 1, 4, 6, 7) | **Cut** (AFM deleted) |
+| 9, 10, 11, 14 | 5491–5494 | AFM lifter solenoids (cyl 1, 4, 6, 7) | **Cut** (AFM parts removed). Turn AFM off in the tune first, or the ECM sets open-circuit codes for these solenoids |
 | 33 | 1174 | Oil level switch | Optional. Keep if the oil pan has the sensor |
 
 ## New engine relay and fuse box
@@ -92,7 +92,7 @@ relay module) near the ECM. Fuse sizes follow the factory ones.
 | Relay | Coil driven by | Feeds (fuse) |
 |---|---|---|
 | **Powertrain** | ECM X1-59 (ground) | Injectors/coils 1,3,5,7 (20 A, F10U); injectors/coils 2,4,6,8 (20 A, F9U); ECM X1-47 (15 A, F5U); front O2 heaters (10 A, F7U). Rear O2 fuse F8U not needed |
-| **Key-on (run)** | Ignition switch (or body controller) | ECM X1-19 (15 A, F20U); 6L80 ignition (20 A, F19U); MAF (7.5 A, F14U); ECM X1-18 wake-up |
+| **Key-on (run)** | Ignition switch (or body controller) | ECM X1-19 (15 A, F20U); 6L80 ignition (20 A, F19U); MAF (7.5 A, F14U; in the donor car this fuse also fed the AFM valley plate); ECM X1-18 wake-up |
 | **Fuel pump** | ECM X1-50 (12 V) | Fuel pump (size to pump, usually 20 A) |
 | **Starter** | See **Starting** | Starter solenoid (30 A) |
 | **Fan low** | ECM X1-58 (ground) | Fans, low speed (size to fans) |
@@ -166,7 +166,9 @@ Options for the switches:
 
 ## Tune checklist (for the tuner)
 
-- VATS off (done), AFM off (done).
+- VATS off (done).
+- **AFM off** (engine parts are removed, the ECM probably still has it on). Turn off its trouble codes too.
+- VVT (cam phaser): leave on unless the AFM delete included a cam without a phaser.
 - Rear O2s off, EVAP off, brake booster vacuum sensor off.
 - Fuel pump: fixed-speed relay control (no fuel pump controller).
 - Lost-communication codes off for BCM, cluster, ABS, airbag, climate control, fuel pump
