@@ -19,8 +19,8 @@ body controller are dead.
 
 Three parts, mounted close to the ECM and battery feed:
 
-1. **Engine box** (Bussmann RTMR, 5 micro relays + 10 mini fuses, **fuses not bussed**, so each
-   fuse can be fed from a different relay). Relays R1–R5 and fuses F1–F10.
+1. **Engine box** (Bussmann RTMR **15303-4-0-4**, 5 micro relays + 10 mini fuses, nothing
+   bussed, so each fuse can be fed from a different relay). Relays R1–R5 and fuses F1–F10.
 2. **Constant-battery fuses** (small sealed fuse holder, 3 ways): F11–F13.
 3. **Fan relays** (two 40 A relays and maxi fuses, near the fans or the battery). Sized to the
    fans once chosen.
@@ -90,9 +90,10 @@ Fan fuses (maxi): size to the fans, typically 30–40 A each.
 - [ ] Fuel pump: current draw (sets F8).
 - [ ] Battery location (front or trunk): sets the main feed length and fuse location.
 - [ ] Mounting spot for the engine box near the ECM.
-- [ ] RTMR part number: likely **15303-6-6-4** (relays bussed on one battery stud, fuses not
-      bussed, relay/fuse cover). Confirm it takes 5 micro relays before ordering.
-      15303-4-0-4 (nothing bussed) also works, with a jumper wire to each relay input.
+- [x] RTMR **15303-4-0-4 ordered** (nothing bussed, relay/fuse cover). Each relay's input
+      (terminal 30) gets its own wire from the main battery feed: splice or a small power
+      stud next to the box, 12 AWG per relay (10 AWG for R1). Confirm on arrival that it takes
+      5 micro relays + 10 mini fuses.
 
 Part number format, as far as distributors show it (no official Eaton table found):
 `15303-A-B-C`. **A** = base layout and bussing (-1, -2, -3, -5 have a fuse bus; -2, -3, -6 have
