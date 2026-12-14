@@ -178,8 +178,12 @@ class TownGrid:
 
     def __init__(self, rows):
         self.cells = {}
-        for name, lat, lon, rank in rows:
-            self.cells.setdefault((int(lat * 5), int(lon * 5)), []).append((name, lat, lon, rank))
+        for name, lat, lon, rank in list(rows):
+            # Decide town-or-village now and keep only that, not the rank number itself. (On the
+            # whole-US build under Python 3.14, a stored rank once came back as a different object
+            # later; keeping a plain True/False sidesteps that.)
+            town = isinstance(rank, int) and rank >= 40_000_000
+            self.cells.setdefault((int(lat * 5), int(lon * 5)), []).append((str(name), float(lat), float(lon), town))
 
     def nearest(self, lat, lon):
         cy, cx = int(lat * 5), int(lon * 5)
@@ -189,10 +193,10 @@ class TownGrid:
                 for dx in range(-ring, ring + 1):
                     if max(abs(dy), abs(dx)) != ring:
                         continue
-                    for name, plat, plon, rank in self.cells.get((cy + dy, cx + dx), ()):
+                    for name, plat, plon, town in self.cells.get((cy + dy, cx + dx), ()):
                         d = (plat - lat) ** 2 + ((plon - lon) * math.cos(math.radians(lat))) ** 2
                         # A village counts only when it's much closer than the nearest town.
-                        d *= 1.0 if rank >= 40_000_000 else 4.0
+                        d *= 1.0 if town is True else 4.0
                         if d < best_d:
                             best, best_d = name, d
             if best and ring >= 1:
