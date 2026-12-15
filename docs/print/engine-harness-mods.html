@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engine harness mods for first start</title>
+<style>
+  @page { size: Letter; margin: 0.45in 0.55in 0.6in; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 10pt; color: #000; line-height: 1.3; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2pt; letter-spacing: -0.3pt; }
+  h2 { font-size: 13.5pt; margin: 0 0 4pt; padding-bottom: 3pt; border-bottom: 2pt solid #000; }
+  h3 { font-size: 11pt; margin: 10pt 0 3pt; }
+  p { margin: 0 0 5pt; }
+  .sub { font-size: 10.5pt; color: #333; margin-bottom: 8pt; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  section { margin-bottom: 12pt; }
+  table { width: 100%; border-collapse: collapse; margin: 3pt 0 6pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.4pt; background: #e6e6e6; border: 0.75pt solid #000; padding: 3pt 4pt; }
+  td { border: 0.75pt solid #000; padding: 2.4pt 4pt; vertical-align: top; }
+  td.ck { width: 18pt; text-align: center; }
+  td.ck::before { content: ""; display: inline-block; width: 10pt; height: 10pt; border: 1pt solid #000; }
+  td.pin { white-space: nowrap; font-weight: 700; }
+  td.wire { white-space: nowrap; font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 9pt; }
+  td.circ { white-space: nowrap; color: #333; }
+  .tag { display: inline-block; font-weight: 800; font-size: 8pt; letter-spacing: 0.5pt; padding: 1pt 4pt; border: 1pt solid #000; border-radius: 2pt; white-space: nowrap; }
+  .cut { background: #000; color: #fff; }
+  .keep { background: #fff; }
+  .leave { border-style: dashed; }
+  .add { background: #d0d0d0; }
+  .box { border: 1.5pt solid #000; padding: 6pt 8pt; margin: 6pt 0 10pt; }
+  .warn { border-width: 2.5pt; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  ul { margin: 2pt 0 5pt 14pt; padding: 0; }
+  li { margin-bottom: 2pt; }
+  .legend td { border: none; padding: 2pt 6pt 2pt 0; }
+  .two { display: flex; gap: 14pt; }
+  .two > div { flex: 1; }
+  .small { font-size: 8.5pt; color: #333; }
+  .mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 9pt; }
+  .diagram { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 8pt; line-height: 1.35; white-space: pre; border: 1pt solid #000; padding: 6pt 8pt; margin: 4pt 0 8pt; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <h1>Engine harness mods for first start</h1>
+  <div class="sub">2012 Camaro SS L99 + 6L80 harness and E38 ECM (hardware 12639269, AAR2) into the '67. Engine, transmission and fuel only. No body wiring yet.</div>
+
+  <div class="box warn">
+    <p><b>Before you cut anything</b></p>
+    <ul>
+      <li><b>Read the ECM and the 6L80 with HP Tuners and save both tunes.</b> That's the way back.</li>
+      <li><b>Pin data is from a 2010 Camaro L99</b> (lt1swap.com). Check every wire colour and circuit number against your 2012 harness before cutting. If one doesn't match, stop and check the 2012 factory diagram.</li>
+      <li>Photograph the harness, each connector and its routing.</li>
+      <li>Unwrap only as far as needed. <b>Label both ends of every wire you move.</b></li>
+      <li>Remove wires by <b>de-pinning at the ECM</b> (X1 = black 73-pin, X2 = gray 80-pin), not by cutting in the middle.</li>
+    </ul>
+  </div>
+
+  <h3>Legend</h3>
+  <table class="legend">
+    <tr><td><span class="tag keep">KEEP</span></td><td>Keep, re-land where shown</td>
+        <td><span class="tag cut">CUT</span></td><td>De-pin at the ECM and remove the wire</td></tr>
+    <tr><td><span class="tag leave">LEAVE</span></td><td>Not used now. Leave long, insulate the end, label it</td>
+        <td><span class="tag add">ADD</span></td><td>New wire or terminal</td></tr>
+  </table>
+
+  <h3>The big picture</h3>
+  <div class="diagram">            ┌──────────────── ENGINE HARNESS (keep) ────────────────┐
+  ECM X1 ───┤  engine sensors, injectors, coils, throttle, 6L80, MAF   │
+  ECM X2 ───┤                                                          │
+            └───────┬──────────────────────────────────┬───────────────┘
+                    │ plug X3 (to old fuse box)        │ plug X102 (to old body harness)
+                    │ CUT OFF the plug                 │ CUT OFF the plug
+                    ▼                                  ▼
+          NEW ENGINE BOX (Bussmann RTMR)      gas pedal · brake switch · check engine light
+          relays R1–R4, fuses F1–F13          OBD port · fuel pump relay · battery feed
+          fan relays                          (temporary start panel for now)</div>
+
+  <h3>Order of work</h3>
+  <table>
+    <tr><th></th><th>Step</th><th>Page</th></tr>
+    <tr><td class="ck"></td><td>Save the ECM and 6L80 tunes; photograph the harness</td><td>1</td></tr>
+    <tr><td class="ck"></td><td>Remove unused circuits from the ECM (cut list)</td><td>2</td></tr>
+    <tr><td class="ck"></td><td>Plug X3: land each kept wire on the new engine box</td><td>3</td></tr>
+    <tr><td class="ck"></td><td>Plug X102: land each kept wire on its new place</td><td>4</td></tr>
+    <tr><td class="ck"></td><td>Build the engine box: relays and fuses</td><td>5</td></tr>
+    <tr><td class="ck"></td><td>Build the temporary start panel and OBD port</td><td>6</td></tr>
+    <tr><td class="ck"></td><td>Re-wrap, loom, seal; power-up checks (engine not cranking)</td><td>6</td></tr>
+  </table>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <h2>1 · Cut list: de-pin these at the ECM</h2>
+  <p>Remove each wire back to its branch and remove that branch's connector. These circuits are turned off in the tune.</p>
+
+  <table>
+    <tr><th></th><th>ECM pin</th><th>Wire</th><th>Circuit</th><th>What it was</th><th>Action</th></tr>
+    <tr><td class="ck"></td><td class="pin">X1-10</td><td class="wire">0.5 PU/WH</td><td class="circ">1668</td><td>Rear O2, bank 1, signal high</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-11</td><td class="wire">0.5 TN/WH</td><td class="circ">1669</td><td>Rear O2, bank 1, signal low</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-69</td><td class="wire">0.5 PU</td><td class="circ">1670</td><td>Rear O2, bank 2, signal high</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-49</td><td class="wire">0.5 TN</td><td class="circ">1671</td><td>Rear O2, bank 2, signal low</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-65</td><td class="wire">0.5 GY/WH</td><td class="circ">3122</td><td>Rear O2 heater, bank 1</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-64</td><td class="wire">0.5 OG/WH</td><td class="circ">3223</td><td>Rear O2 heater, bank 2</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-21</td><td class="wire">0.5 OG</td><td class="circ">6030</td><td>Brake booster vacuum sensor, signal</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-22</td><td class="wire">0.5 YE/BK</td><td class="circ">6032</td><td>Brake booster vacuum sensor, low ref</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-53</td><td class="wire">0.5 GY</td><td class="circ">6031</td><td>Brake booster vacuum sensor, 5 V</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-61</td><td class="wire">0.5 WH</td><td class="circ">1310</td><td>EVAP vent solenoid (via X102-11)</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-24</td><td class="wire">0.5 D-GN</td><td class="circ">890</td><td>Fuel tank pressure sensor (via X102-12)</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-31</td><td class="wire">0.5 BN/WH</td><td class="circ">6281</td><td>Fuel tank sensors, low ref (via X102-15)</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-33</td><td class="wire">0.5 GY</td><td class="circ">2709</td><td>Fuel tank pressure sensor, 5 V (via X102-13)</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-16</td><td class="wire">0.5 D-BU</td><td class="circ">1936</td><td>Fuel level sensor (via X102-14)</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-70</td><td class="wire">0.5 L-BU</td><td class="circ">1937</td><td>Fuel level sensor, secondary (via X102-18)</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X2-8</td><td class="wire">0.5 D-GN/WH</td><td class="circ">428</td><td>EVAP purge solenoid</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X2-10</td><td class="wire">0.5 D-BU</td><td class="circ">5491</td><td>AFM solenoid, cyl 1</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X2-11</td><td class="wire">0.5 OG</td><td class="circ">5494</td><td>AFM solenoid, cyl 4</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X2-9</td><td class="wire">0.5 GY</td><td class="circ">5493</td><td>AFM solenoid, cyl 6</td><td><span class="tag cut">CUT</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X2-14</td><td class="wire">0.5 L-GN</td><td class="circ">5492</td><td>AFM solenoid, cyl 7</td><td><span class="tag cut">CUT</span></td></tr>
+  </table>
+  <p class="small">AFM: remove the whole valley-plate branch, including its power wire (from X3-50, see page 3). The LS3 valley cover has no solenoids. AFM must be turned off in the tune.</p>
+
+  <h3>Leave long and labelled (A/C, for later)</h3>
+  <table>
+    <tr><th></th><th>ECM pin</th><th>Wire</th><th>Circuit</th><th>What it is</th><th>Action</th></tr>
+    <tr><td class="ck"></td><td class="pin">X1-12</td><td class="wire">0.5 OG/BK</td><td class="circ">380</td><td>A/C pressure sensor signal (X102-21)</td><td><span class="tag leave">LEAVE</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-13</td><td class="wire">0.5 TN</td><td class="circ">5514</td><td>A/C pressure sensor low ref (X102-20)</td><td><span class="tag leave">LEAVE</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-34</td><td class="wire">0.5 GY</td><td class="circ">2700</td><td>A/C pressure sensor 5 V (X102-19)</td><td><span class="tag leave">LEAVE</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-63</td><td class="wire">0.5 D-GN/WH</td><td class="circ">459</td><td>A/C clutch relay control (X3-36)</td><td><span class="tag leave">LEAVE</span></td></tr>
+    <tr><td class="ck"></td><td class="pin">X1-52</td><td class="wire">0.5 PU/WH</td><td class="circ">6386</td><td>Starter relay control (X3-12). Unused while the start panel cranks directly</td><td><span class="tag leave">LEAVE</span></td></tr>
+  </table>
+  <p class="small">Not populated on this car (manual-transmission only): X1-8, 26, 42, 54, 66, 71, 72. Optional: X2-33 oil level switch (keep if the pan has the sensor).</p>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <h2>2 · Plug X3 (old fuse box) → new engine box</h2>
+  <p>X3 is the big plug that went into the bottom of the donor underhood fuse box. Cut the plug off and land each wire below. Fuse and relay names are the new engine box's (page 5); factory fuse names in brackets.</p>
+
+  <table>
+    <tr><th></th><th>X3 pin</th><th>Wire</th><th>Circuit</th><th>What it does</th><th>Land on</th></tr>
+    <tr><td class="ck"></td><td class="pin">1</td><td class="wire">1 PK/BK</td><td class="circ">5291</td><td>Injectors and coils 1, 3, 5, 7</td><td><b>F1</b> 20 A, from R1 [F10U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">2</td><td class="wire">1 PK/BK</td><td class="circ">5292</td><td>Injectors and coils 2, 4, 6, 8</td><td><b>F2</b> 20 A, from R1 [F9U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">19</td><td class="wire">0.8 PK/BK</td><td class="circ">5290</td><td>ECM ignition (X1-47)</td><td><b>F3</b> 15 A, from R1 [F5U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">16</td><td class="wire">0.8 PK/BK</td><td class="circ">5293</td><td>Front O2 heaters (and EVAP purge, removed)</td><td><b>F4</b> 10 A, from R1 [F7U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">14</td><td class="wire">0.5 PK</td><td class="circ">439</td><td>ECM ignition (X1-19)</td><td><b>F5</b> 15 A, from R2 [F20U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">3</td><td class="wire">0.5 PK</td><td class="circ">2139</td><td>6L80 ignition</td><td><b>F6</b> 20 A, from R2 [F19U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">50</td><td class="wire">0.5 PK</td><td class="circ">239</td><td>MAF (and AFM valley plate: cut that branch)</td><td><b>F7</b> 7.5 A, from R2 [F14U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">27</td><td class="wire">0.8 RD/WH</td><td class="circ">1840</td><td>6L80 constant battery</td><td><b>F12</b> 15 A, battery [F2U]</td></tr>
+    <tr><td class="ck"></td><td class="pin">6</td><td class="wire">0.5 YE</td><td class="circ">5991</td><td>Powertrain relay control (ECM X1-59 grounds it)</td><td><b>R1 coil −</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">7</td><td class="wire">0.5 D-GN</td><td class="circ">335</td><td>Low-speed fan relay control (X1-58 grounds it)</td><td><b>Fan low relay coil −</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">38</td><td class="wire">0.5 D-BU</td><td class="circ">473</td><td>High-speed fan relay control (X1-17 grounds it)</td><td><b>Fan high relay coil −</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">4</td><td class="wire">3 PU</td><td class="circ">6</td><td>Starter solenoid (S terminal)</td><td><b>F9</b> 30 A, from R4</td></tr>
+    <tr><td class="ck"></td><td class="pin">13</td><td class="wire">0.5 BK/WH</td><td class="circ">451</td><td>Ground</td><td><b>Engine ground</b> (same point as the ECM)</td></tr>
+    <tr><td class="ck"></td><td class="pin">12</td><td class="wire">0.5 PU/WH</td><td class="circ">6386</td><td>Starter relay control (ECM X1-52)</td><td><span class="tag leave">LEAVE</span> label "X1-52 start"</td></tr>
+    <tr><td class="ck"></td><td class="pin">36</td><td class="wire">0.5 D-GN/WH</td><td class="circ">459</td><td>A/C clutch relay control (ECM X1-63)</td><td><span class="tag leave">LEAVE</span> label "A/C relay"</td></tr>
+    <tr><td class="ck"></td><td class="pin">49</td><td class="wire">0.5 D-GN</td><td class="circ">59</td><td>A/C compressor clutch feed</td><td><span class="tag leave">LEAVE</span> label "A/C clutch"</td></tr>
+    <tr><td class="ck"></td><td class="pin">9</td><td class="wire">0.8 PK/BK</td><td class="circ">5294</td><td>Rear O2 heater feed [F8U]</td><td><span class="tag cut">CUT</span> with the rear O2s</td></tr>
+  </table>
+  <p class="small">All other X3 pins are unused on the L99. Wire sizes in the "Wire" column are the factory sizes (mm²); new wire from the box can be 12 AWG for F1, F2, F6, F9 and 14–16 AWG for the rest.</p>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page">
+  <h2>3 · Plug X102 (old body harness) → new places</h2>
+  <p>X102 is the 40-pin inline plug between the engine harness and the donor's forward lamp harness. Cut it off on the engine-harness side and land each wire below.</p>
+
+  <table>
+    <tr><th></th><th>X102 pin</th><th>Wire</th><th>Circuit</th><th>ECM</th><th>What it does</th><th>Land on</th></tr>
+    <tr><td class="ck"></td><td class="pin">1</td><td class="wire">0.8 RD/WH</td><td class="circ">440</td><td>X1-20</td><td>ECM constant battery</td><td><b>F11</b> 10 A, battery</td></tr>
+    <tr><td class="ck"></td><td class="pin">2</td><td class="wire">0.5 D-BU</td><td class="circ">1161</td><td>X1-29</td><td>Pedal sensor 1 signal</td><td>Pedal pin <b>E</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">3</td><td class="wire">0.5 WH/BK</td><td class="circ">1164</td><td>X1-56</td><td>Pedal 5 V reference 2</td><td>Pedal pin <b>F</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">4</td><td class="wire">0.5 BN</td><td class="circ">1271</td><td>X1-30</td><td>Pedal low reference</td><td>Pedal pin <b>D</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">5</td><td class="wire">0.5 L-BU</td><td class="circ">1162</td><td>X1-32</td><td>Pedal sensor 2 signal</td><td>Pedal pin <b>B</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">6</td><td class="wire">0.5 TN</td><td class="circ">1274</td><td>X1-36</td><td>Pedal 5 V reference 1</td><td>Pedal pin <b>C</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">7</td><td class="wire">0.5 PU</td><td class="circ">1272</td><td>X1-23</td><td>Pedal low reference</td><td>Pedal pin <b>A</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">8</td><td class="wire">0.5 L-BU/WH</td><td class="circ">6311</td><td>X1-9</td><td>Brake switch input: <b>12 V = pedal released</b></td><td>Start panel: brake switch (normally closed) from IGN</td></tr>
+    <tr><td class="ck"></td><td class="pin">9</td><td class="wire">0.5 BN/WH</td><td class="circ">419</td><td>X1-68</td><td>Check engine light (ECM grounds it)</td><td>Start panel: lamp, other side to IGN</td></tr>
+    <tr><td class="ck"></td><td class="pin">10</td><td class="wire">0.5 D-GN/WH</td><td class="circ">465</td><td>X1-50</td><td>Fuel pump relay control (ECM gives 12 V)</td><td><b>R3 coil +</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">22</td><td class="wire">0.35 D-BU</td><td class="circ">5985</td><td>X1-18</td><td>Wake-up (key-on 12 V)</td><td><b>F5</b> output (with X3-14)</td></tr>
+    <tr><td class="ck"></td><td class="pin">34</td><td class="wire">0.5 TN/BK</td><td class="circ">2500</td><td>X1-28</td><td>CAN high</td><td>OBD pin <b>6</b> (later also the Pi and gauges)</td></tr>
+    <tr><td class="ck"></td><td class="pin">35</td><td class="wire">0.5 TN</td><td class="circ">2501</td><td>X1-27</td><td>CAN low</td><td>OBD pin <b>14</b></td></tr>
+    <tr><td class="ck"></td><td class="pin">19–21</td><td class="wire"></td><td class="circ">2700 5514 380</td><td>X1-34 13 12</td><td>A/C pressure sensor</td><td><span class="tag leave">LEAVE</span> label "A/C sensor"</td></tr>
+    <tr><td class="ck"></td><td class="pin">11–15, 18</td><td class="wire"></td><td class="circ"></td><td></td><td>EVAP vent, fuel tank sensors</td><td><span class="tag cut">CUT</span> (page 2)</td></tr>
+    <tr><td class="ck"></td><td class="pin">29–31</td><td class="wire"></td><td class="circ"></td><td></td><td>Clutch pedal (manual only)</td><td>Not populated</td></tr>
+  </table>
+
+  <div class="box">
+    <p><b>Pedal letters:</b> A–F are the cavities on the donor accelerator pedal connector. Check the letters moulded on your pedal's plug. Twist the CAN pair (X102-34/35) all the way to the OBD port, about one twist per inch.</p>
+  </div>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page">
+  <h2>4 · New engine box (Bussmann RTMR 15303-4-0-4)</h2>
+  <p>Nothing in the box is bussed: each relay's input (terminal 30) gets its own wire from the 60 A battery feed. Main feed: <b>60 A</b> fuse or breaker at the battery, 8 AWG.</p>
+
+  <h3>Relays (35 A micro relays)</h3>
+  <table>
+    <tr><th></th><th>Relay</th><th>Coil +</th><th>Coil −</th><th>Input (30)</th><th>Output (87) feeds</th></tr>
+    <tr><td class="ck"></td><td class="pin">R1 Powertrain</td><td>F13 (battery)</td><td>X3-6 (ECM X1-59 grounds it)</td><td>Battery, 10 AWG</td><td>F1, F2, F3, F4</td></tr>
+    <tr><td class="ck"></td><td class="pin">R2 Key-on</td><td>Start panel IGN switch</td><td>Ground</td><td>Battery, 12 AWG</td><td>F5, F6, F7</td></tr>
+    <tr><td class="ck"></td><td class="pin">R3 Fuel pump</td><td>X102-10 (ECM X1-50 gives 12 V)</td><td>Ground</td><td>Battery, 12 AWG</td><td>F8</td></tr>
+    <tr><td class="ck"></td><td class="pin">R4 Starter</td><td>Start panel: START button → brake switch</td><td>Ground</td><td>Battery, 12 AWG</td><td>F9</td></tr>
+    <tr><td class="ck"></td><td class="pin">R5 A/C (spare)</td><td colspan="4">Empty for now (A/C option B later)</td></tr>
+    <tr><td class="ck"></td><td class="pin">Fan low (separate)</td><td>F13</td><td>X3-7 (ECM X1-58)</td><td>Battery, fan fuse</td><td>Fan(s), low speed</td></tr>
+    <tr><td class="ck"></td><td class="pin">Fan high (separate)</td><td>F13</td><td>X3-38 (ECM X1-17)</td><td>Battery, fan fuse</td><td>Fan(s), high speed</td></tr>
+  </table>
+  <p class="small">Use relays with a suppression diode or resistor on every coil the ECM drives (R1, R3, fans), like the factory ones. Fan relays and fuses: size to the fans (typically 40 A relays, 30–40 A maxi fuses, 10–12 AWG).</p>
+
+  <h3>Fuses</h3>
+  <div class="two">
+    <div>
+      <table>
+        <tr><th></th><th>Fuse</th><th>Amps</th><th>Fed by</th><th>To</th></tr>
+        <tr><td class="ck"></td><td class="pin">F1</td><td>20</td><td>R1</td><td>X3-1 inj/coils 1357</td></tr>
+        <tr><td class="ck"></td><td class="pin">F2</td><td>20</td><td>R1</td><td>X3-2 inj/coils 2468</td></tr>
+        <tr><td class="ck"></td><td class="pin">F3</td><td>15</td><td>R1</td><td>X3-19 ECM X1-47</td></tr>
+        <tr><td class="ck"></td><td class="pin">F4</td><td>10</td><td>R1</td><td>X3-16 front O2 heaters</td></tr>
+        <tr><td class="ck"></td><td class="pin">F5</td><td>15</td><td>R2</td><td>X3-14 ECM X1-19 + X102-22 wake-up</td></tr>
+        <tr><td class="ck"></td><td class="pin">F6</td><td>20</td><td>R2</td><td>X3-3 6L80 ignition</td></tr>
+        <tr><td class="ck"></td><td class="pin">F7</td><td>7.5</td><td>R2</td><td>X3-50 MAF</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th></th><th>Fuse</th><th>Amps</th><th>Fed by</th><th>To</th></tr>
+        <tr><td class="ck"></td><td class="pin">F8</td><td>20</td><td>R3</td><td>Fuel pump, 12 AWG</td></tr>
+        <tr><td class="ck"></td><td class="pin">F9</td><td>30</td><td>R4</td><td>X3-4 starter solenoid</td></tr>
+        <tr><td class="ck"></td><td class="pin">F10</td><td>10</td><td>R5</td><td>Spare (A/C clutch later)</td></tr>
+        <tr><td colspan="5" class="small"><b>Separate sealed holder, constant battery:</b></td></tr>
+        <tr><td class="ck"></td><td class="pin">F11</td><td>10</td><td>Battery</td><td>X102-1 ECM X1-20</td></tr>
+        <tr><td class="ck"></td><td class="pin">F12</td><td>15</td><td>Battery</td><td>X3-27 6L80 battery</td></tr>
+        <tr><td class="ck"></td><td class="pin">F13</td><td>5</td><td>Battery</td><td>Coil + for R1 and fan relays</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="box">
+    <p><b>Rules:</b> ignition power to the ECM, 6L80, injectors and coils must stay on while cranking (R2 stays on with the IGN switch, so it does). Keep the factory split: R1 is switched by the ECM, R2 by the IGN switch. Fill every unused RTMR cavity with a cavity plug, or the box isn't sealed.</p>
+  </div>
+
+  <h3>Grounds</h3>
+  <table>
+    <tr><th></th><th>From</th><th>To</th><th>Wire</th></tr>
+    <tr><td class="ck"></td><td>Battery −</td><td>Engine block</td><td>4 AWG or larger</td></tr>
+    <tr><td class="ck"></td><td>Engine</td><td>Body / frame</td><td>4–8 AWG strap</td></tr>
+    <tr><td class="ck"></td><td>ECM X1-73 (2 BK/WH) and X3-13</td><td>Engine ground point</td><td>Factory wire</td></tr>
+    <tr><td class="ck"></td><td>Relay coil grounds (R2, R3, R4)</td><td>Same engine ground point</td><td>18 AWG</td></tr>
+  </table>
+</div>
+
+<!-- PAGE 6 -->
+<div class="page">
+  <h2>5 · Temporary start panel and OBD port</h2>
+  <p>Wired the same way as the final hidden override, so it moves under the dash later instead of being thrown away.</p>
+
+  <div class="diagram">Battery ──[5 A]──┬── IGN toggle ──┬──────────────► R2 coil +   (powers ECM, 6L80, MAF)
+                 │                ├── brake switch (NC) ──► X102-8  (ECM X1-9: 12 V = released)
+                 │                ├── CEL lamp ──────────► X102-9  (ECM X1-68 grounds it)
+                 │                └── START button ── brake switch (NO, closed when pressed) ──► R4 coil +
+                 │
+                 └── OBD pin 16 (10 A fuse)     OBD 4, 5 ── ground     OBD 6 ── X102-34   OBD 14 ── X102-35</div>
+
+  <table>
+    <tr><th></th><th>Part</th><th>Wiring</th><th>Notes</th></tr>
+    <tr><td class="ck"></td><td class="pin">IGN toggle (lit)</td><td>5 A from battery → R2 coil +</td><td>Everything below hangs off the switched side</td></tr>
+    <tr><td class="ck"></td><td class="pin">START button</td><td>IGN → START → brake (pressed) → R4 coil +</td><td>Only cranks with IGN on and the brake pressed</td></tr>
+    <tr><td class="ck"></td><td class="pin">Brake switch to ECM</td><td>IGN → normally-closed brake switch → X102-8</td><td>No pedal yet: a toggle that's ON = released</td></tr>
+    <tr><td class="ck"></td><td class="pin">Check engine light</td><td>IGN → lamp (or LED + resistor) → X102-9</td><td>Should light at key-on</td></tr>
+    <tr><td class="ck"></td><td class="pin">Gas pedal</td><td>X102-2…7 → pedal A–F (page 4)</td><td>Mount it where it can't be bumped</td></tr>
+    <tr><td class="ck"></td><td class="pin">OBD-II port</td><td>16 battery (10 A), 4 + 5 ground, 6 CAN high, 14 CAN low</td><td>For HP Tuners. Donor port if it survived</td></tr>
+    <tr><td class="ck"></td><td class="pin">Oil pressure gauge</td><td>Mechanical, tee at the sender port</td><td>First start after the cam swap: trust a real gauge</td></tr>
+  </table>
+
+  <div class="box warn">
+    <p><b>Start interlock is not finished.</b> The 6L80's Park/Neutral sensor is inside the transmission. Until a hardware Park/Neutral contact is sorted out (ECM X1-1, shifter switch, or ECM cranking via X1-52): <b>transmission in Park, wheels chocked, nobody in front of the car</b> when cranking.</p>
+  </div>
+
+  <h3>Power-up checks (IGN on, engine not cranking, battery on a charger)</h3>
+  <table>
+    <tr><th></th><th>Check</th><th>Expect</th></tr>
+    <tr><td class="ck"></td><td>HP Tuners connects through the OBD port</td><td>Reads VIN/OS from the ECM; sees the 6L80</td></tr>
+    <tr><td class="ck"></td><td>R1 clicks on</td><td>12 V at F1–F4</td></tr>
+    <tr><td class="ck"></td><td>R2 on with IGN</td><td>12 V at F5–F7</td></tr>
+    <tr><td class="ck"></td><td>Fuel pump primes</td><td>Runs ~2 s at key-on; no leaks; ~58 psi at the rail</td></tr>
+    <tr><td class="ck"></td><td>Check engine light</td><td>On at key-on</td></tr>
+    <tr><td class="ck"></td><td>HP Tuners output tests</td><td>Fan low, fan high and fuel pump switch on</td></tr>
+    <tr><td class="ck"></td><td>Sensor readings</td><td>Coolant and air temp ≈ ambient · MAP ≈ barometric · throttle follows the pedal · oil pressure 0</td></tr>
+    <tr><td class="ck"></td><td>Brake input</td><td>HP Tuners shows the brake changing when the pedal (or toggle) moves</td></tr>
+    <tr><td class="ck"></td><td>Trouble codes</td><td>Clear, then note which come back</td></tr>
+  </table>
+  <p class="small">Before the first start: prime the oil with F1, F2 and F8 pulled (crank in short bursts until the gauge shows pressure); fill and bleed the coolant; fill the 6L80; laptop logging in HP Tuners. Full steps in docs/engine-first-start.md.</p>
+</div>
+
+</body>
+</html>
