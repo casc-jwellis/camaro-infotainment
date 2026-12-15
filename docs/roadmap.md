@@ -25,7 +25,7 @@
    - [x] Map build (`nav/build-maps.sh`, on a PC) and Pi install (`nav/install-nav.sh`: gpsd, clock from GPS, Valhalla and search services)
    - [x] Oklahoma test maps on the Pi: map with street and town names, search and directions working. Confirmed on the Pi
    - [ ] GPS receiver bought and fitted; first drive with real GPS
-   - [ ] US maps built and copied to the Pi
+   - [x] US maps built (about 44 GB) and copied to the Pi; map, search and directions working. Confirmed on the Pi
    - [ ] Knob on the map page (zoom), spoken directions, next turn on the Home screen
    - [ ] For the AGL build: the services and gpsd in `meta-camaro`
 10. **Install** – fascia, wiring, noise fixes.

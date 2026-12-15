@@ -6,8 +6,8 @@
 #   ./build-maps.sh [OUT_DIR]          whole US (default folder: ./camaro-maps)
 #   REGION=north-america/us/oklahoma ./build-maps.sh test-maps     one state, for a quick try
 #
-# Needs: python3 with venv, curl, about 100 GB free disk while it works (about 30 GB at the
-# end), 16 GB of memory for the whole US, and an internet connection. Takes several hours.
+# Needs: python3 with venv, curl, about 100 GB free disk while it works (about 44 GB at the
+# end for the whole US), 16 GB of memory for the whole US, and an internet connection. Takes several hours.
 # Safe to stop and run again: finished steps are skipped and downloads resume.
 set -euo pipefail
 

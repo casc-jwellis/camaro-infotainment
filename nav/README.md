@@ -45,13 +45,13 @@ steps are skipped and downloads resume. To try it quickly first, build one state
 REGION=north-america/us/oklahoma ./build-maps.sh ~/test-maps
 ```
 
-At the end you get about 30 GB in all:
+At the end you get about 44 GB in all (whole US, December 2026 build):
 
 | File | Size (whole US, roughly) |
 |---|---|
-| `map.pmtiles` | 15 GB |
-| `valhalla_tiles.tar` | 8 GB |
-| `places.db` | 6 GB |
+| `map.pmtiles` | 19 GB |
+| `valhalla_tiles.tar` | 20 GB |
+| `places.db` | 5 GB |
 
 `work/` inside the folder holds the download and temporary files; delete it when done.
 
