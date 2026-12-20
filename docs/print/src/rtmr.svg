@@ -1,0 +1,244 @@
+<svg viewBox="0 0 1000 712" xmlns="http://www.w3.org/2000/svg" font-family="Inter, DejaVu Sans, sans-serif">
+<rect x="284" y="40" width="418" height="590" rx="14" fill="#f4f4f4" stroke="#000" stroke-width="2.5"/>
+<text x="330" y="62" text-anchor="middle" font-size="15" font-weight="800">D</text>
+<text x="398" y="62" text-anchor="middle" font-size="15" font-weight="800">C</text>
+<text x="466" y="62" text-anchor="middle" font-size="15" font-weight="800">B</text>
+<text x="586" y="62" text-anchor="middle" font-size="15" font-weight="800">A</text>
+<text x="654" y="62" text-anchor="middle" font-size="15" font-weight="800">AA</text>
+<text x="526.0" y="93" text-anchor="middle" font-size="15" font-weight="800">1</text>
+<text x="526.0" y="145" text-anchor="middle" font-size="15" font-weight="800">2</text>
+<text x="526.0" y="197" text-anchor="middle" font-size="15" font-weight="800">3</text>
+<text x="526.0" y="249" text-anchor="middle" font-size="15" font-weight="800">4</text>
+<text x="526.0" y="301" text-anchor="middle" font-size="15" font-weight="800">5</text>
+<text x="526.0" y="353" text-anchor="middle" font-size="15" font-weight="800">6</text>
+<text x="526.0" y="405" text-anchor="middle" font-size="15" font-weight="800">7</text>
+<text x="526.0" y="457" text-anchor="middle" font-size="15" font-weight="800">8</text>
+<text x="526.0" y="509" text-anchor="middle" font-size="15" font-weight="800">9</text>
+<text x="526.0" y="561" text-anchor="middle" font-size="15" font-weight="800">10</text>
+<text x="493.0" y="620" text-anchor="middle" font-size="13" font-weight="700">15305-4</text>
+<rect x="294.0" y="63.0" width="208" height="102" rx="7" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray=""/>
+<rect x="294.0" y="167.0" width="208" height="102" rx="7" fill="none" stroke="#ef6c00" stroke-width="2" stroke-dasharray=""/>
+<rect x="294.0" y="271.0" width="208" height="102" rx="7" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray=""/>
+<rect x="294.0" y="375.0" width="208" height="102" rx="7" fill="none" stroke="#2e7d32" stroke-width="2" stroke-dasharray=""/>
+<rect x="294.0" y="479.0" width="208" height="102" rx="7" fill="none" stroke="#6a1b9a" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="435.0" y="66.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="84" text-anchor="middle" font-size="13" font-weight="800">30</text>
+<text x="466" y="99" text-anchor="middle" font-size="9.2">BATT feed</text>
+<rect x="367.0" y="66.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="92" text-anchor="middle" font-size="10" fill="#222" font-weight="700">plug</text>
+<text x="398" y="104" text-anchor="middle" font-size="8.5" fill="#222">(no pin)</text>
+<rect x="299.0" y="66.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="330" y="84" text-anchor="middle" font-size="13" font-weight="800">86</text>
+<text x="330" y="99" text-anchor="middle" font-size="9.2">F13 +12V</text>
+<rect x="435.0" y="118.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="136" text-anchor="middle" font-size="13" font-weight="800">85</text>
+<text x="466" y="151" text-anchor="middle" font-size="9.2">ECM X1-59</text>
+<rect x="367.0" y="118.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="144" text-anchor="middle" font-size="10" fill="#222" font-weight="700">87a</text>
+<text x="398" y="156" text-anchor="middle" font-size="8.5" fill="#222">plug</text>
+<rect x="299.0" y="118.0" width="62" height="44" rx="6" fill="#fff" stroke="#c62828" stroke-width="1.6"/>
+<text x="330" y="136" text-anchor="middle" font-size="13" font-weight="800">87</text>
+<text x="330" y="151" text-anchor="middle" font-size="9.2">to F1–F4</text>
+<rect x="435.0" y="170.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="188" text-anchor="middle" font-size="13" font-weight="800">30</text>
+<text x="466" y="203" text-anchor="middle" font-size="9.2">BATT feed</text>
+<rect x="367.0" y="170.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="196" text-anchor="middle" font-size="10" fill="#222" font-weight="700">plug</text>
+<text x="398" y="208" text-anchor="middle" font-size="8.5" fill="#222">(no pin)</text>
+<rect x="299.0" y="170.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="330" y="188" text-anchor="middle" font-size="13" font-weight="800">86</text>
+<text x="330" y="203" text-anchor="middle" font-size="9.2">IGN switch</text>
+<rect x="435.0" y="222.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="240" text-anchor="middle" font-size="13" font-weight="800">85</text>
+<text x="466" y="255" text-anchor="middle" font-size="9.2">Ground</text>
+<rect x="367.0" y="222.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="248" text-anchor="middle" font-size="10" fill="#222" font-weight="700">87a</text>
+<text x="398" y="260" text-anchor="middle" font-size="8.5" fill="#222">plug</text>
+<rect x="299.0" y="222.0" width="62" height="44" rx="6" fill="#fff" stroke="#ef6c00" stroke-width="1.6"/>
+<text x="330" y="240" text-anchor="middle" font-size="13" font-weight="800">87</text>
+<text x="330" y="255" text-anchor="middle" font-size="9.2">to F5–F7</text>
+<rect x="435.0" y="274.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="292" text-anchor="middle" font-size="13" font-weight="800">30</text>
+<text x="466" y="307" text-anchor="middle" font-size="9.2">BATT feed</text>
+<rect x="367.0" y="274.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="300" text-anchor="middle" font-size="10" fill="#222" font-weight="700">plug</text>
+<text x="398" y="312" text-anchor="middle" font-size="8.5" fill="#222">(no pin)</text>
+<rect x="299.0" y="274.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="330" y="292" text-anchor="middle" font-size="13" font-weight="800">86</text>
+<text x="330" y="307" text-anchor="middle" font-size="9.2">ECM X1-50</text>
+<rect x="435.0" y="326.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="344" text-anchor="middle" font-size="13" font-weight="800">85</text>
+<text x="466" y="359" text-anchor="middle" font-size="9.2">Ground</text>
+<rect x="367.0" y="326.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="352" text-anchor="middle" font-size="10" fill="#222" font-weight="700">87a</text>
+<text x="398" y="364" text-anchor="middle" font-size="8.5" fill="#222">plug</text>
+<rect x="299.0" y="326.0" width="62" height="44" rx="6" fill="#fff" stroke="#1565c0" stroke-width="1.6"/>
+<text x="330" y="344" text-anchor="middle" font-size="13" font-weight="800">87</text>
+<text x="330" y="359" text-anchor="middle" font-size="9.2">to F8</text>
+<rect x="435.0" y="378.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="396" text-anchor="middle" font-size="13" font-weight="800">30</text>
+<text x="466" y="411" text-anchor="middle" font-size="9.2">BATT feed</text>
+<rect x="367.0" y="378.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="404" text-anchor="middle" font-size="10" fill="#222" font-weight="700">plug</text>
+<text x="398" y="416" text-anchor="middle" font-size="8.5" fill="#222">(no pin)</text>
+<rect x="299.0" y="378.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="330" y="396" text-anchor="middle" font-size="13" font-weight="800">86</text>
+<text x="330" y="411" text-anchor="middle" font-size="9.2">START btn</text>
+<rect x="435.0" y="430.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="466" y="448" text-anchor="middle" font-size="13" font-weight="800">85</text>
+<text x="466" y="463" text-anchor="middle" font-size="9.2">Ground</text>
+<rect x="367.0" y="430.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="456" text-anchor="middle" font-size="10" fill="#222" font-weight="700">87a</text>
+<text x="398" y="468" text-anchor="middle" font-size="8.5" fill="#222">plug</text>
+<rect x="299.0" y="430.0" width="62" height="44" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="330" y="448" text-anchor="middle" font-size="13" font-weight="800">87</text>
+<text x="330" y="463" text-anchor="middle" font-size="9.2">to F9</text>
+<rect x="435.0" y="482.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="466" y="500" text-anchor="middle" font-size="13" font-weight="800">30</text>
+<text x="466" y="515" text-anchor="middle" font-size="9.2">BATT feed</text>
+<rect x="367.0" y="482.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="508" text-anchor="middle" font-size="10" fill="#222" font-weight="700">plug</text>
+<text x="398" y="520" text-anchor="middle" font-size="8.5" fill="#222">(no pin)</text>
+<rect x="299.0" y="482.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="330" y="500" text-anchor="middle" font-size="13" font-weight="800">86</text>
+<text x="330" y="515" text-anchor="middle" font-size="9.2">F13 +12V</text>
+<rect x="435.0" y="534.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="466" y="552" text-anchor="middle" font-size="13" font-weight="800">85</text>
+<text x="466" y="567" text-anchor="middle" font-size="9.2">ECM X1-63</text>
+<rect x="367.0" y="534.0" width="62" height="44" rx="6" fill="#bbb" stroke="#555"/>
+<text x="398" y="560" text-anchor="middle" font-size="10" fill="#222" font-weight="700">87a</text>
+<text x="398" y="572" text-anchor="middle" font-size="8.5" fill="#222">plug</text>
+<rect x="299.0" y="534.0" width="62" height="44" rx="6" fill="#fff" stroke="#6a1b9a" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="330" y="552" text-anchor="middle" font-size="13" font-weight="800">87</text>
+<text x="330" y="567" text-anchor="middle" font-size="9.2">to F10</text>
+<rect x="623.0" y="66.0" width="62" height="44" rx="6" fill="#fff" stroke="#c62828" stroke-width="1.6"/>
+<text x="654" y="84" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="99" text-anchor="middle" font-size="9.2">from R1 87</text>
+<rect x="555.0" y="66.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="84" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="99" text-anchor="middle" font-size="9.2">Inj/coils 1357</text>
+<rect x="623.0" y="118.0" width="62" height="44" rx="6" fill="#fff" stroke="#c62828" stroke-width="1.6"/>
+<text x="654" y="136" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="151" text-anchor="middle" font-size="9.2">from R1 87</text>
+<rect x="555.0" y="118.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="136" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="151" text-anchor="middle" font-size="9.2">Inj/coils 2468</text>
+<rect x="623.0" y="170.0" width="62" height="44" rx="6" fill="#fff" stroke="#c62828" stroke-width="1.6"/>
+<text x="654" y="188" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="203" text-anchor="middle" font-size="9.2">from R1 87</text>
+<rect x="555.0" y="170.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="188" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="203" text-anchor="middle" font-size="9.2">ECM X1-47</text>
+<rect x="623.0" y="222.0" width="62" height="44" rx="6" fill="#fff" stroke="#c62828" stroke-width="1.6"/>
+<text x="654" y="240" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="255" text-anchor="middle" font-size="9.2">from R1 87</text>
+<rect x="555.0" y="222.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="240" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="255" text-anchor="middle" font-size="9.2">O2 heaters</text>
+<rect x="623.0" y="274.0" width="62" height="44" rx="6" fill="#fff" stroke="#ef6c00" stroke-width="1.6"/>
+<text x="654" y="292" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="307" text-anchor="middle" font-size="9.2">from R2 87</text>
+<rect x="555.0" y="274.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="292" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="307" text-anchor="middle" font-size="9.2">X1-19 + X1-18</text>
+<rect x="623.0" y="326.0" width="62" height="44" rx="6" fill="#fff" stroke="#ef6c00" stroke-width="1.6"/>
+<text x="654" y="344" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="359" text-anchor="middle" font-size="9.2">from R2 87</text>
+<rect x="555.0" y="326.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="344" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="359" text-anchor="middle" font-size="9.2">6L80 ignition</text>
+<rect x="623.0" y="378.0" width="62" height="44" rx="6" fill="#fff" stroke="#ef6c00" stroke-width="1.6"/>
+<text x="654" y="396" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="411" text-anchor="middle" font-size="9.2">from R2 87</text>
+<rect x="555.0" y="378.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="396" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="411" text-anchor="middle" font-size="9.2">MAF</text>
+<rect x="623.0" y="430.0" width="62" height="44" rx="6" fill="#fff" stroke="#1565c0" stroke-width="1.6"/>
+<text x="654" y="448" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="463" text-anchor="middle" font-size="9.2">from R3 87</text>
+<rect x="555.0" y="430.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="448" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="463" text-anchor="middle" font-size="9.2">Fuel pump</text>
+<rect x="623.0" y="482.0" width="62" height="44" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="654" y="500" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="515" text-anchor="middle" font-size="9.2">from R4 87</text>
+<rect x="555.0" y="482.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="586" y="500" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="515" text-anchor="middle" font-size="9.2">Starter "S"</text>
+<rect x="623.0" y="534.0" width="62" height="44" rx="6" fill="#fff" stroke="#6a1b9a" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="654" y="552" text-anchor="middle" font-size="13" font-weight="800">IN</text>
+<text x="654" y="567" text-anchor="middle" font-size="9.2">from R5 87</text>
+<rect x="555.0" y="534.0" width="62" height="44" rx="6" fill="#fff" stroke="#000" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="586" y="552" text-anchor="middle" font-size="13" font-weight="800">OUT</text>
+<text x="586" y="567" text-anchor="middle" font-size="9.2">A/C clutch</text>
+<path d="M299.0,140 L266,140 L266,648 L722,648 L722,88" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/>
+<path d="M722,648 L722,88" fill="none" stroke="#c62828" stroke-width="3"/>
+<path d="M722,88 L685.0,88" fill="none" stroke="#c62828" stroke-width="3"/>
+<circle cx="722" cy="88" r="3.6" fill="#c62828"/>
+<path d="M722,140 L685.0,140" fill="none" stroke="#c62828" stroke-width="3"/>
+<circle cx="722" cy="140" r="3.6" fill="#c62828"/>
+<path d="M722,192 L685.0,192" fill="none" stroke="#c62828" stroke-width="3"/>
+<circle cx="722" cy="192" r="3.6" fill="#c62828"/>
+<path d="M722,244 L685.0,244" fill="none" stroke="#c62828" stroke-width="3"/>
+<circle cx="722" cy="244" r="3.6" fill="#c62828"/>
+<path d="M299.0,244 L252,244 L252,662 L736,662 L736,296" fill="none" stroke="#ef6c00" stroke-width="3" stroke-dasharray="8 4" stroke-linejoin="round"/>
+<path d="M736,662 L736,296" fill="none" stroke="#ef6c00" stroke-width="3" stroke-dasharray="8 4"/>
+<path d="M736,296 L685.0,296" fill="none" stroke="#ef6c00" stroke-width="3" stroke-dasharray="8 4"/>
+<circle cx="736" cy="296" r="3.6" fill="#ef6c00"/>
+<path d="M736,348 L685.0,348" fill="none" stroke="#ef6c00" stroke-width="3" stroke-dasharray="8 4"/>
+<circle cx="736" cy="348" r="3.6" fill="#ef6c00"/>
+<path d="M736,400 L685.0,400" fill="none" stroke="#ef6c00" stroke-width="3" stroke-dasharray="8 4"/>
+<circle cx="736" cy="400" r="3.6" fill="#ef6c00"/>
+<path d="M299.0,348 L238,348 L238,676 L750,676 L750,452" fill="none" stroke="#1565c0" stroke-width="3" stroke-dasharray="2 3" stroke-linejoin="round"/>
+<path d="M750,676 L750,452" fill="none" stroke="#1565c0" stroke-width="3" stroke-dasharray="2 3"/>
+<path d="M750,452 L685.0,452" fill="none" stroke="#1565c0" stroke-width="3" stroke-dasharray="2 3"/>
+<circle cx="750" cy="452" r="3.6" fill="#1565c0"/>
+<path d="M299.0,452 L224,452 L224,690 L764,690 L764,504" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="10 3 2 3" stroke-linejoin="round"/>
+<path d="M764,690 L764,504" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="10 3 2 3"/>
+<path d="M764,504 L685.0,504" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="10 3 2 3"/>
+<circle cx="764" cy="504" r="3.6" fill="#2e7d32"/>
+<path d="M299.0,556 L210,556 L210,704 L778,704 L778,556" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-dasharray="1 3" stroke-linejoin="round"/>
+<path d="M778,704 L778,556" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-dasharray="1 3"/>
+<path d="M778,556 L685.0,556" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-dasharray="1 3"/>
+<circle cx="778" cy="556" r="3.6" fill="#6a1b9a"/>
+<text x="190" y="111.0" text-anchor="end" font-size="16" font-weight="800" fill="#c62828">R1</text>
+<text x="190" y="128.0" text-anchor="end" font-size="11.5" fill="#000">Powertrain</text>
+<text x="190" y="215.0" text-anchor="end" font-size="16" font-weight="800" fill="#ef6c00">R2</text>
+<text x="190" y="232.0" text-anchor="end" font-size="11.5" fill="#000">Key-on</text>
+<text x="190" y="319.0" text-anchor="end" font-size="16" font-weight="800" fill="#1565c0">R3</text>
+<text x="190" y="336.0" text-anchor="end" font-size="11.5" fill="#000">Fuel pump</text>
+<text x="190" y="423.0" text-anchor="end" font-size="16" font-weight="800" fill="#2e7d32">R4</text>
+<text x="190" y="440.0" text-anchor="end" font-size="11.5" fill="#000">Starter</text>
+<text x="190" y="527.0" text-anchor="end" font-size="16" font-weight="800" fill="#6a1b9a">R5</text>
+<text x="190" y="544.0" text-anchor="end" font-size="11.5" fill="#000">A/C (later)</text>
+<text x="804" y="89" font-size="14" font-weight="800">F1</text>
+<text x="840" y="89" font-size="12">20 A</text>
+<text x="804" y="103" font-size="10" fill="#333">Inj/coils 1357</text>
+<text x="804" y="141" font-size="14" font-weight="800">F2</text>
+<text x="840" y="141" font-size="12">20 A</text>
+<text x="804" y="155" font-size="10" fill="#333">Inj/coils 2468</text>
+<text x="804" y="193" font-size="14" font-weight="800">F3</text>
+<text x="840" y="193" font-size="12">15 A</text>
+<text x="804" y="207" font-size="10" fill="#333">ECM X1-47</text>
+<text x="804" y="245" font-size="14" font-weight="800">F4</text>
+<text x="840" y="245" font-size="12">10 A</text>
+<text x="804" y="259" font-size="10" fill="#333">O2 heaters</text>
+<text x="804" y="297" font-size="14" font-weight="800">F5</text>
+<text x="840" y="297" font-size="12">15 A</text>
+<text x="804" y="311" font-size="10" fill="#333">X1-19 + X1-18</text>
+<text x="804" y="349" font-size="14" font-weight="800">F6</text>
+<text x="840" y="349" font-size="12">20 A</text>
+<text x="804" y="363" font-size="10" fill="#333">6L80 ignition</text>
+<text x="804" y="401" font-size="14" font-weight="800">F7</text>
+<text x="840" y="401" font-size="12">7.5 A</text>
+<text x="804" y="415" font-size="10" fill="#333">MAF</text>
+<text x="804" y="453" font-size="14" font-weight="800">F8</text>
+<text x="840" y="453" font-size="12">20 A</text>
+<text x="804" y="467" font-size="10" fill="#333">Fuel pump</text>
+<text x="804" y="505" font-size="14" font-weight="800">F9</text>
+<text x="840" y="505" font-size="12">30 A</text>
+<text x="804" y="519" font-size="10" fill="#333">Starter "S"</text>
+<text x="804" y="557" font-size="14" font-weight="800">F10</text>
+<text x="840" y="557" font-size="12">10 A</text>
+<text x="804" y="571" font-size="10" fill="#333">A/C clutch</text>
+</svg>

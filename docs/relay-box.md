@@ -40,7 +40,7 @@ One main feed from the battery to the engine box: **60 A** fuse or breaker at th
 | **Fan low** (separate) | Battery | **ECM X1-58** (ground) | Battery → fan fuse | Fan(s), low speed |
 | **Fan high** (separate) | Battery | **ECM X1-17** (ground) | Battery → fan fuse | Fan(s), high speed |
 
-Micro relays: 35 A rated (ISO 280 micro). Put a diode or resistor-suppressed relay on every
+Micro relays: 35 A rated (ISO 280 micro). Bought: Song Chuan 301-1C-C-R1-U01 (5-pin, resistor across the coil). Put a diode or resistor-suppressed relay on every
 coil the ECM drives (R1, R3, R5, fans), the same as the factory ones; an unsuppressed coil can
 damage the ECM's driver.
 
@@ -91,10 +91,32 @@ Fan fuses (maxi): size to the fans, typically 30–40 A each.
 - [ ] Fuel pump: current draw (sets F8).
 - [ ] Battery location (front or trunk): sets the main feed length and fuse location.
 - [ ] Mounting spot for the engine box near the ECM.
-- [x] RTMR **15303-4-0-4 ordered** (nothing bussed, relay/fuse cover). Each relay's input
-      (terminal 30) gets its own wire from the main battery feed: splice or a small power
-      stud next to the box, 12 AWG per relay (10 AWG for R1). Confirm on arrival that it takes
-      5 micro relays + 10 mini fuses.
+- [x] RTMR **15303-4-0-4** bought (housing marked 15305-4). Nothing bussed, relay/fuse cover,
+      5 micro relays + 10 mini fuses. Hole-by-hole wiring: `print/relay-box-wiring.pdf`.
+- [ ] Check the relay pin positions with a meter before crimping (see below).
+
+## Cavity map (back of the box)
+
+From the Prolec/Bussmann RTMR datasheet (9004), which draws the bussed 15303-2; the letters
+and rows are moulded on the back of the box. Relay *n* uses rows 2n−1 and 2n; fuse *n* uses
+row *n*.
+
+| | Column B | Column C | Column D |
+|---|---|---|---|
+| Relay top row (1, 3, 5, 7, 9) | 30 | no pin (plug) | 86 |
+| Relay bottom row (2, 4, 6, 8, 10) | 85 | 87a (plug) | 87 |
+
+Fuses: columns A and AA, one blade each. This build uses **AA = IN** (from the relay's 87) and
+**A = OUT** (to the load). Check on the bench: with a relay in position 1, B1–C2 reads about
+0 Ω (30–87a), D1–B2 reads the coil (about 60–80 Ω with the resistor relays), B1–D2 is open.
+
+Each cavity takes one Metri-Pack 280 terminal, **12 AWG at most**, so R1's 87 and R2's 87
+feed their fuses through a splice outside the box.
+
+**Relay feed fuses.** A 12 AWG feed to a relay's 30 can't be protected by the 60 A main fuse.
+Feed each relay's 30 through its own **30 A fuse** at the power stud (R1–R4 now, R5 later),
+12 AWG. (This replaces the earlier "10 AWG for R1": the cavities don't take it, and R1's real
+load is well under 30 A.)
 
 Part number format, as far as distributors show it (no official Eaton table found):
 `15303-A-B-C`. **A** = base layout and bussing (-1, -2, -3, -5 have a fuse bus; -2, -3, -6 have

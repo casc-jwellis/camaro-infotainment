@@ -204,15 +204,15 @@
 <!-- PAGE 5 -->
 <div class="page">
   <h2>4 · New engine box (Bussmann RTMR 15303-4-0-4)</h2>
-  <p>Nothing in the box is bussed: each relay's input (terminal 30) gets its own wire from the 60 A battery feed. Main feed: <b>60 A</b> fuse or breaker at the battery, 8 AWG.</p>
+  <p>Nothing in the box is bussed: each relay's input (terminal 30) gets its own 12 AWG wire from the battery feed through its own <b>30 A fuse</b>. Hole-by-hole wiring: <i>relay-box-wiring.pdf</i>. Main feed: <b>60 A</b> fuse or breaker at the battery, 8 AWG.</p>
 
-  <h3>Relays (35 A micro relays)</h3>
+  <h3>Relays (35 A micro relays: Song Chuan 301-1C-C-R1-U01)</h3>
   <table>
     <tr><th></th><th>Relay</th><th>Coil +</th><th>Coil −</th><th>Input (30)</th><th>Output (87) feeds</th></tr>
-    <tr><td class="ck"></td><td class="pin">R1 Powertrain</td><td>F13 (battery)</td><td>X3-6 (ECM X1-59 grounds it)</td><td>Battery, 10 AWG</td><td>F1, F2, F3, F4</td></tr>
-    <tr><td class="ck"></td><td class="pin">R2 Key-on</td><td>Start panel IGN switch</td><td>Ground</td><td>Battery, 12 AWG</td><td>F5, F6, F7</td></tr>
-    <tr><td class="ck"></td><td class="pin">R3 Fuel pump</td><td>X102-10 (ECM X1-50 gives 12 V)</td><td>Ground</td><td>Battery, 12 AWG</td><td>F8</td></tr>
-    <tr><td class="ck"></td><td class="pin">R4 Starter</td><td>Start panel: START button → brake switch</td><td>Ground</td><td>Battery, 12 AWG</td><td>F9</td></tr>
+    <tr><td class="ck"></td><td class="pin">R1 Powertrain</td><td>F13 (battery)</td><td>X3-6 (ECM X1-59 grounds it)</td><td>Battery via 30 A fuse, 12 AWG</td><td>F1, F2, F3, F4</td></tr>
+    <tr><td class="ck"></td><td class="pin">R2 Key-on</td><td>Start panel IGN switch</td><td>Ground</td><td>Battery via 30 A fuse, 12 AWG</td><td>F5, F6, F7</td></tr>
+    <tr><td class="ck"></td><td class="pin">R3 Fuel pump</td><td>X102-10 (ECM X1-50 gives 12 V)</td><td>Ground</td><td>Battery via 30 A fuse, 12 AWG</td><td>F8</td></tr>
+    <tr><td class="ck"></td><td class="pin">R4 Starter</td><td>Start panel: START button → brake switch</td><td>Ground</td><td>Battery via 30 A fuse, 12 AWG</td><td>F9</td></tr>
     <tr><td class="ck"></td><td class="pin">R5 A/C (spare)</td><td colspan="4">Empty for now (A/C option B later)</td></tr>
     <tr><td class="ck"></td><td class="pin">Fan low (separate)</td><td>F13</td><td>X3-7 (ECM X1-58)</td><td>Battery, fan fuse</td><td>Fan(s), low speed</td></tr>
     <tr><td class="ck"></td><td class="pin">Fan high (separate)</td><td>F13</td><td>X3-38 (ECM X1-17)</td><td>Battery, fan fuse</td><td>Fan(s), high speed</td></tr>
