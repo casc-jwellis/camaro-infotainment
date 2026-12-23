@@ -113,6 +113,18 @@ Fuses: columns A and AA, one blade each. This build uses **AA = IN** (from the r
 Each cavity takes one Metri-Pack 280 terminal, **12 AWG at most**, so R1's 87 and R2's 87
 feed their fuses through a splice outside the box.
 
+**Splices for R1 and R2 (outside the box).** Run a 12 AWG backbone from the relay's 87
+straight to the IN of its biggest fuse, and tap the other fuses off it with staggered window
+splices: strip a short window in the backbone, lay the branch alongside, crimp an open-barrel
+splice clip sized for the total (about 10 AWG), solder, and cover with adhesive-lined heat
+shrink. Stagger splices 1–2 in apart so the bundle stays slim.
+
+- R1: D2 → AA1 (12 AWG backbone). Splice 1 adds AA2 (12 AWG). Splice 2 adds AA3 (14) and
+  AA4 (16).
+- R2: D4 → AA6 (12 AWG backbone, the 20 A 6L80 fuse). One splice adds AA5 and AA7 (16 each).
+- Leave the loop 6–8 in long so a terminal can be pulled and re-pinned, tape or loom it, and
+  label it.
+
 **Relay feed fuses.** A 12 AWG feed to a relay's 30 can't be protected by the 60 A main fuse.
 Feed each relay's 30 through its own **30 A fuse** at the power stud (R1–R4 now, R5 later),
 12 AWG. (This replaces the earlier "10 AWG for R1": the cavities don't take it, and R1's real
